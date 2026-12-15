@@ -17,12 +17,14 @@ class DeviceService {
   }
 
   /// Ask location permission and return coordinates, or null if the user
-  /// declines / location is off / no fix is available.
+  /// declines / location is off / no fix is available. Native side uses
+  /// last-known location or actively requests a fix (~10s); the extra
+  /// Dart-side timeout guarantees the UI never hangs forever.
   Future<({double lat, double lng})?> requestLocation() async {
     try {
-      final result = await _channel.invokeMapMethod<String, dynamic>(
-        'requestLocation',
-      );
+      final result = await _channel
+          .invokeMapMethod<String, dynamic>('requestLocation')
+          .timeout(const Duration(seconds: 20), onTimeout: () => null);
       if (result == null) return null;
       final lat = (result['lat'] as num?)?.toDouble();
       final lng = (result['lng'] as num?)?.toDouble();

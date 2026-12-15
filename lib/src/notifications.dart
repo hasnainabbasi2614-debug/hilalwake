@@ -42,10 +42,10 @@ class NotificationService {
           AndroidFlutterLocalNotificationsPlugin
         >();
     final granted = await android?.requestNotificationsPermission() ?? false;
-    // Exact alarms: ask, but gracefully fall back to inexact scheduling.
-    try {
-      await android?.requestExactAlarmsPermission();
-    } catch (_) {}
+    // NOTE: do not request exact-alarm permission here. That opens a
+    // system settings page and blocks onboarding. Scheduling already
+    // falls back to inexact alarms when exact is not granted
+    // (see scheduleAll / _canExact).
     return granted;
   }
 

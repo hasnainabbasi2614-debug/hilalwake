@@ -37,7 +37,12 @@ const _strings = <String, Map<String, String>>{
         'We will also ask for notification permission so the Azan reminder '
         'can ring at each prayer time.',
     'locationFailed':
-        'Location not available. Please choose your city manually.',
+        'Location not available. Please make sure location (GPS) is turned '
+        'on and permission is allowed — or choose your city manually.',
+    'locating': 'Finding your location…',
+    'locationFailedTitle': 'Location not found',
+    'tryAgain': 'Try again',
+    'close': 'Close',
     'searchCity': 'Search city or country',
     'searchSurah': 'Search surah',
     'translation': 'Translation',
@@ -91,7 +96,13 @@ const _strings = <String, Map<String, String>>{
         'Notification ki ijazat bhi mangi jayegi taake har namaz par Azan '
         'reminder baj sake.',
     'locationFailed':
-        'Location nahi mili. Baraye meharbani apna sheher khud chunein.',
+        'Location nahi mili. Baraye meharbani check karein ke phone ki '
+        'location (GPS) on hai aur ijazat di hui hai — ya apna sheher '
+        'khud chunein.',
+    'locating': 'Aap ki location dhoondh rahe hain…',
+    'locationFailedTitle': 'Location nahi mili',
+    'tryAgain': 'Dobara koshish karein',
+    'close': 'Band karein',
     'searchCity': 'Sheher ya mulk talash karein',
     'searchSurah': 'Surah talash karein',
     'translation': 'Tarjuma',
@@ -139,6 +150,7 @@ class HilalWakeApp extends StatefulWidget {
 
 class _HilalWakeAppState extends State<HilalWakeApp> {
   int _tab = 0;
+  bool _locating = false;
   final _device = DeviceService();
 
   AppStore get store => widget.store;
@@ -149,6 +161,97 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
     await store.save();
     await widget.notifications.scheduleAll(store);
     if (mounted) setState(() {});
+  }
+
+  /// Manual city path: opens the picker immediately (no permission
+  /// requests blocking it). Notification permission is asked only after
+  /// a city has been chosen.
+  Future<void> _chooseCityManually(BuildContext context) async {
+    final city = await Navigator.of(context).push<City>(
+      MaterialPageRoute(
+        builder: (_) =>
+            CityPickerPage(title: t('chooseCity'), searchHint: t('searchCity')),
+      ),
+    );
+    if (city == null) return;
+    await widget.notifications.requestPermissions();
+    store
+      ..cityId = city.id
+      ..useGps = false
+      ..method = city.defaultMethod
+      ..onboarded = true;
+    await _refreshAlarms();
+  }
+
+  /// GPS path: location first (with visible loading state), notification
+  /// permission only after a fix is obtained. On failure a clear dialog
+  /// offers retry or manual city selection — never silent nothing.
+  Future<void> _allowLocation(BuildContext context) async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    try {
+      final loc = await _device.requestLocation();
+      if (!mounted || !context.mounted) return;
+      if (loc == null) {
+        setState(() => _locating = false);
+        final action = await showDialog<String>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: HW.deepTeal,
+            icon: const Icon(
+              Icons.location_off,
+              color: HW.coral,
+              size: 40,
+            ),
+            title: Text(
+              t('locationFailedTitle'),
+              style: const TextStyle(color: HW.cream),
+            ),
+            content: Text(
+              t('locationFailed'),
+              style: const TextStyle(color: HW.cream, height: 1.45),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop('close'),
+                child: Text(t('close')),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop('retry'),
+                child: Text(t('tryAgain')),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: HW.coral,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.of(dialogContext).pop('manual'),
+                child: Text(t('chooseCity')),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || !context.mounted) return;
+        if (action == 'manual') {
+          await _chooseCityManually(context);
+        } else if (action == 'retry') {
+          await _allowLocation(context);
+        }
+        return;
+      }
+      final zone = await _device.timeZoneId();
+      // Location obtained — now ask for notification permission.
+      await widget.notifications.requestPermissions();
+      store
+        ..gpsLat = loc.lat
+        ..gpsLng = loc.lng
+        ..gpsTimeZone = zone ?? 'Asia/Karachi'
+        ..useGps = true
+        ..onboarded = true;
+      await _refreshAlarms();
+    } finally {
+      if (mounted && _locating) setState(() => _locating = false);
+    }
   }
 
   @override
@@ -209,14 +312,18 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
           ),
         ),
       ),
-      home: store.onboarded ? _shell() : _onboarding(),
+      // Builder gives a context below MaterialApp so Navigator/dialogs
+      // work from onboarding (the State context is above MaterialApp).
+      home: Builder(
+        builder: (context) => store.onboarded ? _shell() : _onboarding(context),
+      ),
     );
   }
 
   Widget _gradient(Widget child) => SkyBackground(child: child);
 
   // ---------------- Onboarding / permission screen ----------------
-  Widget _onboarding() {
+  Widget _onboarding(BuildContext context) {
     return Scaffold(
       body: _gradient(
         SafeArea(
@@ -303,29 +410,22 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                   style: FilledButton.styleFrom(
                     backgroundColor: HW.coral,
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor: HW.coral.withValues(alpha: 0.55),
+                    disabledForegroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  icon: const Icon(Icons.my_location),
-                  label: Text(t('allowLocation')),
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    await widget.notifications.requestPermissions();
-                    final loc = await _device.requestLocation();
-                    if (loc == null) {
-                      messenger.showSnackBar(
-                        SnackBar(content: Text(t('locationFailed'))),
-                      );
-                      return;
-                    }
-                    final zone = await _device.timeZoneId();
-                    store
-                      ..gpsLat = loc.lat
-                      ..gpsLng = loc.lng
-                      ..gpsTimeZone = zone ?? 'Asia/Karachi'
-                      ..useGps = true
-                      ..onboarded = true;
-                    await _refreshAlarms();
-                  },
+                  icon: _locating
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.my_location),
+                  label: Text(_locating ? t('locating') : t('allowLocation')),
+                  onPressed: _locating ? null : () => _allowLocation(context),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
@@ -336,25 +436,9 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                   ),
                   icon: const Icon(Icons.location_city),
                   label: Text(t('chooseCity')),
-                  onPressed: () async {
-                    await widget.notifications.requestPermissions();
-                    if (!mounted) return;
-                    final city = await Navigator.of(context).push<City>(
-                      MaterialPageRoute(
-                        builder: (_) => CityPickerPage(
-                          title: t('chooseCity'),
-                          searchHint: t('searchCity'),
-                        ),
-                      ),
-                    );
-                    if (city == null) return;
-                    store
-                      ..cityId = city.id
-                      ..useGps = false
-                      ..method = city.defaultMethod
-                      ..onboarded = true;
-                    await _refreshAlarms();
-                  },
+                  onPressed: _locating
+                      ? null
+                      : () => _chooseCityManually(context),
                 ),
                 const SizedBox(height: 16),
                 SegmentedButton<String>(
@@ -1251,11 +1335,60 @@ class _SettingsPage extends StatelessWidget {
               leading: const Icon(Icons.my_location, color: HW.gold),
               title: Text(t('useGps'), style: const TextStyle(color: HW.cream)),
               onTap: () async {
-                final messenger = ScaffoldMessenger.of(context);
+                showDialog<void>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) => AlertDialog(
+                    backgroundColor: HW.deepTeal,
+                    content: Row(
+                      children: [
+                        const CircularProgressIndicator(color: HW.gold),
+                        const SizedBox(width: 18),
+                        Expanded(
+                          child: Text(
+                            t('locating'),
+                            style: const TextStyle(color: HW.cream),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
                 final loc = await device.requestLocation();
+                if (!context.mounted) return;
+                Navigator.of(context).pop(); // close loading dialog
                 if (loc == null) {
-                  messenger.showSnackBar(
-                    SnackBar(content: Text(t('locationFailed'))),
+                  await showDialog<void>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      backgroundColor: HW.deepTeal,
+                      icon: const Icon(
+                        Icons.location_off,
+                        color: HW.coral,
+                        size: 40,
+                      ),
+                      title: Text(
+                        t('locationFailedTitle'),
+                        style: const TextStyle(color: HW.cream),
+                      ),
+                      content: Text(
+                        t('locationFailed'),
+                        style: const TextStyle(
+                          color: HW.cream,
+                          height: 1.45,
+                        ),
+                      ),
+                      actions: [
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: HW.coral,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          child: Text(t('close')),
+                        ),
+                      ],
+                    ),
                   );
                   return;
                 }
