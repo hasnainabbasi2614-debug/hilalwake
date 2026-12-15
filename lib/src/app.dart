@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +9,7 @@ import 'design.dart';
 import 'device.dart';
 import 'notifications.dart';
 import 'prayer_logic.dart';
-import 'quran_api.dart';
+import 'quran_pages.dart';
 import 'store.dart';
 
 const _strings = <String, Map<String, String>>{
@@ -62,16 +61,80 @@ const _strings = <String, Map<String, String>>{
     'on': 'Always on',
     'off': 'Off',
     'attribution':
-        'Quran text & translations: AlQuran Cloud (alquran.cloud) — '
-        'Arabic Uthmani, Urdu (Jalandhry), English (Saheeh International). '
-        'Prayer times calculated on-device. Hijri date is tabular and may '
+        'Mushaf pages: Quran.com API (api.quran.com), Madani mushaf layout. '
+        'Quran text & translations: AlQuran Cloud (alquran.cloud). '
+        'Azan recording: "Beautiful adhan" by Adam-synagda, CC0 public '
+        'domain (Wikimedia Commons). Prayer times calculated on-device. '
+        'Hijri date is tabular and may '
         'differ by one day from local moon sighting.',
     'retry': 'Retry',
     'loadError':
-        'Could not load. Check internet and retry. Surahs you have opened '
-        'before work offline.',
+        'Could not load. Check internet and retry. Pages and surahs you '
+        'have opened before work offline.',
     'ayahs': 'ayahs',
     'useGps': 'Use my GPS location',
+    'continueReading': 'CONTINUE READING',
+    'startReading': 'START READING',
+    'resume': 'Resume',
+    'juzzIndex': 'Juzz Index',
+    'surahIndex': 'Surah Index',
+    'gotoPage': 'Goto Page',
+    'gotoPageHint': 'Page number (1–604)',
+    'openPage': 'Open',
+    'invalidPage': 'Please enter a page number between 1 and 604.',
+    'bookmarks': 'Bookmarks',
+    'noBookmarks':
+        'No bookmarks yet. Long-press any ayah while reading to bookmark it.',
+    'bookmarkAdded': 'bookmark added',
+    'bookmarkRemoved': 'bookmark removed',
+    'delete': 'Delete',
+    'page': 'Page',
+    'juzz': 'Juzz',
+    'ayah': 'Ayah',
+    'translationOff': 'Translation is off',
+    'chooseTranslation': 'Translation language',
+    'searchTranslation': 'Search language or translator',
+    'showTranslation': 'Show translation',
+    'hideTranslation': 'Hide translation',
+    'openMushaf': 'Mushaf page',
+    'readingOptions': 'Quran Reading Options',
+    'darkMode': 'Dark Mode',
+    'darkModeSub': 'Black page, white text',
+    'screenBrightness': 'Screen Brightness',
+    'screenBrightnessSub': 'Adjust brightness while reading',
+    'lockOrientation': 'Lock Orientation',
+    'lockOrientationSub': 'Keep the screen upright',
+    'vibrationSwipe': 'Vibration',
+    'vibrationSwipeSub': 'Vibrate on page swipe',
+    'verticalScroll': 'Vertical Scroll',
+    'verticalScrollSub': 'Pages scroll downwards instead of sideways',
+    'autoScroll': 'Auto Scrolling',
+    'autoScrollSub': 'Pages move on their own; touch to pause',
+    'autoScrollSpeed': 'Speed',
+    'azanAlarms': 'Azan alarms',
+    'azanMaster': 'Azan at prayer times',
+    'azanMasterSub': 'Recorded azan rings at each prayer you switch on',
+    'listenAzan': 'Listen to azan',
+    'stopAzan': 'Stop azan',
+    'azanNote':
+        'The recorded azan is 2 min 34 s. At prayer time Android plays '
+        'it as the alarm sound; some phones cut notification sounds '
+        'short. Tap the bell on the home screen or switch below to '
+        'turn any prayer off.',
+    'alarmPermission': 'Alarm permission',
+    'alarmPermissionSub':
+        'Allow exact alarms so the azan rings exactly on time',
+    'sehriWakeSetting': 'Sehri wake-up alarm',
+    'sehriWakeSub': 'Rings before Sehri ends in Ramadan',
+    'sehriWakeBefore': 'How early?',
+    'minutesBefore': 'minutes before Sehri ends',
+    'widgetTitle': 'Home screen widget',
+    'widgetSub': 'Hijri date, next prayer, Sehri & Iftar on your home screen',
+    'widgetAdd': 'Add widget to home screen',
+    'widgetSteps':
+        'If the widget is not added automatically: long-press an empty '
+        'place on your home screen, tap Widgets, find HilalWake and drag '
+        'it onto the screen.',
   },
   'ur': {
     'appName': 'HilalWake',
@@ -122,16 +185,81 @@ const _strings = <String, Map<String, String>>{
     'on': 'Hamesha on',
     'off': 'Band',
     'attribution':
-        'Quran ka text aur tarjumay: AlQuran Cloud (alquran.cloud) — '
-        'Arabic Uthmani, Urdu (Jalandhry), English (Saheeh International). '
-        'Namaz ke waqt phone par hi calculate hote hain. Hijri tareekh '
+        'Mushaf pages: Quran.com API (api.quran.com), Madani mushaf layout. '
+        'Quran ka text aur tarjumay: AlQuran Cloud (alquran.cloud). '
+        'Azan recording: "Beautiful adhan" by Adam-synagda, CC0 public '
+        'domain (Wikimedia Commons). Namaz ke waqt phone par hi '
+        'calculate hote hain. Hijri tareekh '
         'hisabi hai, chand dekhne se ek din ka farq ho sakta hai.',
     'retry': 'Dobara koshish karein',
     'loadError':
         'Load nahi ho saka. Internet check kar ke dobara koshish karein. '
-        'Jo surah pehle khul chuki hai woh offline bhi chalegi.',
+        'Jo page ya surah pehle khul chuki hai woh offline bhi chalegi.',
     'ayahs': 'ayaat',
     'useGps': 'Meri GPS location use karein',
+    'continueReading': 'PARHNA JAARI RAKHEIN',
+    'startReading': 'PARHNA SHURU KAREIN',
+    'resume': 'Wahin se parhein',
+    'juzzIndex': 'Juzz Index',
+    'surahIndex': 'Surah Index',
+    'gotoPage': 'Page par jayein',
+    'gotoPageHint': 'Page number (1–604)',
+    'openPage': 'Kholain',
+    'invalidPage': 'Baraye meharbani 1 se 604 ke darmiyan page number likhein.',
+    'bookmarks': 'Bookmarks',
+    'noBookmarks':
+        'Abhi koi bookmark nahi. Parhte hue kisi ayah ko dair tak dabayein '
+        'to bookmark lag jayega.',
+    'bookmarkAdded': 'bookmark lag gaya',
+    'bookmarkRemoved': 'bookmark hat gaya',
+    'delete': 'Delete karein',
+    'page': 'Page',
+    'juzz': 'Juzz',
+    'ayah': 'Ayah',
+    'translationOff': 'Tarjuma band hai',
+    'chooseTranslation': 'Tarjumay ki zuban',
+    'searchTranslation': 'Zuban ya mutarjim talash karein',
+    'showTranslation': 'Tarjuma dikhayein',
+    'hideTranslation': 'Tarjuma chhupayein',
+    'openMushaf': 'Mushaf page',
+    'readingOptions': 'Quran Parhne ke Options',
+    'darkMode': 'Dark Mode',
+    'darkModeSub': 'Kala page, safed text',
+    'screenBrightness': 'Screen Brightness',
+    'screenBrightnessSub': 'Parhte hue roshni kam zyada karein',
+    'lockOrientation': 'Lock Orientation',
+    'lockOrientationSub': 'Screen seedhi hi rahe',
+    'vibrationSwipe': 'Vibration',
+    'vibrationSwipeSub': 'Page badalne par vibration ho',
+    'verticalScroll': 'Vertical Scroll',
+    'verticalScrollSub': 'Pages side ki bajaye neeche ki taraf jayein',
+    'autoScroll': 'Auto Scrolling',
+    'autoScrollSub': 'Pages khud chalein; chhoone par ruk jayein',
+    'autoScrollSpeed': 'Raftaar',
+    'azanAlarms': 'Azan alarms',
+    'azanMaster': 'Namaz ke waqt Azan',
+    'azanMasterSub': 'Jo namaz on hai, us ke waqt asal Azan bajegi',
+    'listenAzan': 'Azan suno',
+    'stopAzan': 'Azan band karo',
+    'azanNote':
+        'Record ki hui Azan 2 minute 34 second ki hai. Namaz ke waqt '
+        'Android usay alarm ki awaz ke tor par bajata hai; kuch phone '
+        'notification ki awaz jald kaat dete hain. Home screen par bell '
+        'ya neeche walay switch se koi bhi namaz band kar sakte hain.',
+    'alarmPermission': 'Alarm ki ijazat',
+    'alarmPermissionSub':
+        'Exact alarm ki ijazat dein taake Azan bilkul waqt par baje',
+    'sehriWakeSetting': 'Sehri uthne ka alarm',
+    'sehriWakeSub': 'Ramadan mein Sehri khatam honay se pehle bajta hai',
+    'sehriWakeBefore': 'Kitni dair pehle?',
+    'minutesBefore': 'minute pehle Sehri khatam honay se',
+    'widgetTitle': 'Home screen widget',
+    'widgetSub': 'Hijri tareekh, agli namaz, Sehri aur Iftar home screen par',
+    'widgetAdd': 'Widget home screen par lagao',
+    'widgetSteps':
+        'Agar widget khud na lage to: home screen ki khaali jagah ko dair '
+        'tak dabayein, Widgets par tap karein, HilalWake dhoondh kar usay '
+        'screen par kheench lein.',
   },
 };
 
@@ -157,10 +285,45 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
   String t(String key) =>
       _strings[store.language]?[key] ?? _strings['en']![key] ?? key;
 
+  @override
+  void initState() {
+    super.initState();
+    if (store.onboarded) {
+      // Keep alarms + home-screen widget fresh on every app open.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _refreshAlarms());
+    }
+  }
+
   Future<void> _refreshAlarms() async {
     await store.save();
     await widget.notifications.scheduleAll(store);
+    await _updateWidget();
     if (mounted) setState(() {});
+  }
+
+  /// Push today's dates/times to the Android home-screen widget.
+  Future<void> _updateWidget() async {
+    final city = store.city;
+    final now = DateTime.now().toUtc();
+    final today = prayersFor(city, now, store.method, store.madhab);
+    final next = nextPrayer(city, now, store.method, store.madhab);
+    final localNow = tz.TZDateTime.from(now, tz.getLocation(city.timeZone));
+    final hijri = hijriFromGregorian(
+      localNow.year,
+      localNow.month,
+      localNow.day,
+    );
+    final fmt = DateFormat.jm();
+    final urdu = store.language == 'ur';
+    await _device.updateHomeWidget({
+      'hijri': hijri.label,
+      'gregorian': DateFormat.yMMMMEEEEd().format(localNow),
+      'nextPrayer':
+          '${urdu ? 'Agli namaz' : 'Next'}: ${next.name} ${fmt.format(next.at)}',
+      'sehri': '${urdu ? 'Sehri khatam' : 'Sehri ends'} ${fmt.format(today.sehriEnd)}',
+      'iftar': 'Iftar ${fmt.format(today.iftar)}',
+      'city': city.label,
+    });
   }
 
   /// Manual city path: opens the picker immediately (no permission
@@ -198,11 +361,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
           context: context,
           builder: (dialogContext) => AlertDialog(
             backgroundColor: HW.deepTeal,
-            icon: const Icon(
-              Icons.location_off,
-              color: HW.coral,
-              size: 40,
-            ),
+            icon: const Icon(Icons.location_off, color: HW.coral, size: 40),
             title: Text(
               t('locationFailedTitle'),
               style: const TextStyle(color: HW.cream),
@@ -464,12 +623,13 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
   // ---------------- Main shell ----------------
   Widget _shell() {
     final pages = [
-      _HomePage(store: store, t: t),
-      _QuranPage(store: store, t: t, onChanged: _refreshAlarms),
+      _HomePage(store: store, t: t, onChanged: _refreshAlarms),
+      QuranHomePage(store: store, t: t, onChanged: _refreshAlarms),
       _SettingsPage(
         store: store,
         t: t,
         device: _device,
+        notifications: widget.notifications,
         onChanged: _refreshAlarms,
       ),
     ];
@@ -511,9 +671,14 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
 
 // ---------------- Home ----------------
 class _HomePage extends StatefulWidget {
-  const _HomePage({required this.store, required this.t});
+  const _HomePage({
+    required this.store,
+    required this.t,
+    required this.onChanged,
+  });
   final AppStore store;
   final String Function(String) t;
+  final Future<void> Function() onChanged;
 
   @override
   State<_HomePage> createState() => _HomePageState();
@@ -636,8 +801,8 @@ class _HomePageState extends State<_HomePage> {
                   icon: Icons.nights_stay,
                   label: t('sehriEnd'),
                   time: fmt(today.sehriEnd),
-                  sub: ramadan
-                      ? '${t('sehriWake')}: ${fmt(today.sehriWakeAlarm)}'
+                  sub: ramadan && store.sehriWakeEnabled
+                      ? '${t('sehriWake')}: ${fmt(today.sehriWakeAlarmAt(store.sehriWakeMinutes))}'
                       : null,
                   warm: false,
                 ),
@@ -754,6 +919,33 @@ class _HomePageState extends State<_HomePage> {
               fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
             ),
           ),
+          if (azanPrayers.contains(name)) ...[
+            const SizedBox(width: 6),
+            // Bell toggle: azan on/off for this prayer only.
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: name,
+              icon: Icon(
+                widget.store.azanForPrayer(name)
+                    ? Icons.notifications_active
+                    : Icons.notifications_off_outlined,
+                size: 20,
+                color: widget.store.azanForPrayer(name)
+                    ? HW.gold
+                    : HW.cream.withValues(alpha: 0.35),
+              ),
+              onPressed: () async {
+                if (widget.store.azanOffPrayers.contains(name)) {
+                  widget.store.azanOffPrayers.remove(name);
+                  widget.store.azanEnabled = true;
+                } else {
+                  widget.store.azanOffPrayers.add(name);
+                }
+                await widget.onChanged();
+                if (mounted) setState(() {});
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -838,363 +1030,6 @@ class _HomePageState extends State<_HomePage> {
   }
 }
 
-// ---------------- Quran ----------------
-class _QuranPage extends StatefulWidget {
-  const _QuranPage({
-    required this.store,
-    required this.t,
-    required this.onChanged,
-  });
-  final AppStore store;
-  final String Function(String) t;
-  final Future<void> Function() onChanged;
-
-  @override
-  State<_QuranPage> createState() => _QuranPageState();
-}
-
-class _QuranPageState extends State<_QuranPage> {
-  late Future<List<SurahMeta>> _future;
-  String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _future = QuranApi(widget.store).surahList();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.t;
-    return SafeArea(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: TextField(
-              style: const TextStyle(color: HW.cream),
-              decoration: InputDecoration(
-                hintText: t('searchSurah'),
-                hintStyle: const TextStyle(color: HW.gold),
-                prefixIcon: const Icon(Icons.search, color: HW.gold),
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.08),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(HW.radiusSmall),
-                  borderSide: BorderSide(
-                    color: HW.gold.withValues(alpha: 0.5),
-                    width: 0.8,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(HW.radiusSmall),
-                  borderSide: const BorderSide(color: HW.coral),
-                ),
-              ),
-              onChanged: (v) => setState(() => _query = v.toLowerCase()),
-            ),
-          ),
-          Expanded(
-            child: FutureBuilder<List<SurahMeta>>(
-              future: _future,
-              builder: (context, snap) {
-                if (snap.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snap.hasError) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            t('loadError'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: HW.cream),
-                          ),
-                          const SizedBox(height: 12),
-                          FilledButton(
-                            onPressed: () => setState(() {
-                              _future = QuranApi(widget.store).surahList();
-                            }),
-                            child: Text(t('retry')),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-                final all = snap.data!;
-                final list = all
-                    .where(
-                      (s) =>
-                          _query.isEmpty ||
-                          s.englishName.toLowerCase().contains(_query) ||
-                          s.number.toString() == _query,
-                    )
-                    .toList();
-                return ListView.builder(
-                  itemCount: list.length,
-                  itemBuilder: (context, i) {
-                    final s = list[i];
-                    return GlassCard(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 5,
-                      ),
-                      padding: EdgeInsets.zero,
-                      radius: HW.radiusSmall,
-                      child: ListTile(
-                        leading: StarBadge(label: '${s.number}'),
-                        title: Text(
-                          s.englishName,
-                          style: const TextStyle(color: HW.cream),
-                        ),
-                        subtitle: Text(
-                          '${s.ayahCount} ${t('ayahs')} • ${s.revelation}',
-                          style: const TextStyle(color: HW.gold),
-                        ),
-                        trailing: Text(
-                          s.arabicName,
-                          style: const TextStyle(
-                            color: HW.paleGold,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => _SurahPage(
-                                store: widget.store,
-                                t: t,
-                                meta: s,
-                                onChanged: widget.onChanged,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SurahPage extends StatefulWidget {
-  const _SurahPage({
-    required this.store,
-    required this.t,
-    required this.meta,
-    required this.onChanged,
-  });
-  final AppStore store;
-  final String Function(String) t;
-  final SurahMeta meta;
-  final Future<void> Function() onChanged;
-
-  @override
-  State<_SurahPage> createState() => _SurahPageState();
-}
-
-class _SurahPageState extends State<_SurahPage> {
-  late Future<List<Ayah>> _future;
-
-  @override
-  void initState() {
-    super.initState();
-    _future = QuranApi(widget.store).surah(widget.meta.number);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.t;
-    final store = widget.store;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('${widget.meta.number}. ${widget.meta.englishName}'),
-      ),
-      body: SkyBackground(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-              child: MihrabHeader(
-                arabicName: widget.meta.arabicName,
-                englishName:
-                    '${widget.meta.number}. ${widget.meta.englishName}',
-                subtitle:
-                    '${widget.meta.ayahCount} ${t('ayahs')} • '
-                    '${widget.meta.revelation}',
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  Text(
-                    t('translation'),
-                    style: const TextStyle(color: HW.gold),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(value: 'urdu', label: Text(t('urdu'))),
-                        ButtonSegment(
-                          value: 'english',
-                          label: Text(t('english')),
-                        ),
-                        ButtonSegment(value: 'both', label: Text(t('both'))),
-                        ButtonSegment(value: 'none', label: Text(t('none'))),
-                      ],
-                      selected: {store.translation},
-                      onSelectionChanged: (s) async {
-                        store.translation = s.first;
-                        await widget.onChanged();
-                        if (mounted) setState(() {});
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: FutureBuilder<List<Ayah>>(
-                future: _future,
-                builder: (context, snap) {
-                  if (snap.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snap.hasError) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              t('loadError'),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: HW.cream),
-                            ),
-                            const SizedBox(height: 12),
-                            FilledButton(
-                              onPressed: () => setState(() {
-                                _future = QuranApi(store)
-                                    .surah(widget.meta.number);
-                              }),
-                              child: Text(t('retry')),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-                  final ayahs = snap.data!;
-                  return Container(
-                    margin: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(HW.radius),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [HW.parchment, HW.parchmentDeep],
-                      ),
-                      border: Border.all(
-                        color: HW.gold.withValues(alpha: 0.7),
-                        width: 0.9,
-                      ),
-                    ),
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(14),
-                      itemCount: ayahs.length,
-                      itemBuilder: (context, i) {
-                        final a = ayahs[i];
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          decoration: BoxDecoration(
-                            color: HW.cream.withValues(alpha: 0.55),
-                            borderRadius: BorderRadius.circular(HW.radiusSmall),
-                            border: Border.all(
-                              color: HW.gold.withValues(alpha: 0.55),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: StarBadge(
-                                    label: '${a.numberInSurah}',
-                                    size: 34,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  a.arabic,
-                                  textAlign: TextAlign.right,
-                                  textDirection: ui.TextDirection.rtl,
-                                  style: const TextStyle(
-                                    color: HW.ink,
-                                    fontSize: 29,
-                                    fontWeight: FontWeight.w600,
-                                    height: 2.0,
-                                  ),
-                                ),
-                                if (store.translation == 'urdu' ||
-                                    store.translation == 'both') ...[
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    a.urdu,
-                                    textAlign: TextAlign.right,
-                                    textDirection: ui.TextDirection.rtl,
-                                    style: const TextStyle(
-                                      color: HW.urduInk,
-                                      fontSize: 19,
-                                      height: 1.8,
-                                    ),
-                                  ),
-                                ],
-                                if (store.translation == 'english' ||
-                                    store.translation == 'both') ...[
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    a.english,
-                                    style: const TextStyle(
-                                      color: HW.englishInk,
-                                      fontSize: 16,
-                                      height: 1.55,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // ---------------- City picker ----------------
 class CityPickerPage extends StatefulWidget {
   const CityPickerPage({
@@ -1272,17 +1107,39 @@ class _CityPickerPageState extends State<CityPickerPage> {
 }
 
 // ---------------- Settings ----------------
-class _SettingsPage extends StatelessWidget {
+class _SettingsPage extends StatefulWidget {
   const _SettingsPage({
     required this.store,
     required this.t,
     required this.device,
+    required this.notifications,
     required this.onChanged,
   });
   final AppStore store;
   final String Function(String) t;
   final DeviceService device;
+  final NotificationService notifications;
   final Future<void> Function() onChanged;
+
+  @override
+  State<_SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<_SettingsPage> {
+  bool _azanPlaying = false;
+
+  AppStore get store => widget.store;
+  String Function(String) get t => widget.t;
+  DeviceService get device => widget.device;
+  Future<void> Function() get onChanged => widget.onChanged;
+
+  @override
+  void initState() {
+    super.initState();
+    device.isAzanPlaying().then((playing) {
+      if (mounted) setState(() => _azanPlaying = playing);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1373,10 +1230,7 @@ class _SettingsPage extends StatelessWidget {
                       ),
                       content: Text(
                         t('locationFailed'),
-                        style: const TextStyle(
-                          color: HW.cream,
-                          height: 1.45,
-                        ),
+                        style: const TextStyle(color: HW.cream, height: 1.45),
                       ),
                       actions: [
                         FilledButton(
@@ -1430,19 +1284,62 @@ class _SettingsPage extends StatelessWidget {
               await onChanged();
             },
           ),
-          _dropdown(
-            label: t('translation'),
-            value: store.translation,
-            items: {
-              'urdu': t('urdu'),
-              'english': t('english'),
-              'both': t('both'),
-              'none': t('none'),
-            },
-            onChanged: (v) async {
-              store.translation = v;
-              await onChanged();
-            },
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.translate, color: HW.gold),
+                  title: Text(
+                    t('translation'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    store.translationOn
+                        ? store.translationEditionName
+                        : t('translationOff'),
+                    style: const TextStyle(color: HW.gold),
+                  ),
+                  value: store.translationOn,
+                  activeThumbColor: HW.gold,
+                  onChanged: (v) async {
+                    store.translationOn = v;
+                    await onChanged();
+                  },
+                ),
+                const Divider(
+                  color: HW.gold,
+                  height: 1,
+                  indent: 20,
+                  endIndent: 20,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.language, color: HW.gold),
+                  title: Text(
+                    t('chooseTranslation'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    store.translationEditionName,
+                    style: const TextStyle(color: HW.gold),
+                  ),
+                  trailing: const Icon(Icons.chevron_right, color: HW.gold),
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => TranslationPickerPage(
+                          store: store,
+                          t: t,
+                          onChanged: onChanged,
+                        ),
+                      ),
+                    );
+                    await onChanged();
+                  },
+                ),
+              ],
+            ),
           ),
           _dropdown(
             label: t('language'),
@@ -1452,6 +1349,197 @@ class _SettingsPage extends StatelessWidget {
               store.language = v;
               await onChanged();
             },
+          ),
+          // ---- Azan alarms: master + per-prayer + test + permission ----
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.mosque, color: HW.gold),
+                  title: Text(
+                    t('azanMaster'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    t('azanMasterSub'),
+                    style: const TextStyle(color: HW.gold),
+                  ),
+                  value: store.azanEnabled,
+                  activeThumbColor: HW.gold,
+                  onChanged: (v) async {
+                    store.azanEnabled = v;
+                    await onChanged();
+                    if (mounted) setState(() {});
+                  },
+                ),
+                for (final prayer in azanPrayers)
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.only(left: 72, right: 16),
+                    title: Text(
+                      prayer,
+                      style: TextStyle(
+                        color: store.azanEnabled
+                            ? HW.cream
+                            : HW.cream.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    value: !store.azanOffPrayers.contains(prayer),
+                    activeThumbColor: HW.gold,
+                    onChanged: store.azanEnabled
+                        ? (v) async {
+                            if (v) {
+                              store.azanOffPrayers.remove(prayer);
+                            } else {
+                              store.azanOffPrayers.add(prayer);
+                            }
+                            await onChanged();
+                            if (mounted) setState(() {});
+                          }
+                        : null,
+                  ),
+                const Divider(
+                  color: HW.gold,
+                  height: 1,
+                  indent: 20,
+                  endIndent: 20,
+                ),
+                ListTile(
+                  leading: Icon(
+                    _azanPlaying ? Icons.stop_circle : Icons.play_circle,
+                    color: HW.coral,
+                  ),
+                  title: Text(
+                    _azanPlaying ? t('stopAzan') : t('listenAzan'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    t('azanNote'),
+                    style: const TextStyle(color: HW.gold, fontSize: 12),
+                  ),
+                  onTap: () async {
+                    if (_azanPlaying) {
+                      await device.stopAzan();
+                      if (mounted) setState(() => _azanPlaying = false);
+                    } else {
+                      final started = await device.playAzan();
+                      if (mounted) setState(() => _azanPlaying = started);
+                    }
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.alarm, color: HW.gold),
+                  title: Text(
+                    t('alarmPermission'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    t('alarmPermissionSub'),
+                    style: const TextStyle(color: HW.gold),
+                  ),
+                  trailing: const Icon(Icons.chevron_right, color: HW.gold),
+                  onTap: () async {
+                    await widget.notifications.requestExactAlarmPermission();
+                    await onChanged();
+                  },
+                ),
+              ],
+            ),
+          ),
+          // ---- Ramadan Sehri wake-up: on/off + user-chosen offset ----
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.nights_stay, color: HW.gold),
+                  title: Text(
+                    t('sehriWakeSetting'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    t('sehriWakeSub'),
+                    style: const TextStyle(color: HW.gold),
+                  ),
+                  value: store.sehriWakeEnabled,
+                  activeThumbColor: HW.gold,
+                  onChanged: (v) async {
+                    store.sehriWakeEnabled = v;
+                    await onChanged();
+                    if (mounted) setState(() {});
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(72, 0, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${t('sehriWakeBefore')} '
+                        '${store.sehriWakeMinutes} ${t('minutesBefore')}',
+                        style: const TextStyle(color: HW.paleGold),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final minutes in sehriWakeMinuteOptions)
+                            ChoiceChip(
+                              label: Text('$minutes min'),
+                              selected: store.sehriWakeMinutes == minutes,
+                              selectedColor: HW.gold,
+                              backgroundColor: HW.indigo,
+                              labelStyle: TextStyle(
+                                color: store.sehriWakeMinutes == minutes
+                                    ? HW.indigo
+                                    : HW.cream,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onSelected: store.sehriWakeEnabled
+                                  ? (_) async {
+                                      store.sehriWakeMinutes = minutes;
+                                      await onChanged();
+                                      if (mounted) setState(() {});
+                                    }
+                                  : null,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // ---- Home-screen widget ----
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              leading: const Icon(Icons.widgets, color: HW.gold),
+              title: Text(
+                t('widgetTitle'),
+                style: const TextStyle(color: HW.cream),
+              ),
+              subtitle: Text(
+                '${t('widgetSub')}\n${t('widgetSteps')}',
+                style: const TextStyle(color: HW.gold, fontSize: 12),
+              ),
+              trailing: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: HW.coral,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  await onChanged(); // fresh widget data first
+                  await device.requestPinWidget();
+                },
+                child: Text(t('widgetAdd')),
+              ),
+            ),
           ),
           GlassCard(
             padding: EdgeInsets.zero,

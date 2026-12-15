@@ -4,25 +4,36 @@ import 'package:timezone/timezone.dart' as tz;
 import 'prayer_logic.dart';
 import 'store.dart';
 
-/// Azan reminders as local notifications.
+/// Azan alarms as local notifications with the recorded azan sound.
 ///
-/// Limitation (honest): there is no bundled recorded Azan audio file yet
-/// (a license-safe recording still needs to be added), so alarms use the
-/// phone's default notification sound with high importance + vibration.
+/// Sound: "Beautiful adhan" by Adam-synagda, CC0 1.0 public domain
+/// (Wikimedia Commons), bundled at res/raw/azan.ogg (2 min 34 s).
+/// Android plays the notification sound; how much of the full recording
+/// is heard depends on the phone (some phones cut notification sounds
+/// short). The full azan can always be heard/stopped in Settings via
+/// "Listen to azan". Fajr uses the same recording (no license-safe
+/// Fajr-specific recording with "as-salatu khayrun minan nawm" was
+/// available).
 class NotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
+  // New channel id (v2): notification channel sound is immutable once a
+  // channel exists, so the azan sound needs a fresh channel on phones
+  // that already have the old default-sound channel.
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
-      'hilalwake_azan',
+      'hilalwake_azan_v2',
       'Azan & Ramadan alarms',
       channelDescription:
-          'Prayer azan reminders, Sehri wake-up and Iftar alarms',
+          'Prayer azan alarms, Sehri wake-up and Iftar alarms',
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
+      sound: RawResourceAndroidNotificationSound('azan'),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
       enableVibration: true,
+      category: AndroidNotificationCategory.alarm,
     ),
   );
 
@@ -43,13 +54,14 @@ class NotificationService {
         >();
     final granted = await android?.requestNotificationsPermission() ?? false;
     // NOTE: do not request exact-alarm permission here. That opens a
-    // system settings page and blocks onboarding. Scheduling already
-    // falls back to inexact alarms when exact is not granted
-    // (see scheduleAll / _canExact).
+    // system settings page and blocks onboarding. Scheduling falls back
+    // to inexact alarms when exact is not granted; Settings offers an
+    // explicit "Alarm permission" option (requestExactAlarmPermission).
     return granted;
   }
 
-  Future<bool> _canExact() async {
+  Future<bool> canExact() async {
+    await init();
     final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -61,14 +73,28 @@ class NotificationService {
     }
   }
 
-  /// Schedule the next 7 days: every prayer azan reminder, plus in Ramadan
-  /// a wake-up alarm 1 hour before Sehri ends and an Iftar azan alarm at
-  /// Maghrib.
+  /// Settings-only: opens the system exact-alarm permission page so azan
+  /// alarms ring exactly on time. Never called during onboarding.
+  Future<void> requestExactAlarmPermission() async {
+    await init();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    try {
+      await android?.requestExactAlarmsPermission();
+    } catch (_) {}
+  }
+
+  /// Schedule the next 7 days: azan alarm for every prayer the user has
+  /// switched on (master + per-prayer), plus in Ramadan the Sehri
+  /// wake-up alarm (user-chosen minutes before Sehri ends, if enabled)
+  /// and the Iftar azan at Maghrib (follows the Maghrib toggle).
   Future<void> scheduleAll(AppStore store) async {
     await init();
     await _plugin.cancelAll();
     if (!store.notifications) return;
-    final exact = await _canExact();
+    final exact = await canExact();
     final mode = exact
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
@@ -106,7 +132,13 @@ class NotificationService {
       }
 
       for (final entry in dayPrayers.times.entries) {
-        if (entry.key == 'Sunrise') continue;
+        if (!shouldScheduleAzan(
+          masterEnabled: store.azanEnabled,
+          disabledPrayers: store.azanOffPrayers,
+          prayer: entry.key,
+        )) {
+          continue;
+        }
         final isMaghrib = entry.key == 'Maghrib';
         final isFajr = entry.key == 'Fajr';
         final title = ramadan && isMaghrib
@@ -121,14 +153,15 @@ class NotificationService {
         );
       }
 
-      if (ramadan) {
-        // Wake-up alarm one hour before Sehri ends.
+      if (ramadan && store.azanEnabled && store.sehriWakeEnabled) {
+        // Wake-up alarm before Sehri ends (user-chosen offset).
+        final minutes = store.sehriWakeMinutes;
         await schedule(
-          dayPrayers.sehriWakeAlarm,
+          dayPrayers.sehriWakeAlarmAt(minutes),
           urdu ? 'Sehri ke liye uth jayein' : 'Wake up for Sehri',
           urdu
-              ? 'Sehri khatam honay mein 1 ghanta reh gaya hai.'
-              : 'Sehri ends in 1 hour.',
+              ? 'Sehri khatam honay mein $minutes minute reh gaye hain.'
+              : 'Sehri ends in $minutes minutes.',
         );
       }
     }

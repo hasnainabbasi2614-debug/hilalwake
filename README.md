@@ -15,17 +15,59 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
 - **Home screen:** aaj ki 5 namazein + Sunrise, agli namaz ka countdown,
   **Sehri khatam (Fajr)** aur **Iftar (Maghrib)** wazeh cards mein, Hijri
   tareekh bhi.
-- **Azan reminder:** har namaz par notification/alarm (7 din pehle se
-  schedule, exact alarm ki ijazat mile to exact, warna inexact fallback;
-  phone restart ke baad bhi alarms wapas lag jate hain).
-- **Ramadan mode:** Iftar ke waqt Azan alarm, aur **Sehri khatam honay se
-  1 ghanta pehle uthne ka alarm**. Ramadan khud Hijri calendar se pehchana
-  jata hai (Auto), lekin Settings mein hamesha On/Off bhi kar sakte hain —
+- **Azan alarm (v1.2.0):** har namaz ke waqt **asal record ki hui Azan**
+  bajti hai ("Beautiful adhan" by Adam-synagda, CC0 public domain,
+  Wikimedia Commons; 2 minute 34 second, `res/raw/azan.ogg`). Android
+  usay alarm sound ke tor par bajata hai — kuch phone notification ki
+  awaz jald kaat dete hain; poori Azan Settings ke "Azan suno" button se
+  sun/band kar sakte hain. Fajr par bhi wohi recording hai (license-safe
+  Fajr-specific "as-salatu khayrun minan nawm" wali recording nahi mili).
+  **Har namaz alag on/off** ho sakti hai (home list mein bell toggle +
+  Settings switches) aur ek master Azan switch bhi hai. 7 din pehle se
+  schedule, exact alarm ki ijazat Settings se mil sakti hai (warna
+  inexact fallback), phone restart ke baad bhi alarms wapas lag jate hain.
+- **Ramadan mode:** Iftar ke waqt Azan alarm (Maghrib toggle ke sath), aur
+  **Sehri khatam honay se pehle uthne ka alarm** — default 1 ghanta pehle,
+  lekin user waqt khud chun sakta hai (30/45/60/90/120 minute) aur alarm
+  on/off bhi kar sakta hai. Ramadan khud Hijri calendar se pehchana jata
+  hai (Auto), lekin Settings mein hamesha On/Off bhi kar sakte hain —
   chand dekhne se ek din ka farq ho to manual On kar dein.
-- **Pura Quran Pak:** 114 surah ki list + search, Arabic Uthmani text,
-  **Urdu tarjuma / English tarjuma / Dono / Sirf Arabic** ka option.
-  Text AlQuran Cloud API se aata hai; jo surah ek dafa khul jaye woh cache
-  ho jati hai aur phir offline bhi chalti hai.
+- **Home-screen widget (v1.2.0):** phone ki home screen par HilalWake
+  widget lag sakta hai — Hijri tareekh, English tareekh, agli namaz,
+  Sehri khatam aur Iftar ke waqt, app ke deep teal/indigo/gold rangon
+  mein. Settings se "Widget home screen par lagao" button (Android 12+
+  pin dialog) ya manually: home screen long-press > Widgets > HilalWake.
+  App khulne/settings badalne par widget data refresh hota hai, aur
+  Android har 30 minute mein bhi refresh karta hai taake tareekh sahi rahe.
+- **Pura Quran Pak (v1.1.0 upgrade):**
+  - **Quran home:** Continue Reading card (aakhri parha page/surah yaad
+    rehta hai), **Juzz Index** (30 ajza, har juzz ki pehli surah/ayah aur
+    page), **Surah Index** (114 surahs, Arabic + English naam, ayah count,
+    Makki/Madani, start page, search), **Goto Page** (1–604), **Bookmarks**
+    (list, tap se wahan jayein, delete), aur **Translation section**.
+  - **Mushaf page view:** asal Madani mushaf ke **604 pages**, har page par
+    wahi ayaat aur wahi line breaks (Quran.com API ke word-level
+    `line_number` se), page number, juzz number aur surah naam header mein.
+    Swipe mushaf ki tarah (agla page bayein taraf). Surah shuru ho to banner
+    + Bismillah (Surah Tauba ke ilawa; Fatiha mein Bismillah pehli ayah hai).
+    Kisi ayah ko dair tak dabayein to bookmark lag/hat jata hai. Page pehli
+    dafa khulne par internet chahiye, phir cache se offline khulta hai.
+  - **Reading options (gear icon):** Dark Mode (kala page, safed text) /
+    parchment page, Screen Brightness slider (asal window brightness),
+    Lock Orientation, page swipe par Vibration, Vertical Scroll (pages
+    neeche ki taraf), Auto Scrolling speed ke sath (chhoone par pause,
+    4 second baad khud jaari). Sab settings save hoti hain.
+  - **Tarjuma apni marzi se:** on/off toggle + zuban/mutarjim chunna.
+    List AlQuran Cloud editions API se live aati hai — is waqt 48 zubanon
+    mein 118 tarjumay, jin mein Urdu, English, Bengali, Turkish, Indonesian,
+    Malay, Persian, Pashto, Sindhi, Hausa, Swahili, French, Spanish,
+    German, Russian, Hindi, Tamil, Malayalam, Kurdish, Azerbaijani, Uzbek,
+    Albanian, Bosnian, Chinese waghera shamil hain. (Punjabi, Telugu,
+    Gujarati aur Kazakh is API mein maujood nahi.) Tarjuma surah view mein
+    har ayah ke neeche, aur mushaf page par translate button se neeche
+    panel mein dikhta hai. Tarjumay bhi cache hote hain.
+  - Surah view se bhi bookmark lagta hai (bookmark icon ya long-press),
+    aur wahan se seedha mushaf page bhi khul sakta hai.
 - **Hisab ke tareeqay:** 12 calculation methods (Karachi, Muslim World
   League, Umm al-Qura, ISNA, Diyanet waghera), Hanafi/Shafi Asr option.
   Sheher chunne par us ilaqay ka munasib method khud lag jata hai.
@@ -46,35 +88,46 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
 
 ## Limitations (saaf baat)
 
-- **Asal Azan ki awaz abhi nahi hai.** License-safe Azan recording abhi add
-  nahi hui, is liye alarm phone ki default notification sound + vibration
-  se bajta hai. Recording milte hi add ho jayegi.
-- **APK abhi installable nahi bana.** Code mukammal hai, `flutter analyze`
-  clean hai aur 9/9 unit tests pass hain, lekin is computer par Gradle
-  download network ki wajah se ruk gaya (wahi purana blocker). APK banane
-  ke liye GitHub Actions workflow `.github/workflows/build-apk.yml` add kar
-  diya gaya hai — code GitHub par dalte hi cloud mein debug APK ban jayega.
+- Azan alarm ki awaz phone par munhasir hai: kuch phone notification
+  sound ko poori 2:34 recording se pehle kaat dete hain. Notification
+  par tap karke app kholain aur Settings se "Azan band karo" dabayein,
+  ya bell/switch se woh namaz band kar dein.
+- **Debug APK ban chuka hai** (GitHub Actions se, repo
+  hasnainabbasi2614-debug/hilalwake). v1.0.1+2 mein location-button bug fix
+  hai: loading spinner, asal GPS request, aur location na mile to wazeh
+  dialog jiss se sheher manually chun sakte hain. Ali ka phone test baqi hai.
+  Ye debug file hai (~159 MB); Play Store ke liye release AAB baad mein
+  signing key ke sath banegi. Play Store tayyari: `PLAY_STORE_PREP.md`.
 - Hijri tareekh hisabi (tabular) hai; asal chand dekhne se ek din ka farq
   ho sakta hai. Isi liye Ramadan mode manual bhi rakha hai.
-- Quran ka text pehli dafa kholne ke liye internet chahiye; us ke baad
-  cache se offline chalta hai.
+- Quran ka har page/surah/tarjuma pehli dafa kholne ke liye internet
+  chahiye; us ke baad cache se offline chalta hai. Mushaf page ka font
+  phone ka default Arabic font hai (khaas mushaf font abhi bundle nahi),
+  is liye harf ki shakal asal chhapi hui mushaf se thodi mukhtalif ho
+  sakti hai, lekin ayaat aur line breaks wohi hain.
+- v1.2.0 (Quran Mushaf upgrade + Azan/widget changing) GitHub Actions se
+  build hokar usi release link par update hota hai; asal phone par
+  Azan/widget ka test Ali ke phone par baqi hai.
 - App icon aur onboarding/home par asal HilalWake logo laga diya gaya hai
   (`assets/logo.png`).
-- Location "last known" li jati hai; agar phone mein location bilkul band
-  ho to sheher manually chunna parega.
+- Location pehle last-known, phir asal GPS/network request se li jati hai;
+  phir bhi na mile (ya location band ho) to sheher manually chunna parega.
 
 ## Attribution
 
-Quran text aur tarjumay: AlQuran Cloud (alquran.cloud) — Arabic Uthmani,
-Urdu (Jalandhry), English (Saheeh International). Namaz ke waqt phone par
-hi `adhan` package se calculate hote hain, koi server nahi.
+Mushaf pages (604-page Madani layout, line breaks): Quran.com API v4
+(api.quran.com). Quran text aur tarjumay: AlQuran Cloud (alquran.cloud).
+Azan recording: "Beautiful adhan" by Adam-synagda, CC0 1.0 public domain
+(https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg).
+Namaz ke waqt phone par hi `adhan` package se calculate hote hain, koi
+server nahi.
 
 ## Aglay steps
 
-1. Asal logo lagana (placeholder icon ki jagah).
-2. GitHub par code dal kar cloud se APK banana, phir asal phone par test:
-   location permission, Azan alarm, Ramadan alarms.
-3. License-safe Azan audio add karna.
-4. Play Store ke liye: privacy policy, Data safety form (location sirf
-   phone par hai — ye wazeh likhna hoga), exact-alarm justification,
-   12 testers / 14 din closed test.
+1. Ali ka asal phone par test (v1.2.0): location/manual city, times,
+   Mushaf Quran, Azan alarms (har namaz on/off), Sehri alarm waqt,
+   home-screen widget.
+3. Release AAB + signing key, phir Play Store: `PLAY_STORE_PREP.md` mein
+   listing, privacy policy draft, Data safety jawab aur checklist tayyar hai;
+   Ali se contact email, developer display name, Play Console account ($25)
+   aur 12 testers chahiye honge.

@@ -2,11 +2,16 @@ package com.hilalwake.hilalwake
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -25,6 +30,7 @@ import java.util.TimeZone
 /// ~10 second timeout, then give up (null) so the UI can offer manual
 /// city selection. The result is always completed exactly once.
 class MainActivity : FlutterActivity() {
+    private var azanPlayer: MediaPlayer? = null
     private var pendingResult: MethodChannel.Result? = null
     private var locationListener: LocationListener? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -37,6 +43,29 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "timeZoneId" -> result.success(TimeZone.getDefault().id)
                     "requestLocation" -> requestLocation(result)
+                    "setBrightness" -> {
+                        // Quran reading option: window brightness override.
+                        // Null restores the system brightness.
+                        val value = call.argument<Double>("value")
+                        val params = window.attributes
+                        params.screenBrightness = value?.toFloat()?.coerceIn(0.05f, 1.0f)
+                            ?: android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                        window.attributes = params
+                        result.success(null)
+                    }
+                    "playAzan" -> result.success(playAzan())
+                    "stopAzan" -> {
+                        stopAzan()
+                        result.success(null)
+                    }
+                    "isAzanPlaying" -> result.success(azanPlayer?.isPlaying == true)
+                    "updateWidget" -> {
+                        @Suppress("UNCHECKED_CAST")
+                        val data = call.arguments as? Map<String, String>
+                        if (data != null) HilalWakeWidgetProvider.saveAndRefresh(this, data)
+                        result.success(null)
+                    }
+                    "requestPinWidget" -> result.success(requestPinWidget())
                     else -> result.notImplemented()
                 }
             }
@@ -174,7 +203,56 @@ class MainActivity : FlutterActivity() {
         result?.success(value)
     }
 
+    /// Full recorded azan playback inside the app (Settings test button).
+    private fun playAzan(): Boolean {
+        stopAzan()
+        return try {
+            val player = MediaPlayer.create(this, R.raw.azan) ?: return false
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            player.setOnCompletionListener { stopAzan() }
+            azanPlayer = player
+            player.start()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private fun stopAzan() {
+        try {
+            azanPlayer?.stop()
+        } catch (e: Exception) {
+            // ignore
+        }
+        azanPlayer?.release()
+        azanPlayer = null
+    }
+
+    /// Android 12+ (API 31): ask the launcher to pin our widget.
+    /// Returns false on older Android / unsupported launchers, where the
+    /// app shows manual steps instead.
+    private fun requestPinWidget(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        return try {
+            val manager = AppWidgetManager.getInstance(this)
+            if (!manager.isRequestPinAppWidgetSupported) return false
+            manager.requestPinAppWidget(
+                ComponentName(this, HilalWakeWidgetProvider::class.java),
+                null,
+                null
+            )
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     override fun onDestroy() {
+        stopAzan()
         // Never leave the Dart side hanging if the activity goes away.
         if (pendingResult != null) completePending(null)
         super.onDestroy()

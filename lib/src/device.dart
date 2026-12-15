@@ -16,6 +16,61 @@ class DeviceService {
     }
   }
 
+  /// Set this window's screen brightness (0.05-1.0), or pass null to go
+  /// back to the system brightness. Used by Quran reading options.
+  Future<void> setBrightness(double? value) async {
+    try {
+      await _channel.invokeMethod<void>('setBrightness', {'value': value});
+    } catch (_) {
+      // Brightness is best-effort; never break reading over it.
+    }
+  }
+
+  /// Play the full recorded azan (2 min 34 s) inside the app, e.g. from
+  /// Settings "Listen to azan". Returns true if playback started.
+  Future<bool> playAzan() async {
+    try {
+      return await _channel.invokeMethod<bool>('playAzan') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Stop azan playback started with [playAzan].
+  Future<void> stopAzan() async {
+    try {
+      await _channel.invokeMethod<void>('stopAzan');
+    } catch (_) {}
+  }
+
+  Future<bool> isAzanPlaying() async {
+    try {
+      return await _channel.invokeMethod<bool>('isAzanPlaying') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Save the latest dates/times for the Android home-screen widget and
+  /// ask Android to refresh it.
+  Future<void> updateHomeWidget(Map<String, String> data) async {
+    try {
+      await _channel.invokeMethod<void>('updateWidget', data);
+    } catch (_) {
+      // Widget is best-effort; never break the app over it.
+    }
+  }
+
+  /// Ask Android (12+) to pin the HilalWake widget to the home screen.
+  /// Returns true when the system pin dialog was shown.
+  Future<bool> requestPinWidget() async {
+    try {
+      return await _channel.invokeMethod<bool>('requestPinWidget') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Ask location permission and return coordinates, or null if the user
   /// declines / location is off / no fix is available. Native side uses
   /// last-known location or actively requests a fix (~10s); the extra

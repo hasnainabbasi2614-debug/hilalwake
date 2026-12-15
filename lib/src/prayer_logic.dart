@@ -38,9 +38,31 @@ class DayPrayers {
   /// Iftar is at Maghrib (sunset).
   tz.TZDateTime get iftar => maghrib;
 
-  /// Ramadan wake-up alarm: one hour before Sehri ends.
-  tz.TZDateTime get sehriWakeAlarm =>
-      sehriEnd.subtract(const Duration(hours: 1));
+  /// Ramadan wake-up alarm: [minutes] before Sehri ends (user's choice,
+  /// default 60).
+  tz.TZDateTime sehriWakeAlarmAt(int minutes) =>
+      sehriEnd.subtract(Duration(minutes: minutes));
+
+  /// Default Ramadan wake-up alarm: one hour before Sehri ends.
+  tz.TZDateTime get sehriWakeAlarm => sehriWakeAlarmAt(60);
+}
+
+/// The five prayers that get an azan alarm (Sunrise does not).
+const azanPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+/// Sehri wake-up offset choices offered in Settings (minutes before
+/// Sehri ends).
+const sehriWakeMinuteOptions = [30, 45, 60, 90, 120];
+
+/// Should an azan alarm be scheduled for [prayer]? Master switch off
+/// silences everything; otherwise each prayer has its own on/off.
+bool shouldScheduleAzan({
+  required bool masterEnabled,
+  required Set<String> disabledPrayers,
+  required String prayer,
+}) {
+  if (!azanPrayers.contains(prayer)) return false;
+  return masterEnabled && !disabledPrayers.contains(prayer);
 }
 
 /// Calculate prayer times offline for [city] on the calendar date that
