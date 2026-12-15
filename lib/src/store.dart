@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cities.dart';
+import 'prayer_logic.dart';
+import 'nafl_logic.dart';
 import 'quran_data.dart';
 
 /// App settings + Quran cache, stored locally on the phone only.
@@ -35,8 +37,80 @@ class AppStore {
   bool sehriWakeEnabled = true;
   int sehriWakeMinutes = 60;
 
+  // --- Ramadan section ---
+  /// Iftar azan alarm in Ramadan (separate from the Maghrib toggle).
+  bool iftarAzanEnabled = true;
+  bool taraweehEnabled = false;
+  int taraweehDelayMinutes = 30; // after Isha
+  bool laylatulQadrReminder = false;
+
+  /// Fasts marked in the roza tracker, keys "hijriYear-day" e.g. "1447-3".
+  Set<String> rozaDays = {};
+
+  /// Daily Quran reading goal (mushaf pages) + today's progress anchor.
+  int quranDailyGoalPages = 5;
+  String quranGoalDate = ''; // yyyy-MM-dd (city-local)
+  int quranGoalStartPage = 1;
+
+  bool rozaMarked(int hijriYear, int day) =>
+      rozaDays.contains('$hijriYear-$day');
+  int rozaCount(int hijriYear) =>
+      rozaDays.where((k) => k.startsWith('$hijriYear-')).length;
+
+  Future<void> toggleRoza(int hijriYear, int day) async {
+    final key = '$hijriYear-$day';
+    if (!rozaDays.remove(key)) rozaDays.add(key);
+    await _prefs.setStringList('rozaDays', rozaDays.toList());
+  }
+
+  /// Reset today's Quran-goal anchor when the date changes.
+  void ensureQuranGoalDay(String todayKey) {
+    if (quranGoalDate != todayKey) {
+      quranGoalDate = todayKey;
+      quranGoalStartPage = lastReadPage;
+    }
+  }
+
+  int get quranPagesReadToday =>
+      (lastReadPage - quranGoalStartPage).clamp(0, 604);
+
   bool azanForPrayer(String prayer) =>
       azanEnabled && !azanOffPrayers.contains(prayer);
+
+  // --- Premium (nafl tracker/achievements/reminders/calendar) ---
+  // TODO(before Play Store release): remove the test unlock below and
+  // wire premiumUnlocked to real Play Billing. The test unlock exists
+  // only so Ali can test premium features in the test build; it must
+  // NOT ship to real users.
+  bool premiumTestUnlock = false;
+  bool get premiumUnlocked => premiumTestUnlock;
+
+  // --- Nafli roze (separate from the Ramadan roza tracker) ---
+  /// Marked nafl fasts, Gregorian city-local date keys "yyyy-MM-dd".
+  Set<String> naflDays = {};
+
+  /// Nafl fast types the user wants reminders for (NaflType ids).
+  Set<String> naflReminderTypes = {};
+  bool naflNightBeforeReminder = true;
+  bool naflSehriAlarm = true;
+
+  /// Alternate-day (Dawud) fast anchor date key, '' when not followed.
+  String dawudAnchorKey = '';
+
+  DateTime? get dawudAnchor =>
+      dawudAnchorKey.isEmpty ? null : parseNaflDateKey(dawudAnchorKey);
+
+  bool naflMarked(DateTime date) => naflDays.contains(naflDateKey(date));
+  int get naflTotalCount => naflDays.length;
+
+  Set<DateTime> get naflMarkedDates =>
+      naflDays.map(parseNaflDateKey).whereType<DateTime>().toSet();
+
+  Future<void> toggleNaflDay(DateTime date) async {
+    final key = naflDateKey(date);
+    if (!naflDays.remove(key)) naflDays.add(key);
+    await _prefs.setStringList('naflDays', naflDays.toList());
+  }
 
   // --- Quran translation (user's choice: on/off + language/edition) ---
   bool translationOn = true;
@@ -78,7 +152,24 @@ class AppStore {
     azanOffPrayers = (_prefs.getStringList('azanOffPrayers') ?? const [])
         .toSet();
     sehriWakeEnabled = _prefs.getBool('sehriWakeEnabled') ?? true;
-    sehriWakeMinutes = _prefs.getInt('sehriWakeMinutes') ?? 60;
+    sehriWakeMinutes = clampSehriWakeMinutes(
+      _prefs.getInt('sehriWakeMinutes') ?? 60,
+    );
+    iftarAzanEnabled = _prefs.getBool('iftarAzanEnabled') ?? true;
+    taraweehEnabled = _prefs.getBool('taraweehEnabled') ?? false;
+    taraweehDelayMinutes = _prefs.getInt('taraweehDelayMinutes') ?? 30;
+    laylatulQadrReminder = _prefs.getBool('laylatulQadrReminder') ?? false;
+    rozaDays = (_prefs.getStringList('rozaDays') ?? const []).toSet();
+    premiumTestUnlock = _prefs.getBool('premiumTestUnlock') ?? false;
+    naflDays = (_prefs.getStringList('naflDays') ?? const []).toSet();
+    naflReminderTypes = (_prefs.getStringList('naflReminderTypes') ?? const [])
+        .toSet();
+    naflNightBeforeReminder = _prefs.getBool('naflNightBeforeReminder') ?? true;
+    naflSehriAlarm = _prefs.getBool('naflSehriAlarm') ?? true;
+    dawudAnchorKey = _prefs.getString('dawudAnchorKey') ?? '';
+    quranDailyGoalPages = _prefs.getInt('quranDailyGoalPages') ?? 5;
+    quranGoalDate = _prefs.getString('quranGoalDate') ?? '';
+    quranGoalStartPage = _prefs.getInt('quranGoalStartPage') ?? 1;
 
     // Translation: migrate the old urdu/english/both/none setting.
     final oldTranslation = _prefs.getString('translation');
@@ -134,41 +225,60 @@ class AppStore {
   }
 
   Future<void> save() async {
-    await _prefs.setBool('onboarded', onboarded);
-    await _prefs.setString('cityId', cityId);
-    if (gpsLat != null) await _prefs.setDouble('gpsLat', gpsLat!);
-    if (gpsLng != null) await _prefs.setDouble('gpsLng', gpsLng!);
-    if (gpsTimeZone != null) {
-      await _prefs.setString('gpsTimeZone', gpsTimeZone!);
-    }
-    await _prefs.setBool('useGps', useGps);
-    await _prefs.setString('method', method);
-    await _prefs.setString('madhab', madhab);
-    await _prefs.setString('language', language);
-    await _prefs.setBool('notifications', notifications);
-    await _prefs.setString('ramadanMode', ramadanMode);
-    await _prefs.setBool('azanEnabled', azanEnabled);
-    await _prefs.setStringList('azanOffPrayers', azanOffPrayers.toList());
-    await _prefs.setBool('sehriWakeEnabled', sehriWakeEnabled);
-    await _prefs.setInt('sehriWakeMinutes', sehriWakeMinutes);
-    await _prefs.setBool('translationOn', translationOn);
-    await _prefs.setString('translationEdition', translationEdition);
-    await _prefs.setString('translationEditionName', translationEditionName);
-    await _prefs.setInt('lastReadPage', lastReadPage);
-    await _prefs.setInt('lastReadSurah', lastReadSurah);
-    await _prefs.setBool('hasLastRead', hasLastRead);
-    await _prefs.setString(
-      'bookmarks',
-      jsonEncode(bookmarks.map((b) => b.toJson()).toList()),
-    );
-    await _prefs.setBool('quranDarkMode', quranDarkMode);
-    await _prefs.setBool('quranBrightnessOn', quranBrightnessOn);
-    await _prefs.setDouble('quranBrightness', quranBrightness);
-    await _prefs.setBool('quranLockOrientation', quranLockOrientation);
-    await _prefs.setBool('quranVibration', quranVibration);
-    await _prefs.setBool('quranVerticalScroll', quranVerticalScroll);
-    await _prefs.setBool('quranAutoScroll', quranAutoScroll);
-    await _prefs.setDouble('quranAutoScrollSpeed', quranAutoScrollSpeed);
+    // All writes in parallel: sequential awaits made every settings
+    // change (and app start) visibly slow.
+    await Future.wait([
+      _prefs.setBool('onboarded', onboarded),
+      _prefs.setString('cityId', cityId),
+      if (gpsLat != null) _prefs.setDouble('gpsLat', gpsLat!),
+      if (gpsLng != null) _prefs.setDouble('gpsLng', gpsLng!),
+      if (gpsTimeZone != null) _prefs.setString('gpsTimeZone', gpsTimeZone!),
+      _prefs.setBool('useGps', useGps),
+      _prefs.setString('method', method),
+      _prefs.setString('madhab', madhab),
+      _prefs.setString('language', language),
+      _prefs.setBool('notifications', notifications),
+      _prefs.setString('ramadanMode', ramadanMode),
+      _prefs.setBool('azanEnabled', azanEnabled),
+      _prefs.setStringList('azanOffPrayers', azanOffPrayers.toList()),
+      _prefs.setBool('sehriWakeEnabled', sehriWakeEnabled),
+      _prefs.setInt(
+        'sehriWakeMinutes',
+        clampSehriWakeMinutes(sehriWakeMinutes),
+      ),
+      _prefs.setBool('iftarAzanEnabled', iftarAzanEnabled),
+      _prefs.setBool('taraweehEnabled', taraweehEnabled),
+      _prefs.setInt('taraweehDelayMinutes', taraweehDelayMinutes),
+      _prefs.setBool('laylatulQadrReminder', laylatulQadrReminder),
+      _prefs.setStringList('rozaDays', rozaDays.toList()),
+      _prefs.setBool('premiumTestUnlock', premiumTestUnlock),
+      _prefs.setStringList('naflDays', naflDays.toList()),
+      _prefs.setStringList('naflReminderTypes', naflReminderTypes.toList()),
+      _prefs.setBool('naflNightBeforeReminder', naflNightBeforeReminder),
+      _prefs.setBool('naflSehriAlarm', naflSehriAlarm),
+      _prefs.setString('dawudAnchorKey', dawudAnchorKey),
+      _prefs.setInt('quranDailyGoalPages', quranDailyGoalPages),
+      _prefs.setString('quranGoalDate', quranGoalDate),
+      _prefs.setInt('quranGoalStartPage', quranGoalStartPage),
+      _prefs.setBool('translationOn', translationOn),
+      _prefs.setString('translationEdition', translationEdition),
+      _prefs.setString('translationEditionName', translationEditionName),
+      _prefs.setInt('lastReadPage', lastReadPage),
+      _prefs.setInt('lastReadSurah', lastReadSurah),
+      _prefs.setBool('hasLastRead', hasLastRead),
+      _prefs.setString(
+        'bookmarks',
+        jsonEncode(bookmarks.map((b) => b.toJson()).toList()),
+      ),
+      _prefs.setBool('quranDarkMode', quranDarkMode),
+      _prefs.setBool('quranBrightnessOn', quranBrightnessOn),
+      _prefs.setDouble('quranBrightness', quranBrightness),
+      _prefs.setBool('quranLockOrientation', quranLockOrientation),
+      _prefs.setBool('quranVibration', quranVibration),
+      _prefs.setBool('quranVerticalScroll', quranVerticalScroll),
+      _prefs.setBool('quranAutoScroll', quranAutoScroll),
+      _prefs.setDouble('quranAutoScrollSpeed', quranAutoScrollSpeed),
+    ]);
   }
 
   // --- Bookmarks helpers ---

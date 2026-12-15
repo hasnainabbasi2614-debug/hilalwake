@@ -54,6 +54,13 @@ const azanPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 /// Sehri ends).
 const sehriWakeMinuteOptions = [30, 45, 60, 90, 120];
 
+/// Custom Sehri wake-up offset range (minutes before Sehri ends).
+const sehriWakeMinMinutes = 5;
+const sehriWakeMaxMinutes = 180;
+
+int clampSehriWakeMinutes(int minutes) =>
+    minutes.clamp(sehriWakeMinMinutes, sehriWakeMaxMinutes);
+
 /// Should an azan alarm be scheduled for [prayer]? Master switch off
 /// silences everything; otherwise each prayer has its own on/off.
 bool shouldScheduleAzan({
@@ -150,7 +157,23 @@ class HijriDate {
     'Dhul-Hijjah',
   ];
 
+  static const monthNamesUrdu = [
+    'محرم',
+    'صفر',
+    'ربیع الاول',
+    'ربیع الثانی',
+    'جمادی الاول',
+    'جمادی الثانی',
+    'رجب',
+    'شعبان',
+    'رمضان',
+    'شوال',
+    'ذوالقعدہ',
+    'ذوالحجہ',
+  ];
+
   String get label => '$day ${monthNames[month - 1]} $year AH';
+  String get labelUrdu => '$day ${monthNamesUrdu[month - 1]} $year ہجری';
   bool get isRamadan => month == 9;
 }
 
@@ -191,3 +214,46 @@ bool isRamadanDay(String setting, int year, int month, int day) {
   if (setting == 'off') return false;
   return hijriFromGregorian(year, month, day).isRamadan;
 }
+
+/// Tabular Hijri month length (odd months 30, even 29; Dhul-Hijjah 30 in
+/// leap years of the 30-year cycle).
+int hijriMonthLength(int year, int month) {
+  if (month == 12) {
+    const leapYears = {2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29};
+    return leapYears.contains(((year - 1) % 30) + 1) ? 30 : 29;
+  }
+  return month.isOdd ? 30 : 29;
+}
+
+/// Days from [hijri] until 1 Ramadan (0 when Ramadan has started).
+/// Tabular estimate — actual start depends on moon sighting.
+int daysUntilRamadan(HijriDate hijri) {
+  if (hijri.month == 9) return 0;
+  var days = hijriMonthLength(hijri.year, hijri.month) - hijri.day;
+  var month = hijri.month;
+  var year = hijri.year;
+  while (true) {
+    month++;
+    if (month > 12) {
+      month = 1;
+      year++;
+    }
+    if (month == 9) break;
+    days += hijriMonthLength(year, month);
+  }
+  return days + 1;
+}
+
+/// Which Ramadan fast/day it is, or null outside Ramadan.
+int? ramadanDayNumber(HijriDate hijri) => hijri.month == 9 ? hijri.day : null;
+
+/// Hijri year of the Ramadan being tracked (this year's if it has not
+/// passed, otherwise next year's).
+int trackedRamadanYear(HijriDate hijri) =>
+    hijri.month <= 9 ? hijri.year : hijri.year + 1;
+
+/// True on the Maghrib that begins an odd night of the last ten
+/// (21st, 23rd, 25th, 27th, 29th): the night starts at sunset of the
+/// preceding day (20th, 22nd, 24th, 26th, 28th).
+bool isLaylatulQadrEve(HijriDate hijri) =>
+    hijri.month == 9 && const {20, 22, 24, 26, 28}.contains(hijri.day);

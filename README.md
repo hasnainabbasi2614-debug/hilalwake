@@ -84,7 +84,63 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
   wohi pehchan: deep teal, indigo, gold, coral — istemal zyada bold.
   Design preview: `~/workspace/hilalwake-assets/hilalwake-preview-v2.png`
   (mock preview hai, asal phone screenshot nahi).
-- **Zuban:** English + Roman Urdu toggle.
+- **Ramadan tab (v1.3.0, bottom navigation mein teesra):** Ramadan mode
+  Auto/On/Off, **Sehri alarm sab se upar** (on/off + 30/45/60/90/120
+  minute presets + 5–180 minute custom slider, asal alarm clock time
+  wahi dikhta hai; yehi control Settings mein bhi hamesha visible hai,
+  Ramadan mode off ho tab bhi), Iftar azan on/off, Ramadan countdown /
+  roza number, aaj + agle 30 din ki Sehri/Iftar list Hijri tareekh ke
+  sath, **roza tracker** (30 din mark, count save), Taraweeh reminder
+  (Isha ke 0–90 minute baad), Laylatul Qadr raaton (21/23/25/27/29)
+  ka Maghrib reminder, Sehri niyyat + Iftar dua source ke sath
+  (Bukhari 1 / Muslim 1907; Abu Dawud 2357), aur rozana Quran pages
+  goal + aaj ki progress.
+- **Home page par tareekh:** Hijri tareekh Islamic saal ke sath
+  (maslan "25 Jumada al-Thani 1447 AH", Roman Urdu mein Urdu script)
+  aur English tareekh, numayan date card mein. Home page par widget
+  lagane ka card bhi hai; widget par Hijri saal samait tareekh,
+  English tareekh, agli namaz, Sehri/Iftar — preview image ke sath
+  widget picker mein nazar aata hai.
+- **Tez startup (v1.3.0):** pehle app khulne se pehle notifications
+  init + 7 din ke alarms schedule hote thay aur launch screen dark/
+  blank thi (~10 second). Ab logo wali branded launch screen foran
+  dikhti hai, UI pehle render hoti hai, alarm/widget refresh baad
+  mein background mein hota hai.
+- **Zuban (v1.3.0):** language picker mein woh tamam 48 zubanein hain
+  jin mein Quran tarjuma hai (live editions list/cache/fallback);
+  zuban chunne se Quran tarjuma bhi usi zuban mein ho jata hai.
+  English + Roman Urdu mein poori UI hai; Arabic, Bengali, Turkish,
+  Indonesian, Malay, French, Spanish, Hindi, Persian, Pashto, Sindhi,
+  Hausa, Swahili, German aur Russian mein core UI (tabs/home/Ramadan/
+  settings headings) usi zuban mein hai, gehri screens English mein;
+  baqi zubanon mein Quran tarjuma usi zuban mein aur app English mein.
+  RTL zubanon mein UI direction bhi RTL ho jati hai.
+- **Nafli Roze + Premium (v1.4.0, Ramadan tab ke andar section):**
+  Mustanad nafli roze hawalon ke sath — Peer/Jumerat (Tirmidhi 747),
+  Ayyam-e-Beed 13/14/15 (Tirmidhi 761, Abu Dawud 2449), Ashura 9+10
+  Muharram (Muslim 1162, 1134), Yawm-e-Arafah (Muslim 1162), Shawwal
+  ke 6 (Muslim 1164), Sha'ban (Bukhari 1969, Muslim 1156), Muharram
+  (Muslim 1163), har doosre din Dawud عليه السلام ka roza (Bukhari
+  1979, Muslim 1159; optional toggle). Eidain aur Ayyam-e-Tashreeq
+  (11–13 Dhul-Hijjah) mein roza mana hai — un dinon par koi reminder
+  nahi lagta (Muslim 1141; Bukhari 1990). Agle 90 din ki list
+  Gregorian + Hijri tareekh aur us din ke Sehri/Iftar waqt ke sath;
+  Hijri tareekh hisabi hai, chand dekhne se ek din ka farq ho sakta
+  hai. **FREE:** list, fazail aur hawale sab ke liye. **PREMIUM:**
+  nafli roza tracker (history, streak; Ramadan tracker se alag data),
+  achievements/badges (Shawwal 6, Ayyam-e-Beed mahina, Peer–Jumerat
+  4 haftay streak, Ashura+Arafah, kul 10/25/50/100), har qisam ke
+  rozay ke liye alag on/off reminders (ek raat pehle Maghrib par +
+  us din Sehri alarm user ke sehri lead time se), aur poore Hijri
+  saal ka nafli calendar. Premium screen par test qeemat (PKR
+  299/mahina Pakistan, US$3.99/mahina bahir) aur saaf likha hai ke
+  Premium Play Store launch ke sath aa raha hai — **asal Play Billing
+  abhi live nahi hai, koi jhooti khareedari nahi dikhayi jati.**
+  **AHEM:** premium screen par "Test ke liye premium unlock karo
+  (sirf test version)" button sirf Ali ke test ke liye hai (Settings
+  se band bhi ho sakta hai); **Play Store release se pehle ye button
+  hatana lazmi hai** aur premium ko asal Play Billing se jorna hoga
+  (code mein `store.dart`/`nafl_page.dart` mein TODO comment hai).
 
 ## Limitations (saaf baat)
 

@@ -1,6 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'nafl_logic.dart';
 import 'prayer_logic.dart';
 import 'store.dart';
 
@@ -25,8 +26,7 @@ class NotificationService {
     android: AndroidNotificationDetails(
       'hilalwake_azan_v2',
       'Azan & Ramadan alarms',
-      channelDescription:
-          'Prayer azan alarms, Sehri wake-up and Iftar alarms',
+      channelDescription: 'Prayer azan alarms, Sehri wake-up and Iftar alarms',
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
@@ -34,6 +34,20 @@ class NotificationService {
       audioAttributesUsage: AudioAttributesUsage.alarm,
       enableVibration: true,
       category: AndroidNotificationCategory.alarm,
+    ),
+  );
+
+  /// Gentle reminder channel (default sound) for night-before nafl
+  /// reminders — the full azan is only for prayer/Sehri/Iftar alarms.
+  static const _reminderDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'hilalwake_reminders_v1',
+      'Reminders',
+      channelDescription: 'Nafl fast and worship reminders',
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
     ),
   );
 
@@ -102,34 +116,45 @@ class NotificationService {
     final location = tz.getLocation(city.timeZone);
     final urdu = store.language == 'ur';
 
+    // Collect everything first, then schedule in parallel: awaiting ~50
+    // platform calls one by one made app start/settings changes slow.
+    final jobs = <Future<void>>[];
     var id = 2000;
     final now = DateTime.now().toUtc();
+    void schedule(
+      tz.TZDateTime at,
+      String title,
+      String body, {
+      bool reminder = false,
+    }) {
+      if (!at.isAfter(now)) return;
+      jobs.add(
+        _plugin.zonedSchedule(
+          id: id++,
+          title: title,
+          body: body,
+          scheduledDate: at,
+          notificationDetails: reminder ? _reminderDetails : _details,
+          androidScheduleMode: mode,
+        ),
+      );
+    }
+
     for (var day = 0; day < 7; day++) {
       final instant = now.add(Duration(days: day));
       final dayPrayers = prayersFor(city, instant, store.method, store.madhab);
       final localDay = tz.TZDateTime.from(instant, location);
+      final hijri = hijriFromGregorian(
+        localDay.year,
+        localDay.month,
+        localDay.day,
+      );
       final ramadan = isRamadanDay(
         store.ramadanMode,
         localDay.year,
         localDay.month,
         localDay.day,
       );
-
-      Future<void> schedule(
-        tz.TZDateTime at,
-        String title,
-        String body,
-      ) async {
-        if (!at.isAfter(now)) return;
-        await _plugin.zonedSchedule(
-          id: id++,
-          title: title,
-          body: body,
-          scheduledDate: at,
-          notificationDetails: _details,
-          androidScheduleMode: mode,
-        );
-      }
 
       for (final entry in dayPrayers.times.entries) {
         if (!shouldScheduleAzan(
@@ -141,22 +166,21 @@ class NotificationService {
         }
         final isMaghrib = entry.key == 'Maghrib';
         final isFajr = entry.key == 'Fajr';
+        // Ramadan Iftar azan has its own switch in the Ramadan tab.
+        if (ramadan && isMaghrib && !store.iftarAzanEnabled) continue;
         final title = ramadan && isMaghrib
             ? (urdu ? 'Iftar ka waqt — Azan' : 'Iftar time — Azan')
             : ramadan && isFajr
             ? (urdu ? 'Sehri khatam / Fajr Azan' : 'Sehri ends / Fajr Azan')
             : (urdu ? '${entry.key} Azan ka waqt' : '${entry.key} Azan time');
-        await schedule(
-          entry.value,
-          title,
-          '${entry.key} — ${city.label}',
-        );
+        schedule(entry.value, title, '${entry.key} — ${city.label}');
       }
 
-      if (ramadan && store.azanEnabled && store.sehriWakeEnabled) {
-        // Wake-up alarm before Sehri ends (user-chosen offset).
-        final minutes = store.sehriWakeMinutes;
-        await schedule(
+      if (ramadan && store.sehriWakeEnabled) {
+        // Wake-up alarm before Sehri ends (user-chosen offset). It is
+        // independent of the master azan switch: it must ring in Ramadan.
+        final minutes = clampSehriWakeMinutes(store.sehriWakeMinutes);
+        schedule(
           dayPrayers.sehriWakeAlarmAt(minutes),
           urdu ? 'Sehri ke liye uth jayein' : 'Wake up for Sehri',
           urdu
@@ -164,6 +188,72 @@ class NotificationService {
               : 'Sehri ends in $minutes minutes.',
         );
       }
+
+      if (ramadan && store.taraweehEnabled) {
+        schedule(
+          dayPrayers.times['Isha']!.add(
+            Duration(minutes: store.taraweehDelayMinutes),
+          ),
+          urdu ? 'Taraweeh ka waqt' : 'Taraweeh time',
+          urdu
+              ? 'Isha ke ${store.taraweehDelayMinutes} minute baad Taraweeh.'
+              : 'Taraweeh ${store.taraweehDelayMinutes} minutes after Isha.',
+        );
+      }
+
+      // Nafli roze reminders (PREMIUM): night-before reminder at
+      // Maghrib and a Sehri alarm on the fast day, only for the fast
+      // types the user switched on. Prohibited days (Eid/Tashreeq)
+      // and Ramadan days never produce nafl types, so no reminder
+      // can land on them.
+      final naflTypes = naflTypesOn(
+        DateTime(localDay.year, localDay.month, localDay.day),
+        dawudAnchor: store.dawudAnchor,
+      );
+      if (shouldScheduleNaflReminder(
+        premiumUnlocked: store.premiumUnlocked,
+        enabledTypeIds: store.naflReminderTypes,
+        dayTypes: naflTypes,
+      )) {
+        if (store.naflSehriAlarm) {
+          final minutes = clampSehriWakeMinutes(store.sehriWakeMinutes);
+          schedule(
+            dayPrayers.sehriWakeAlarmAt(minutes),
+            urdu ? 'Nafli rozay ki Sehri' : 'Sehri for nafl fast',
+            urdu
+                ? 'Aaj nafli roza hai. Sehri khatam honay mein '
+                      '$minutes minute reh gaye hain.'
+                : 'Today is a nafl fast. Sehri ends in $minutes minutes.',
+          );
+        }
+        if (store.naflNightBeforeReminder && day > 0) {
+          final previous = prayersFor(
+            city,
+            instant.subtract(const Duration(days: 1)),
+            store.method,
+            store.madhab,
+          );
+          schedule(
+            previous.maghrib,
+            urdu ? 'Kal nafli roza hai' : 'Nafl fast tomorrow',
+            urdu
+                ? 'Kal nafli roza hai — Sehri ki tayyari kar lein.'
+                : 'Tomorrow is a nafl fast — prepare for Sehri.',
+            reminder: true,
+          );
+        }
+      }
+
+      if (store.laylatulQadrReminder && isLaylatulQadrEve(hijri)) {
+        schedule(
+          dayPrayers.maghrib,
+          urdu ? 'Laylatul Qadr ki raat shuru' : 'Laylatul Qadr night begins',
+          urdu
+              ? 'Aaj ${hijri.day + 1}vi raat hai — ibadat mein guzarein.'
+              : 'Tonight is the ${hijri.day + 1}th night — spend it in worship.',
+        );
+      }
     }
+    await Future.wait(jobs);
   }
 }

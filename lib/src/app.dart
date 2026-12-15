@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +8,10 @@ import 'package:timezone/timezone.dart' as tz;
 import 'cities.dart';
 import 'design.dart';
 import 'device.dart';
+import 'languages.dart';
+import 'nafl_page.dart';
 import 'notifications.dart';
+import 'ramadan_page.dart';
 import 'prayer_logic.dart';
 import 'quran_pages.dart';
 import 'store.dart';
@@ -135,6 +139,137 @@ const _strings = <String, Map<String, String>>{
         'If the widget is not added automatically: long-press an empty '
         'place on your home screen, tap Widgets, find HilalWake and drag '
         'it onto the screen.',
+    'ramadanTab': 'Ramadan',
+    'sehriAlarmAt': 'Sehri alarm rings at',
+    'customMinutes': 'Custom time',
+    'iftarAzan': 'Iftar azan alarm',
+    'ramadanDay': 'Ramadan day',
+    'daysUntilRamadan': 'days until Ramadan',
+    'moonSightingNote':
+        'Estimate from the Hijri calendar; actual start depends on '
+        'moon sighting.',
+    'rozaTracker': 'Roza tracker',
+    'rozaTrackerSub': 'Tap a day to mark the fast as kept.',
+    'taraweehReminder': 'Taraweeh reminder',
+    'minutesAfterIsha': 'minutes after Isha',
+    'laylatulQadr': 'Laylatul Qadr nights',
+    'laylatulQadrSub':
+        'Reminder at Maghrib starting the 21st, 23rd, 25th, 27th and '
+        '29th nights.',
+    'sehriDuaTitle': 'Sehri intention',
+    'sehriDuaMeaning':
+        'I intend to keep tomorrow\'s fast of Ramadan. The intention '
+        'is made in the heart.',
+    'sehriDuaSource': 'Intention: Sahih al-Bukhari 1, Sahih Muslim 1907.',
+    'iftarDuaTitle': 'Iftar dua',
+    'iftarDuaMeaning':
+        'The thirst has gone, the veins are moistened, and the reward '
+        'is confirmed, if Allah wills.',
+    'iftarDuaSource': 'Sunan Abi Dawud 2357.',
+    'quranGoal': 'Daily Quran goal',
+    'pagesToday': 'pages today',
+    'thirtyDays': '30 days — Sehri & Iftar',
+    'languageNote':
+        'Every language with a Quran translation is listed. Choosing '
+        'one also sets the Quran translation to that language.',
+    'coreUiNote': 'App + Quran translation in this language',
+    'translationOnlyNote': 'Quran translation; app in English',
+    'naflTitle': 'Nafli Roze (voluntary fasts)',
+    'naflSub':
+        'Authentic voluntary fasts with sources. The list and virtues '
+        'are free for everyone.',
+    'naflUpcoming': 'Upcoming nafl fasts',
+    'naflFreeNote': 'Free: list, virtues and sources',
+    'naflPremiumNote':
+        'Premium: tracker, achievements, reminders and full-year '
+        'calendar',
+    'naflProhibitedNote':
+        'Fasting is not allowed on Eid al-Fitr, Eid al-Adha and the '
+        'days of Tashreeq (11–13 Dhul-Hijjah) — no reminders are set '
+        'for those days. (Sahih Muslim 1141; Bukhari 1990)',
+    'naflMoonNote':
+        'Hijri dates are calculated and may differ by one day from '
+        'local moon sighting.',
+    'naflVirtues': 'Virtues & sources',
+    'nafl_monThu_name': 'Monday & Thursday fasts',
+    'nafl_monThu_virtue':
+        'Deeds are presented on Monday and Thursday, and the Prophet '
+        'ﷺ liked his deeds to be presented while fasting.',
+    'nafl_ayyamBeed_name': 'Ayyam-e-Beed (13, 14, 15 of each month)',
+    'nafl_ayyamBeed_virtue':
+        'Fasting three days every month is like fasting the whole '
+        'year; these are the bright days (13th, 14th, 15th).',
+    'nafl_ashura_name': 'Ashura (9 & 10 Muharram)',
+    'nafl_ashura_virtue':
+        'The Ashura fast expiates the sins of the previous year. '
+        'Fast the 9th with the 10th to differ from the Jews.',
+    'nafl_arafah_name': 'Day of Arafah (9 Dhul-Hijjah)',
+    'nafl_arafah_virtue':
+        'Expiates the sins of the previous year and the coming year '
+        '(for those not performing Hajj).',
+    'nafl_shawwalSix_name': 'Six fasts of Shawwal',
+    'nafl_shawwalSix_virtue':
+        'Whoever fasts Ramadan then six days of Shawwal, it is as if '
+        'he fasted the whole year. Any six days after Eid; the '
+        'calendar suggests 2–7 Shawwal.',
+    'nafl_shaban_name': "Sha'ban fasts",
+    'nafl_shaban_virtue':
+        "The Prophet ﷺ fasted most of Sha'ban — more than any other "
+        'month besides Ramadan.',
+    'nafl_muharram_name': 'Muharram fasts',
+    'nafl_muharram_virtue':
+        'The best fasts after Ramadan are in Allah\'s month, '
+        'Muharram.',
+    'nafl_dawud_name': 'Alternate-day fast (Dawud عليه السلام)',
+    'nafl_dawud_virtue':
+        'The most beloved fast to Allah is the fast of Dawud: fast '
+        'one day, break the next. Advanced — switch it on below to '
+        'add it to your calendar.',
+    'naflDawudToggle': 'Follow alternate-day fast',
+    'naflTracker': 'Nafl roza tracker',
+    'naflTrackerSub':
+        'Mark each nafl fast you keep. History & streak '
+        'are saved.',
+    'naflTotal': 'Total nafl fasts',
+    'naflStreak': 'Current streak (days)',
+    'naflAllFasts': 'Ramadan + nafl fasts together',
+    'naflAchievements': 'Achievements',
+    'ach_shawwalSix': 'Shawwal ke 6 mukammal',
+    'ach_ayyamBeedMonth': 'Ayyam-e-Beed month complete',
+    'ach_monThuStreak': 'Monday–Thursday 4-week streak',
+    'ach_ashuraArafah': 'Ashura + Arafah',
+    'ach_total10': '10 nafl fasts',
+    'ach_total25': '25 nafl fasts',
+    'ach_total50': '50 nafl fasts',
+    'ach_total100': '100 nafl fasts',
+    'naflReminders': 'Nafl reminders',
+    'naflNightBefore': 'Reminder the night before',
+    'naflNightBeforeSub': 'At Maghrib, the evening before the fast',
+    'naflSehriAlarm': 'Sehri alarm on nafl days',
+    'naflSehriAlarmSub': 'Uses your Sehri wake-up time setting',
+    'naflYearCalendar': 'Full-year nafl calendar',
+    'naflYearCalendarSub': 'Every nafl fast of the coming Hijri year',
+    'premium': 'HilalWake Premium',
+    'premiumLocked': 'Premium feature',
+    'premiumTap': 'Tap to see Premium',
+    'premiumBenefits':
+        'Nafl roza tracker with history & streak\n'
+        'Achievements & badges (Shawwal 6, Ayyam-e-Beed, streaks…)\n'
+        'Night-before reminders + Sehri alarm for nafl fasts\n'
+        'Full-year nafl calendar',
+    'premiumPrice':
+        'Test price: PKR 299/month in Pakistan, US\$3.99/month '
+        'overseas. Final price will be confirmed at launch.',
+    'premiumComingSoon':
+        'Premium is coming soon with the Play Store launch. '
+        'Payments are not live yet, so nothing can be bought here '
+        'right now.',
+    'premiumTestUnlock': 'Unlock Premium for testing (test build only)',
+    'premiumTestNote':
+        'Only for testing this build. This button will be removed '
+        'before the Play Store release.',
+    'premiumActive': 'Premium is active (test unlock)',
+    'premiumTurnOff': 'Turn test Premium off',
   },
   'ur': {
     'appName': 'HilalWake',
@@ -260,6 +395,137 @@ const _strings = <String, Map<String, String>>{
         'Agar widget khud na lage to: home screen ki khaali jagah ko dair '
         'tak dabayein, Widgets par tap karein, HilalWake dhoondh kar usay '
         'screen par kheench lein.',
+    'ramadanTab': 'Ramadan',
+    'sehriAlarmAt': 'Sehri alarm bajega',
+    'customMinutes': 'Apna waqt',
+    'iftarAzan': 'Iftar azan alarm',
+    'ramadanDay': 'Ramadan ka roza',
+    'daysUntilRamadan': 'din Ramadan mein baqi',
+    'moonSightingNote':
+        'Hijri calendar ka andaza hai; asal shuruaat chand dekhne par hai.',
+    'rozaTracker': 'Roza tracker',
+    'rozaTrackerSub': 'Din par tap karein, roza rakha hua mark ho jayega.',
+    'taraweehReminder': 'Taraweeh reminder',
+    'minutesAfterIsha': 'minute Isha ke baad',
+    'laylatulQadr': 'Laylatul Qadr ki raatein',
+    'laylatulQadrSub':
+        '21, 23, 25, 27 aur 29vi raat shuru honay par Maghrib mein '
+        'reminder.',
+    'sehriDuaTitle': 'Sehri ki niyyat',
+    'sehriDuaMeaning':
+        'Main ne Ramadan ke kal ke rozay ki niyyat ki. Niyyat dil mein '
+        'ki jati hai.',
+    'sehriDuaSource': 'Niyyat: Sahih Bukhari 1, Sahih Muslim 1907.',
+    'iftarDuaTitle': 'Iftar ki dua',
+    'iftarDuaMeaning':
+        'Pyaas bujh gayi, ragein tar ho gayin, aur ajar pakka ho gaya, '
+        'In Sha Allah.',
+    'iftarDuaSource': 'Sunan Abi Dawud 2357.',
+    'quranGoal': 'Rozana Quran ka target',
+    'pagesToday': 'pages aaj',
+    'thirtyDays': '30 din — Sehri aur Iftar',
+    'languageNote':
+        'Jin zubanon mein Quran ka tarjuma hai woh sab yahan hain. '
+        'Zuban chunne se Quran ka tarjuma bhi usi zuban mein ho jayega.',
+    'coreUiNote': 'App aur Quran tarjuma isi zuban mein',
+    'translationOnlyNote': 'Quran tarjuma isi zuban mein; app English mein',
+    'naflTitle': 'Nafli Roze',
+    'naflSub':
+        'Mustanad nafli roze hawalon ke sath. List aur fazail sab ke '
+        'liye muft hain.',
+    'naflUpcoming': 'Aane walay nafli roze',
+    'naflFreeNote': 'Muft: list, fazail aur hawale',
+    'naflPremiumNote':
+        'Premium: tracker, achievements, reminders aur poore saal '
+        'ka calendar',
+    'naflProhibitedNote':
+        'Eid-ul-Fitr, Eid-ul-Adha aur Ayyam-e-Tashreeq (11–13 '
+        'Dhul-Hijjah) mein roza mana hai — un dinon par reminder '
+        'nahi lagta. (Sahih Muslim 1141; Bukhari 1990)',
+    'naflMoonNote':
+        'Hijri tareekhein hisabi hain, chand dekhne se ek din ka '
+        'farq ho sakta hai.',
+    'naflVirtues': 'Fazail aur hawale',
+    'nafl_monThu_name': 'Peer aur Jumerat ke roze',
+    'nafl_monThu_virtue':
+        'Peer aur Jumerat ko aamaal pesh hote hain, aur Nabi ﷺ '
+        'pasand karte thay ke aamaal rozay ki haalat mein pesh hon.',
+    'nafl_ayyamBeed_name': 'Ayyam-e-Beed (har mahine 13, 14, 15)',
+    'nafl_ayyamBeed_virtue':
+        'Har mahine teen roze poore saal ke rozon jaisay hain; ye '
+        'roshan din hain (13, 14, 15 tareekh).',
+    'nafl_ashura_name': 'Ashura (9 aur 10 Muharram)',
+    'nafl_ashura_virtue':
+        'Ashura ka roza pichle saal ke gunahon ka kaffara hai. '
+        'Yahudiyon se mukhtalif honay ke liye 10 ke sath 9 ka roza '
+        'bhi rakhein.',
+    'nafl_arafah_name': 'Yawm-e-Arafah (9 Dhul-Hijjah)',
+    'nafl_arafah_virtue':
+        'Pichle saal aur aane walay saal ke gunahon ka kaffara hai '
+        '(hajiyon ke ilawa).',
+    'nafl_shawwalSix_name': 'Shawwal ke 6 roze',
+    'nafl_shawwalSix_virtue':
+        'Jiss ne Ramadan ke roze rakhe phir Shawwal ke 6 roze rakhe, '
+        'goaya us ne poora saal roze rakhe. Eid ke baad koi se 6 '
+        'din; calendar 2–7 Shawwal tajweez karta hai.',
+    'nafl_shaban_name': "Sha'ban ke roze",
+    'nafl_shaban_virtue':
+        "Nabi ﷺ Sha'ban ke aksar din roza rakhte thay — Ramadan ke "
+        'baad sab se zyada isi mahine mein.',
+    'nafl_muharram_name': 'Muharram ke roze',
+    'nafl_muharram_virtue':
+        'Ramadan ke baad sab se afzal roze Allah ke mahine Muharram '
+        'ke hain.',
+    'nafl_dawud_name': 'Har doosre din roza (Dawud عليه السلام)',
+    'nafl_dawud_virtue':
+        'Allah ko sab se pasandeeda roza Dawud عليه السلام ka hai: '
+        'ek din roza, ek din iftar. Ye advanced hai — neeche on '
+        'karein to calendar mein shamil ho jayega.',
+    'naflDawudToggle': 'Har doosre din roza follow karein',
+    'naflTracker': 'Nafli roza tracker',
+    'naflTrackerSub':
+        'Jo nafli roza rakhein usay mark karein. History aur streak '
+        'save rehti hai.',
+    'naflTotal': 'Kul nafli roze',
+    'naflStreak': 'Maujooda streak (din)',
+    'naflAllFasts': 'Ramadan + nafli roze mila kar',
+    'naflAchievements': 'Achievements',
+    'ach_shawwalSix': 'Shawwal ke 6 mukammal',
+    'ach_ayyamBeedMonth': 'Ayyam-e-Beed ka mahina mukammal',
+    'ach_monThuStreak': 'Peer–Jumerat 4 haftay streak',
+    'ach_ashuraArafah': 'Ashura + Arafah',
+    'ach_total10': '10 nafli roze',
+    'ach_total25': '25 nafli roze',
+    'ach_total50': '50 nafli roze',
+    'ach_total100': '100 nafli roze',
+    'naflReminders': 'Nafli rozon ke reminders',
+    'naflNightBefore': 'Ek raat pehle reminder',
+    'naflNightBeforeSub': 'Rozay se pehle wali shaam Maghrib par',
+    'naflSehriAlarm': 'Nafli rozay par Sehri alarm',
+    'naflSehriAlarmSub': 'Aap ki Sehri alarm wali setting ke hisaab se',
+    'naflYearCalendar': 'Poore saal ka nafli calendar',
+    'naflYearCalendarSub': 'Aane walay Hijri saal ke tamam nafli roze',
+    'premium': 'HilalWake Premium',
+    'premiumLocked': 'Premium feature',
+    'premiumTap': 'Premium dekhne ke liye tap karein',
+    'premiumBenefits':
+        'Nafli roza tracker history aur streak ke sath\n'
+        'Achievements aur badges (Shawwal 6, Ayyam-e-Beed, streaks…)\n'
+        'Ek raat pehle reminder + nafli rozay par Sehri alarm\n'
+        'Poore saal ka nafli calendar',
+    'premiumPrice':
+        'Test qeemat: Pakistan mein PKR 299/mahina, bahir '
+        'US\$3.99/mahina. Asal qeemat launch par pakki hogi.',
+    'premiumComingSoon':
+        'Premium Play Store launch ke sath jald aa raha hai. '
+        'Payment abhi live nahi hai, is liye yahan abhi kuch khareeda '
+        'nahi ja sakta.',
+    'premiumTestUnlock': 'Test ke liye premium unlock karo (sirf test version)',
+    'premiumTestNote':
+        'Sirf is test version ko check karne ke liye hai. Play '
+        'Store release se pehle ye button hata diya jayega.',
+    'premiumActive': 'Premium active hai (test unlock)',
+    'premiumTurnOff': 'Test Premium band karein',
   },
 };
 
@@ -283,14 +549,20 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
 
   AppStore get store => widget.store;
   String t(String key) =>
-      _strings[store.language]?[key] ?? _strings['en']![key] ?? key;
+      _strings[store.language]?[key] ??
+      coreUiStrings[store.language]?[key] ??
+      _strings['en']![key] ??
+      key;
 
   @override
   void initState() {
     super.initState();
     if (store.onboarded) {
       // Keep alarms + home-screen widget fresh on every app open.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _refreshAlarms());
+      // Deferred: UI renders first, alarm/widget refresh runs after.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Future<void>.delayed(const Duration(milliseconds: 800), _refreshAlarms);
+      });
     }
   }
 
@@ -320,7 +592,8 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
       'gregorian': DateFormat.yMMMMEEEEd().format(localNow),
       'nextPrayer':
           '${urdu ? 'Agli namaz' : 'Next'}: ${next.name} ${fmt.format(next.at)}',
-      'sehri': '${urdu ? 'Sehri khatam' : 'Sehri ends'} ${fmt.format(today.sehriEnd)}',
+      'sehri':
+          '${urdu ? 'Sehri khatam' : 'Sehri ends'} ${fmt.format(today.sehriEnd)}',
       'iftar': 'Iftar ${fmt.format(today.iftar)}',
       'city': city.label,
     });
@@ -473,8 +746,14 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
       ),
       // Builder gives a context below MaterialApp so Navigator/dialogs
       // work from onboarding (the State context is above MaterialApp).
-      home: Builder(
-        builder: (context) => store.onboarded ? _shell() : _onboarding(context),
+      home: Directionality(
+        textDirection: isRtlUiLanguage(store.language)
+            ? ui.TextDirection.rtl
+            : ui.TextDirection.ltr,
+        child: Builder(
+          builder: (context) =>
+              store.onboarded ? _shell() : _onboarding(context),
+        ),
       ),
     );
   }
@@ -605,7 +884,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                     ButtonSegment(value: 'en', label: Text('English')),
                     ButtonSegment(value: 'ur', label: Text('Roman Urdu')),
                   ],
-                  selected: {store.language},
+                  selected: {store.language == 'ur' ? 'ur' : 'en'},
                   onSelectionChanged: (s) async {
                     store.language = s.first;
                     await store.save();
@@ -625,6 +904,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
     final pages = [
       _HomePage(store: store, t: t, onChanged: _refreshAlarms),
       QuranHomePage(store: store, t: t, onChanged: _refreshAlarms),
+      RamadanPage(store: store, t: t, onChanged: _refreshAlarms),
       _SettingsPage(
         store: store,
         t: t,
@@ -658,6 +938,10 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
           NavigationDestination(
             icon: const Icon(Icons.menu_book_outlined),
             label: t('quran'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.nightlight_round),
+            label: t('ramadanTab'),
           ),
           NavigationDestination(
             icon: const Icon(Icons.settings_outlined),
@@ -768,10 +1052,37 @@ class _HomePageState extends State<_HomePage> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            '${DateFormat.yMMMMEEEEd().format(localNow)}  •  ${hijri.label}',
-            style: const TextStyle(color: HW.cream),
+          const SizedBox(height: 12),
+          GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            child: Row(
+              children: [
+                const Icon(Icons.calendar_month, color: HW.gold, size: 30),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.store.language == 'ur'
+                            ? hijri.labelUrdu
+                            : hijri.label,
+                        style: const TextStyle(
+                          color: HW.paleGold,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        DateFormat.yMMMMEEEEd().format(localNow),
+                        style: const TextStyle(color: HW.cream, fontSize: 14),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           if (ramadan) ...[
             const SizedBox(height: 8),
@@ -834,6 +1145,8 @@ class _HomePageState extends State<_HomePage> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          WidgetInviteCard(t: t, onChanged: widget.onChanged),
         ],
       ),
     );
@@ -1341,14 +1654,36 @@ class _SettingsPageState extends State<_SettingsPage> {
               ],
             ),
           ),
-          _dropdown(
-            label: t('language'),
-            value: store.language,
-            items: const {'en': 'English', 'ur': 'Roman Urdu'},
-            onChanged: (v) async {
-              store.language = v;
-              await onChanged();
-            },
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              leading: const Icon(Icons.language, color: HW.gold),
+              title: Text(
+                t('language'),
+                style: const TextStyle(color: HW.cream),
+              ),
+              subtitle: Text(
+                store.language == 'ur'
+                    ? 'Roman Urdu'
+                    : store.translationEditionName,
+                style: const TextStyle(color: HW.gold),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: HW.gold),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => LanguagePickerPage(
+                      store: store,
+                      t: t,
+                      onChanged: onChanged,
+                    ),
+                  ),
+                );
+                await onChanged();
+                if (mounted) setState(() {});
+              },
+            ),
           ),
           // ---- Azan alarms: master + per-prayer + test + permission ----
           GlassCard(
@@ -1448,70 +1783,17 @@ class _SettingsPageState extends State<_SettingsPage> {
               ],
             ),
           ),
-          // ---- Ramadan Sehri wake-up: on/off + user-chosen offset ----
+          // ---- Sehri wake-up alarm: always visible in Settings ----
           GlassCard(
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
-            child: Column(
-              children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.nights_stay, color: HW.gold),
-                  title: Text(
-                    t('sehriWakeSetting'),
-                    style: const TextStyle(color: HW.cream),
-                  ),
-                  subtitle: Text(
-                    t('sehriWakeSub'),
-                    style: const TextStyle(color: HW.gold),
-                  ),
-                  value: store.sehriWakeEnabled,
-                  activeThumbColor: HW.gold,
-                  onChanged: (v) async {
-                    store.sehriWakeEnabled = v;
-                    await onChanged();
-                    if (mounted) setState(() {});
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(72, 0, 16, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${t('sehriWakeBefore')} '
-                        '${store.sehriWakeMinutes} ${t('minutesBefore')}',
-                        style: const TextStyle(color: HW.paleGold),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final minutes in sehriWakeMinuteOptions)
-                            ChoiceChip(
-                              label: Text('$minutes min'),
-                              selected: store.sehriWakeMinutes == minutes,
-                              selectedColor: HW.gold,
-                              backgroundColor: HW.indigo,
-                              labelStyle: TextStyle(
-                                color: store.sehriWakeMinutes == minutes
-                                    ? HW.indigo
-                                    : HW.cream,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              onSelected: store.sehriWakeEnabled
-                                  ? (_) async {
-                                      store.sehriWakeMinutes = minutes;
-                                      await onChanged();
-                                      if (mounted) setState(() {});
-                                    }
-                                  : null,
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            child: SehriAlarmControl(
+              store: store,
+              t: t,
+              onChanged: () async {
+                await onChanged();
+                if (mounted) setState(() {});
+              },
             ),
           ),
           // ---- Home-screen widget ----
@@ -1554,6 +1836,33 @@ class _SettingsPageState extends State<_SettingsPage> {
               onChanged: (v) async {
                 store.notifications = v;
                 await onChanged();
+              },
+            ),
+          ),
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              leading: const Icon(Icons.workspace_premium, color: HW.coral),
+              title: Text(
+                t('premium'),
+                style: const TextStyle(color: HW.cream),
+              ),
+              subtitle: Text(
+                store.premiumUnlocked
+                    ? t('premiumActive')
+                    : t('premiumComingSoon'),
+                style: const TextStyle(color: HW.gold, fontSize: 12),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: HW.gold),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        PremiumPage(store: store, t: t, onChanged: onChanged),
+                  ),
+                );
+                if (mounted) setState(() {});
               },
             ),
           ),
