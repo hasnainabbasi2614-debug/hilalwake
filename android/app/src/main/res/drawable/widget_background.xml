@@ -16,8 +16,8 @@
         </shape>
     </item>
     <item
-        android:bottom="55%"
-        android:left="45%">
+        android:bottom="36dp"
+        android:left="150dp">
         <shape android:shape="oval">
             <gradient
                 android:centerColor="#33F2CE84"
