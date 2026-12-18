@@ -111,17 +111,16 @@ class _QuranHomePageState extends State<QuranHomePage> {
     final lastSurah = surahInfo(store.lastReadSurah);
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 122),
         children: [
-          Text(
-            t('quran'),
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: HW.cream,
+          FadeSlideIn(
+            child: ScreenTitle(
+              title: t('quran'),
+              icon: Icons.menu_book,
+              subtitle: '604 ${t('page')} • 30 ${t('juzz')} • 114',
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           // Continue reading card.
           Container(
             padding: const EdgeInsets.all(20),
@@ -150,20 +149,10 @@ class _QuranHomePageState extends State<QuranHomePage> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: HW.gold.withValues(alpha: 0.14),
-                        border: Border.all(
-                          color: HW.gold.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.menu_book,
-                        color: HW.paleGold,
-                        size: 30,
-                      ),
+                    const IconBadge(
+                      Icons.menu_book,
+                      size: 58,
+                      colors: [HW.tealBright, HW.sehriDeep],
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -202,14 +191,18 @@ class _QuranHomePageState extends State<QuranHomePage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 14),
+                GoldProgressBar(value: store.lastReadPage / 604),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: HW.coral,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    elevation: 6,
+                    shadowColor: HW.coral.withValues(alpha: 0.55),
                   ),
-                  icon: const Icon(Icons.play_arrow, size: 20),
+                  icon: const Icon(Icons.play_arrow, size: 21),
                   label: Text(t('resume')),
                   onPressed: () async {
                     await _openMushaf(
@@ -371,8 +364,8 @@ class _QuranHomePageState extends State<QuranHomePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: HW.paleGold, size: 38),
-                const SizedBox(height: 10),
+                IconBadge(icon, size: 56),
+                const SizedBox(height: 11),
                 Flexible(
                   child: Text(
                     label,
@@ -1593,14 +1586,25 @@ class _MushafPageView extends StatelessWidget {
       ),
       // The whole printed page scales to fit the screen, like holding
       // one mushaf page — all 15 lines always visible, never clipped.
-      child: FittedBox(
-        fit: BoxFit.contain,
-        alignment: Alignment.topCenter,
-        child: SizedBox(
-          width: 420,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+      // Andar wali doosri sunehri kinari asal Mushaf ke frame jaisi hai.
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(HW.radius - 6),
+          border: Border.all(
+            color: HW.gold.withValues(alpha: dark ? 0.4 : 0.65),
+            width: 0.8,
+          ),
+        ),
+        child: FittedBox(
+          fit: BoxFit.contain,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 420,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       ),
@@ -1615,12 +1619,22 @@ class _MushafPageView extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(HW.radiusSmall),
         gradient: LinearGradient(
-          colors: [
-            HW.gold.withValues(alpha: dark ? 0.28 : 0.45),
-            HW.coral.withValues(alpha: dark ? 0.20 : 0.30),
-          ],
+          colors: dark
+              ? [HW.violet, HW.teal]
+              : [
+                  HW.gold.withValues(alpha: 0.55),
+                  HW.sunset.withValues(alpha: 0.45),
+                  HW.gold.withValues(alpha: 0.55),
+                ],
         ),
-        border: Border.all(color: HW.gold, width: 1),
+        border: Border.all(color: HW.gold, width: 1.1),
+        boxShadow: [
+          BoxShadow(
+            color: HW.gold.withValues(alpha: 0.30),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

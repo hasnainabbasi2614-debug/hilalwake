@@ -6,13 +6,20 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.widget.RemoteViews
 
-/// HilalWake home-screen widget: Hijri + English date, next prayer,
-/// Sehri end and Iftar times. The app saves fresh values into
-/// SharedPreferences ("hilalwake_widget") whenever settings/times
-/// change; Android also refreshes the widget every 30 minutes so the
-/// date stays current.
+/// HilalWake home-screen widget v3.
+///
+/// WAQT aur English date layout ke TextClock se aate hain — Android
+/// khud har minute (aur aadhi raat ko date) update karta hai, app
+/// band ho tab bhi time live rehta hai; updatePeriodMillis par
+/// depend nahi karte. Hijri date, agli namaz, Sehri/Iftar aur sheher
+/// app SharedPreferences ("hilalwake_widget") se bharta hai jab bhi
+/// settings/times badlen; 30-minute refresh sirf unhi ke liye hai.
+///
+/// Size: chhota widget (chauraai < 250dp ya unchaai < 105dp) compact
+/// layout, warna bara layout — resize par bhi dobara chuna jata hai.
 class HilalWakeWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(
@@ -21,8 +28,20 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         for (id in appWidgetIds) {
-            appWidgetManager.updateAppWidget(id, buildViews(context))
+            appWidgetManager.updateAppWidget(id, buildViews(context, id))
         }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle?
+    ) {
+        appWidgetManager.updateAppWidget(
+            appWidgetId,
+            buildViews(context, appWidgetId)
+        )
     }
 
     companion object {
@@ -37,39 +56,70 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
                 ComponentName(context, HilalWakeWidgetProvider::class.java)
             )
             for (id in ids) {
-                manager.updateAppWidget(id, buildViews(context))
+                manager.updateAppWidget(id, buildViews(context, id))
             }
         }
 
-        private fun buildViews(context: Context): RemoteViews {
+        private fun isSmall(context: Context, appWidgetId: Int): Boolean {
+            val options = AppWidgetManager.getInstance(context)
+                .getAppWidgetOptions(appWidgetId)
+            val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+            val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+            // Size maloom na ho (pehli baar) to bara layout.
+            if (minWidth == 0 && minHeight == 0) return false
+            return minWidth in 1..249 || minHeight in 1..104
+        }
+
+        private fun buildViews(context: Context, appWidgetId: Int): RemoteViews {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val views = RemoteViews(context.packageName, R.layout.hilalwake_widget)
-            views.setTextViewText(
-                R.id.widget_hijri,
-                prefs.getString("hijri", "HilalWake") ?: "HilalWake"
+            val small = isSmall(context, appWidgetId)
+            val views = RemoteViews(
+                context.packageName,
+                if (small) R.layout.hilalwake_widget_small else R.layout.hilalwake_widget
             )
-            views.setTextViewText(
-                R.id.widget_gregorian,
-                prefs.getString("gregorian", "Open the app to set your city") ?: ""
-            )
-            views.setTextViewText(
-                R.id.widget_next,
-                prefs.getString("nextPrayer", "") ?: ""
-            )
-            views.setTextViewText(
-                R.id.widget_sehri,
-                prefs.getString("sehri", "") ?: ""
-            )
-            views.setTextViewText(
-                R.id.widget_iftar,
-                prefs.getString("iftar", "") ?: ""
-            )
-            views.setTextViewText(
-                R.id.widget_city,
-                prefs.getString("city", "") ?: ""
-            )
+            fun text(key: String, fallback: String = ""): String =
+                prefs.getString(key, fallback) ?: fallback
+
+            views.setTextViewText(R.id.widget_hijri, text("hijri", "HilalWake"))
+            // NOTE: widget_clock / widget_ampm / widget_gregorian
+            // TextClock hain — un par setTextViewText NAHI lagana,
+            // warna live ticking ruk sakti hai.
+            if (small) {
+                // Compact: ek line mein label + value.
+                views.setTextViewText(R.id.widget_next, text("nextPrayer"))
+                views.setTextViewText(R.id.widget_sehri, text("sehri"))
+                views.setTextViewText(R.id.widget_iftar, text("iftar"))
+            } else {
+                views.setTextViewText(
+                    R.id.widget_next_label,
+                    text("nextLabel", "NEXT PRAYER")
+                )
+                views.setTextViewText(
+                    R.id.widget_next,
+                    text("nextValue", text("nextPrayer"))
+                )
+                views.setTextViewText(
+                    R.id.widget_sehri_label,
+                    text("sehriLabel", "SEHRI ENDS")
+                )
+                views.setTextViewText(
+                    R.id.widget_sehri,
+                    text("sehriValue", text("sehri"))
+                )
+                views.setTextViewText(
+                    R.id.widget_iftar_label,
+                    text("iftarLabel", "IFTAR")
+                )
+                views.setTextViewText(
+                    R.id.widget_iftar,
+                    text("iftarValue", text("iftar"))
+                )
+                views.setTextViewText(R.id.widget_city, text("city"))
+            }
             // Tap opens the app.
-            val intent = Intent(context, MainActivity::class.java)
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
             val pending = PendingIntent.getActivity(
                 context,
                 0,

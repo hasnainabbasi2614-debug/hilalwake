@@ -191,30 +191,16 @@ class _RamadanPageState extends State<RamadanPage> {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 122),
         children: [
-          Row(
-            children: [
-              const Icon(Icons.nightlight_round, color: HW.gold, size: 30),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  t('ramadanTab'),
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: HW.cream,
-                  ),
-                ),
-              ),
-            ],
+          FadeSlideIn(
+            child: ScreenTitle(
+              title: t('ramadanTab'),
+              icon: Icons.nightlight_round,
+              subtitle: store.language == 'ur' ? hijri.labelUrdu : hijri.label,
+            ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            store.language == 'ur' ? hijri.labelUrdu : hijri.label,
-            style: const TextStyle(color: HW.paleGold, fontSize: 16),
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           // 1) Ramadan status / countdown + aaj ki Sehri/Iftar
           SectionHeader(
             _l('Ramadan status', 'Ramadan ki halat'),
@@ -231,9 +217,15 @@ class _RamadanPageState extends State<RamadanPage> {
                       : '$daysLeft ${t('daysUntilRamadan')}',
                   style: const TextStyle(
                     color: HW.cream,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 23,
+                    fontWeight: FontWeight.w800,
                   ),
+                ),
+                const SizedBox(height: 10),
+                GoldProgressBar(
+                  value: dayNumber != null
+                      ? dayNumber / 30
+                      : (1 - daysLeft / 354).clamp(0.0, 1.0),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -372,6 +364,8 @@ class _RamadanPageState extends State<RamadanPage> {
                   style: const TextStyle(color: HW.gold, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
+                GoldProgressBar(value: store.rozaCount(trackerYear) / 30),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -767,15 +761,7 @@ class WidgetInviteCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: HW.gold.withValues(alpha: 0.14),
-                  border: Border.all(color: HW.gold.withValues(alpha: 0.45)),
-                ),
-                child: const Icon(Icons.widgets, color: HW.gold, size: 24),
-              ),
+              const IconBadge(Icons.widgets, size: 48),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -1295,7 +1281,8 @@ class _SehriDuaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return DuaCard(
+      accent: HW.moonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1350,7 +1337,8 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
     final t = widget.t;
     final chosen = _madhabDuas.firstWhere((m) => m.id == _selected);
     final others = _madhabDuas.where((m) => m.id != _selected).toList();
-    return GlassCard(
+    return DuaCard(
+      accent: HW.sunset,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

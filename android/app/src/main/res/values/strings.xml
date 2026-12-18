@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">Hijri date, next prayer, Sehri and Iftar times</string>
+    <string name="widget_description">Live time, Hijri date, next prayer, Sehri and Iftar times</string>
 </resources>

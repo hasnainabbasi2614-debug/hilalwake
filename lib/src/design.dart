@@ -2,7 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// HilalWake design system v2 — "night sky over the mihrab".
+/// HilalWake design system v3 — "night sky over the mihrab".
+///
+/// v3 (1.6.0): taaron bhara aasmaan, chamakta crescent arc (agli namaz
+/// par pulse + guzra waqt gold progress), press-feedback glass cards,
+/// staggered entrance animations, floating bottom navigation ke liye
+/// rang, aur har screen par ek hi premium design zuban.
 ///
 /// Pehchan: deep teal/indigo aasmaan, sunehri hairline, coral roshni.
 /// Generic prayer-app cards ki jagah: crescent arc par namazein sitaaron
@@ -31,6 +36,25 @@ class HW {
   static const ink = Color(0xFF2A2118);
   static const urduInk = Color(0xFF0E5A5E);
   static const englishInk = Color(0xFF6B5636);
+
+  static const violet = Color(0xFF3A2E6E);
+  static const tealBright = Color(0xFF0E7C86);
+  static const rose = Color(0xFFFF8FA3);
+
+  /// Aasmaan ka gradient (har screen ka pas-e-manzar).
+  static const skyGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [night, violet, indigo, teal, deepTeal],
+    stops: [0, 0.28, 0.52, 0.82, 1],
+  );
+
+  /// Sunehri chamak (headings / premium accents).
+  static const goldGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [paleGold, gold, sunset],
+  );
 
   static const radius = 22.0;
   static const radiusSmall = 16.0;
@@ -81,33 +105,55 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
+      padding: const EdgeInsets.fromLTRB(4, 22, 4, 11),
       child: Row(
         children: [
-          if (icon != null) ...[
-            Icon(icon, color: HW.gold, size: 17),
-            const SizedBox(width: 8),
-          ],
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(colors: [HW.violet, HW.teal]),
+              border: Border.all(color: HW.gold.withValues(alpha: 0.55)),
+              boxShadow: [
+                BoxShadow(
+                  color: HW.gold.withValues(alpha: 0.22),
+                  blurRadius: 10,
+                ),
+              ],
+            ),
+            child: Icon(icon ?? Icons.star, color: HW.paleGold, size: 14),
+          ),
+          const SizedBox(width: 10),
           Flexible(
             child: Text(
               label.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: HW.gold,
+                color: HW.paleGold,
                 fontSize: 12.5,
                 letterSpacing: 1.8,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Container(
-              height: 0.8,
-              color: HW.gold.withValues(alpha: 0.35),
+              height: 1.2,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2),
+                gradient: LinearGradient(
+                  colors: [
+                    HW.gold.withValues(alpha: 0.75),
+                    HW.gold.withValues(alpha: 0),
+                  ],
+                ),
+              ),
             ),
           ),
+          const SizedBox(width: 6),
+          Icon(Icons.star, size: 9, color: HW.gold.withValues(alpha: 0.8)),
         ],
       ),
     );
@@ -240,28 +286,27 @@ class SkyBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [HW.night, HW.indigo, HW.teal, HW.deepTeal],
-              stops: [0, 0.35, 0.75, 1],
-            ),
-          ),
-        ),
-        const CustomPaint(painter: GeometricPatternPainter()),
-        // Upar dayein taraf chand ki halki roshni.
+        const DecoratedBox(decoration: BoxDecoration(gradient: HW.skyGradient)),
+        // Taaray + chandni (deterministic painter, flicker nahi).
+        const CustomPaint(painter: StarfieldPainter()),
+        const CustomPaint(painter: GeometricPatternPainter(opacity: 0.05)),
+        // Upar dayein taraf chand ki roshni.
         Positioned(
-          top: -90,
-          right: -70,
-          child: _glow(260, HW.paleGold.withValues(alpha: 0.20)),
+          top: -110,
+          right: -80,
+          child: _glow(300, HW.paleGold.withValues(alpha: 0.22)),
         ),
-        // Neeche bayein taraf coral garamahat.
+        // Darmiyan bayein teal chamak.
         Positioned(
-          bottom: -110,
-          left: -80,
-          child: _glow(280, HW.coral.withValues(alpha: 0.14)),
+          top: 240,
+          left: -130,
+          child: _glow(280, HW.tealBright.withValues(alpha: 0.20)),
+        ),
+        // Neeche coral garamahat (ghuroob ki jhalak).
+        Positioned(
+          bottom: -130,
+          left: -70,
+          child: _glow(300, HW.coral.withValues(alpha: 0.15)),
         ),
         child,
       ],
@@ -278,8 +323,63 @@ class SkyBackground extends StatelessWidget {
   );
 }
 
+/// Taaron bhara aasmaan: chhote nuqtay, kuch 4-nok walay chamaktay
+/// taaray, aur upar ek halka sa crescent. Sab deterministic hai taake
+/// har frame wahi shakl rahe (performance + no flicker).
+class StarfieldPainter extends CustomPainter {
+  const StarfieldPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < 90; i++) {
+      final x = (i * 173.31 + 41) % size.width;
+      final y = (i * 97.77 + 23) % (size.height * 0.85);
+      final big = i % 9 == 0;
+      final alpha = big ? 0.85 : 0.28 + (i % 5) * 0.09;
+      final paint = Paint()..color = HW.cream.withValues(alpha: alpha);
+      if (big) {
+        // 4-point sparkle.
+        const r = 5.0;
+        final path = Path()
+          ..moveTo(x, y - r)
+          ..quadraticBezierTo(x, y, x + r, y)
+          ..quadraticBezierTo(x, y, x, y + r)
+          ..quadraticBezierTo(x, y, x - r, y)
+          ..quadraticBezierTo(x, y, x, y - r)
+          ..close();
+        canvas.drawPath(
+          path,
+          Paint()..color = HW.paleGold.withValues(alpha: 0.8),
+        );
+      } else {
+        canvas.drawCircle(Offset(x, y), i % 4 == 0 ? 1.5 : 0.9, paint);
+      }
+    }
+    // Halka crescent, upar bayein — pehchan ki nishani.
+    final c = Offset(size.width * 0.12, size.height * 0.07);
+    canvas.drawCircle(
+      c,
+      30,
+      Paint()..color = HW.paleGold.withValues(alpha: 0.10),
+    );
+    canvas.drawCircle(
+      c,
+      13,
+      Paint()..color = HW.paleGold.withValues(alpha: 0.35),
+    );
+    canvas.drawCircle(
+      c + const Offset(6, -4),
+      11.5,
+      Paint()..color = HW.night.withValues(alpha: 0.55),
+    );
+  }
+
+  @override
+  bool shouldRepaint(StarfieldPainter old) => false;
+}
+
 /// Glassmorphism jaisa translucent card, gold hairline border ke sath.
-class GlassCard extends StatelessWidget {
+class GlassCard extends StatefulWidget {
   const GlassCard({
     super.key,
     required this.child,
@@ -300,42 +400,67 @@ class GlassCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<GlassCard> createState() => _GlassCardState();
+}
+
+class _GlassCardState extends State<GlassCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final base = tint ?? Colors.white;
+    final base = widget.tint ?? Colors.white;
     final card = Container(
-      margin: margin,
-      padding: padding,
+      margin: widget.margin,
+      padding: widget.padding,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(widget.radius),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [base.withValues(alpha: 0.14), base.withValues(alpha: 0.05)],
+          colors: [
+            base.withValues(alpha: 0.17),
+            base.withValues(alpha: 0.07),
+            HW.indigo.withValues(alpha: 0.22),
+          ],
+          stops: const [0, 0.55, 1],
         ),
         border: Border.all(
-          color: HW.gold.withValues(alpha: borderAlpha),
-          width: 0.8,
+          color: HW.gold.withValues(alpha: widget.borderAlpha),
+          width: 0.9,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: 0.32),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+          BoxShadow(
+            color: HW.gold.withValues(alpha: 0.07),
+            blurRadius: 26,
+            offset: const Offset(0, -4),
           ),
         ],
       ),
-      child: child,
+      child: widget.child,
     );
-    if (onTap == null) return card;
-    // Ripple card ke radius ke andar hi rahe (bahar na phailay).
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        splashColor: HW.gold.withValues(alpha: 0.14),
-        highlightColor: HW.gold.withValues(alpha: 0.06),
-        child: card,
+    if (widget.onTap == null) return card;
+    // Ripple + halka sa dabna (press feedback), radius ke andar hi.
+    return AnimatedScale(
+      scale: _pressed ? 0.982 : 1,
+      duration: const Duration(milliseconds: 130),
+      curve: Curves.easeOut,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHighlightChanged: (v) {
+            if (mounted) setState(() => _pressed = v);
+          },
+          borderRadius: BorderRadius.circular(widget.radius),
+          splashColor: HW.gold.withValues(alpha: 0.16),
+          highlightColor: HW.gold.withValues(alpha: 0.07),
+          child: card,
+        ),
       ),
     );
   }
@@ -362,19 +487,45 @@ class ArcPrayer {
 
 /// Bara crescent arc: din ki namazein aasmaan ke curve par sitaaray,
 /// agli namaz chamakta coral nuqta, countdown darmiyan mein.
-class CrescentArc extends StatelessWidget {
+class CrescentArc extends StatefulWidget {
   const CrescentArc({
     super.key,
     required this.prayers,
     required this.centerTop,
     required this.centerTitle,
     required this.centerBottom,
+    this.progress,
   });
 
   final List<ArcPrayer> prayers;
   final String centerTop;
   final String centerTitle;
   final String centerBottom;
+
+  /// Din ka guzra hissa (0..1): arc ka utna hissa sunehra chamakta hai.
+  final double? progress;
+
+  @override
+  State<CrescentArc> createState() => _CrescentArcState();
+}
+
+class _CrescentArcState extends State<CrescentArc>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  List<ArcPrayer> get prayers => widget.prayers;
+  String get centerTop => widget.centerTop;
+  String get centerTitle => widget.centerTitle;
+  String get centerBottom => widget.centerBottom;
 
   @override
   Widget build(BuildContext context) {
@@ -398,8 +549,16 @@ class CrescentArc extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _ArcPainter(prayers: prayers, pointFor: pointFor),
+                child: AnimatedBuilder(
+                  animation: _pulse,
+                  builder: (context, _) => CustomPaint(
+                    painter: _ArcPainter(
+                      prayers: prayers,
+                      pointFor: pointFor,
+                      pulse: Curves.easeInOut.transform(_pulse.value),
+                      progress: widget.progress,
+                    ),
+                  ),
                 ),
               ),
               for (final p in prayers) ...[
@@ -409,23 +568,41 @@ class CrescentArc extends StatelessWidget {
                   width: 68,
                   child: Column(
                     children: [
-                      Text(
-                        p.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: p.state == 1
-                              ? HW.coral
-                              : p.state == 0
-                              ? HW.cream.withValues(alpha: 0.45)
-                              : HW.cream,
-                          fontSize: 12,
-                          fontWeight: p.state == 1
-                              ? FontWeight.bold
-                              : FontWeight.w500,
+                      Container(
+                        padding: p.state == 1
+                            ? const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              )
+                            : EdgeInsets.zero,
+                        decoration: p.state == 1
+                            ? BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                color: HW.coral.withValues(alpha: 0.22),
+                                border: Border.all(
+                                  color: HW.coral.withValues(alpha: 0.55),
+                                ),
+                              )
+                            : null,
+                        child: Text(
+                          p.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: p.state == 1
+                                ? HW.coral
+                                : p.state == 0
+                                ? HW.cream.withValues(alpha: 0.45)
+                                : HW.cream,
+                            fontSize: 12,
+                            fontWeight: p.state == 1
+                                ? FontWeight.bold
+                                : FontWeight.w500,
+                          ),
                         ),
                       ),
+                      const SizedBox(height: 1),
                       Text(
                         p.timeLabel,
                         maxLines: 1,
@@ -469,18 +646,41 @@ class CrescentArc extends StatelessWidget {
                               maxLines: 1,
                               style: const TextStyle(
                                 color: HW.cream,
-                                fontSize: 44,
-                                fontWeight: FontWeight.bold,
-                                height: 1.1,
+                                fontSize: 48,
+                                fontWeight: FontWeight.w800,
+                                height: 1.08,
+                                shadows: [
+                                  Shadow(color: HW.coral, blurRadius: 26),
+                                ],
                               ),
                             ),
-                            Text(
-                              centerBottom,
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: HW.coral,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    HW.coral.withValues(alpha: 0.30),
+                                    HW.sunset.withValues(alpha: 0.22),
+                                  ],
+                                ),
+                                border: Border.all(
+                                  color: HW.coral.withValues(alpha: 0.65),
+                                ),
+                              ),
+                              child: Text(
+                                centerBottom,
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  color: HW.cream,
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
                               ),
                             ),
                           ],
@@ -499,9 +699,20 @@ class CrescentArc extends StatelessWidget {
 }
 
 class _ArcPainter extends CustomPainter {
-  const _ArcPainter({required this.prayers, required this.pointFor});
+  const _ArcPainter({
+    required this.prayers,
+    required this.pointFor,
+    this.pulse = 0,
+    this.progress,
+  });
   final List<ArcPrayer> prayers;
   final Offset Function(double) pointFor;
+
+  /// 0..1 saans jaisi chamak agli namaz ke nuqtay par.
+  final double pulse;
+
+  /// Guzra waqt: arc ka ye hissa gold progress ban jata hai.
+  final double? progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -513,8 +724,22 @@ class _ArcPainter extends CustomPainter {
       glow,
     );
 
+    // Arc ke sar par chhota crescent chand.
+    final apex = pointFor(0.5) + const Offset(0, -26);
+    canvas.drawCircle(
+      apex,
+      17,
+      Paint()..color = HW.paleGold.withValues(alpha: 0.16 + pulse * 0.10),
+    );
+    canvas.drawCircle(apex, 9, Paint()..color = HW.paleGold);
+    canvas.drawCircle(
+      apex + const Offset(4.2, -3),
+      7.8,
+      Paint()..color = HW.indigo.withValues(alpha: 0.92),
+    );
+
     // Arc ki do tehain: moti halki + patli sunehri.
-    for (final (width, alpha) in [(7.0, 0.10), (1.6, 0.75)]) {
+    for (final (width, alpha) in [(8.0, 0.10), (1.6, 0.55)]) {
       final paint = Paint()
         ..color = HW.gold.withValues(alpha: alpha)
         ..style = PaintingStyle.stroke
@@ -532,6 +757,37 @@ class _ArcPainter extends CustomPainter {
       canvas.drawPath(path, paint);
     }
 
+    // Guzra waqt: Fajr se ab tak ka arc sunehra chamakta hai.
+    final prog = progress;
+    if (prog != null && prog > 0) {
+      final paint = Paint()
+        ..shader = const LinearGradient(
+          colors: [HW.tealBright, HW.gold, HW.coral],
+        ).createShader(Offset.zero & size)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.4
+        ..strokeCap = StrokeCap.round;
+      final path = Path();
+      final steps = (60 * prog.clamp(0.0, 1.0)).round();
+      for (var i = 0; i <= steps; i++) {
+        final pt = pointFor(i / 60);
+        if (i == 0) {
+          path.moveTo(pt.dx, pt.dy);
+        } else {
+          path.lineTo(pt.dx, pt.dy);
+        }
+      }
+      canvas.drawPath(path, paint);
+      // "Abhi" ka nuqta progress ke siray par.
+      final nowPt = pointFor(prog.clamp(0.0, 1.0));
+      canvas.drawCircle(
+        nowPt,
+        6 + pulse * 3,
+        Paint()..color = HW.paleGold.withValues(alpha: 0.35),
+      );
+      canvas.drawCircle(nowPt, 3.2, Paint()..color = HW.cream);
+    }
+
     // Chhote sitaaray aasmaan mein (deterministic, taake flicker na ho).
     final starPaint = Paint()..color = HW.cream.withValues(alpha: 0.5);
     for (var i = 0; i < 26; i++) {
@@ -544,15 +800,15 @@ class _ArcPainter extends CustomPainter {
     for (final p in prayers) {
       final c = pointFor(p.fraction);
       if (p.state == 1) {
-        // Agli namaz: coral chamak + bada nuqta + halqa.
+        // Agli namaz: saans leti coral chamak + bada nuqta + halqa.
         canvas.drawCircle(
           c,
-          20,
-          Paint()..color = HW.coral.withValues(alpha: 0.28),
+          18 + pulse * 9,
+          Paint()..color = HW.coral.withValues(alpha: 0.20 + pulse * 0.14),
         );
         canvas.drawCircle(
           c,
-          12,
+          11 + pulse * 3,
           Paint()
             ..color = HW.coral.withValues(alpha: 0.55)
             ..style = PaintingStyle.stroke
@@ -592,7 +848,8 @@ class _ArcPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArcPainter old) => old.prayers != prayers;
+  bool shouldRepaint(_ArcPainter old) =>
+      old.prayers != prayers || old.pulse != pulse || old.progress != progress;
 }
 
 /// 8-point star ke andar number (surah / ayah number ke liye).
@@ -788,4 +1045,237 @@ class _MihrabPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MihrabPainter old) => false;
+}
+
+/// Screen par aate hi halki si ubharti hui harkat (fade + upar se
+/// slide). Stagger ke liye [index] dein — har card thora sa baad aata
+/// hai. Animation chhoti hai, startup/scroll slow nahi karti.
+class FadeSlideIn extends StatefulWidget {
+  const FadeSlideIn({super.key, required this.child, this.index = 0});
+  final Widget child;
+
+  /// 0,1,2... — jitna bara, utni dair se shuru (max ~8 par cap).
+  final int index;
+
+  @override
+  State<FadeSlideIn> createState() => _FadeSlideInState();
+}
+
+class _FadeSlideInState extends State<FadeSlideIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+  late final Animation<double> _fade = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOut,
+  );
+  late final Animation<Offset> _slide = Tween<Offset>(
+    begin: const Offset(0, 0.045),
+    end: Offset.zero,
+  ).animate(CurvedAnimation(parent: _c, curve: Curves.easeOutCubic));
+
+  @override
+  void initState() {
+    super.initState();
+    final delay = Duration(milliseconds: 55 * widget.index.clamp(0, 8));
+    if (delay == Duration.zero) {
+      _c.forward();
+    } else {
+      Future<void>.delayed(delay, () {
+        if (mounted) _c.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fade,
+      child: SlideTransition(position: _slide, child: widget.child),
+    );
+  }
+}
+
+/// Gol gradient icon badge — har screen par ek jaisi pehchan.
+class IconBadge extends StatelessWidget {
+  const IconBadge(
+    this.icon, {
+    super.key,
+    this.size = 46,
+    this.colors = const [HW.violet, HW.teal],
+    this.iconColor = HW.paleGold,
+  });
+  final IconData icon;
+  final double size;
+  final List<Color> colors;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: colors,
+        ),
+        border: Border.all(color: HW.gold.withValues(alpha: 0.55)),
+        boxShadow: [
+          BoxShadow(
+            color: colors.last.withValues(alpha: 0.45),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Icon(icon, color: iconColor, size: size * 0.52),
+    );
+  }
+}
+
+/// Screen ka bara unwaan: icon badge + gold-gradient title + subtitle.
+class ScreenTitle extends StatelessWidget {
+  const ScreenTitle({
+    super.key,
+    required this.title,
+    required this.icon,
+    this.subtitle,
+  });
+  final String title;
+  final IconData icon;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        IconBadge(icon, size: 50),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ShaderMask(
+                shaderCallback: (rect) => HW.goldGradient.createShader(rect),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.2,
+                    height: 1.15,
+                  ),
+                ),
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: HW.paleGold, fontSize: 13.5),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Sunehri progress patti (roza tracker / Quran goal / premium).
+class GoldProgressBar extends StatelessWidget {
+  const GoldProgressBar({super.key, required this.value, this.height = 9});
+  final double value;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: Stack(
+        children: [
+          Container(height: height, color: HW.cream.withValues(alpha: 0.14)),
+          FractionallySizedBox(
+            widthFactor: value.clamp(0.0, 1.0),
+            child: Container(
+              height: height,
+              decoration: const BoxDecoration(gradient: HW.goldGradient),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dua/Hadith ke liye khaas card: upar sunehri kinari, darmiyan mein
+/// bara Arabic, neeche tarjuma — har jagah ek hi shakl.
+class DuaCard extends StatelessWidget {
+  const DuaCard({super.key, required this.child, this.accent = HW.gold});
+  final Widget child;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(HW.radius),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            accent.withValues(alpha: 0.16),
+            HW.indigo.withValues(alpha: 0.30),
+          ],
+        ),
+        border: Border.all(color: accent.withValues(alpha: 0.55), width: 0.9),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.16),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 3.5,
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(HW.radius),
+              ),
+              gradient: LinearGradient(
+                colors: [
+                  accent.withValues(alpha: 0),
+                  accent,
+                  accent.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+            child: child,
+          ),
+        ],
+      ),
+    );
+  }
 }

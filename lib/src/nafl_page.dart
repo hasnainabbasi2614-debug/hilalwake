@@ -269,14 +269,20 @@ class _NaflSectionState extends State<NaflSection> {
   Widget _lockedCard() {
     return GlassCard(
       onTap: _openPremium,
-      borderAlpha: 0.85,
+      tint: HW.coral,
+      borderAlpha: 0.9,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.workspace_premium, color: HW.coral),
-              const SizedBox(width: 10),
+              const IconBadge(
+                Icons.workspace_premium,
+                size: 48,
+                colors: [HW.coral, HW.sunset],
+                iconColor: Colors.white,
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   t('premium'),
@@ -571,7 +577,12 @@ class _PremiumPageState extends State<PremiumPage> {
           padding: const EdgeInsets.all(20),
           children: [
             const Center(
-              child: Icon(Icons.workspace_premium, color: HW.coral, size: 64),
+              child: IconBadge(
+                Icons.workspace_premium,
+                size: 92,
+                colors: [HW.coral, HW.sunset],
+                iconColor: Colors.white,
+              ),
             ),
             const SizedBox(height: 14),
             GlassCard(

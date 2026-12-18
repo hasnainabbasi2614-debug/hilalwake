@@ -133,7 +133,8 @@ const _strings = <String, Map<String, String>>{
     'sehriWakeBefore': 'How early?',
     'minutesBefore': 'minutes before Sehri ends',
     'widgetTitle': 'Home screen widget',
-    'widgetSub': 'Hijri date, next prayer, Sehri & Iftar on your home screen',
+    'widgetSub':
+        'Live time, Hijri date, next prayer, Sehri & Iftar on your home screen',
     'widgetAdd': 'Add widget to home screen',
     'widgetSteps':
         'If the widget is not added automatically: long-press an empty '
@@ -497,7 +498,8 @@ const _strings = <String, Map<String, String>>{
     'sehriWakeBefore': 'Kitni dair pehle?',
     'minutesBefore': 'minute pehle Sehri khatam honay se',
     'widgetTitle': 'Home screen widget',
-    'widgetSub': 'Hijri tareekh, agli namaz, Sehri aur Iftar home screen par',
+    'widgetSub':
+        'Live time, Hijri tareekh, agli namaz, Sehri aur Iftar home screen par',
     'widgetAdd': 'Widget home screen par lagao',
     'widgetSteps':
         'Agar widget khud na lage to: home screen ki khaali jagah ko dair '
@@ -871,14 +873,24 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
     );
     final fmt = DateFormat.jm();
     final urdu = store.language == 'ur';
+    // Widget par waqt + English date TextClock se live aate hain;
+    // yahan sirf Hijri / namaz / Sehri / Iftar bhejte hain.
+    // Label+value alag bhi, taake baray widget par chips saaf dikhen;
+    // combined wali keys chhotay widget ke liye hain.
     await _device.updateHomeWidget({
       'hijri': hijri.label,
       'gregorian': DateFormat.yMMMMEEEEd().format(localNow),
       'nextPrayer':
           '${urdu ? 'Agli namaz' : 'Next'}: ${next.name} ${fmt.format(next.at)}',
+      'nextLabel': urdu ? 'AGLI NAMAZ' : 'NEXT PRAYER',
+      'nextValue': '${next.name}  ${fmt.format(next.at)}',
       'sehri':
           '${urdu ? 'Sehri khatam' : 'Sehri ends'} ${fmt.format(today.sehriEnd)}',
+      'sehriLabel': urdu ? 'SEHRI KHATAM' : 'SEHRI ENDS',
+      'sehriValue': fmt.format(today.sehriEnd),
       'iftar': 'Iftar ${fmt.format(today.iftar)}',
+      'iftarLabel': 'IFTAR',
+      'iftarValue': fmt.format(today.iftar),
       'city': city.label,
     });
   }
@@ -1061,6 +1073,64 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
           iconColor: HW.gold,
           textColor: HW.cream,
           minTileHeight: 56,
+        ),
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+            TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+          },
+        ),
+        switchTheme: SwitchThemeData(
+          thumbColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? HW.indigo
+                : HW.cream.withValues(alpha: 0.75),
+          ),
+          trackColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? HW.gold
+                : HW.cream.withValues(alpha: 0.18),
+          ),
+          trackOutlineColor: WidgetStateProperty.all(
+            HW.gold.withValues(alpha: 0.5),
+          ),
+        ),
+        sliderTheme: const SliderThemeData(
+          activeTrackColor: HW.gold,
+          inactiveTrackColor: Color(0x33F7F1E3),
+          thumbColor: HW.coral,
+          overlayColor: Color(0x33FF6B5E),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: HW.deepTeal,
+          contentTextStyle: const TextStyle(color: HW.cream, fontSize: 15),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(HW.radiusSmall),
+            side: BorderSide(color: HW.gold.withValues(alpha: 0.6)),
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: HW.deepTeal,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(HW.radius),
+            side: BorderSide(color: HW.gold.withValues(alpha: 0.55)),
+          ),
+          titleTextStyle: const TextStyle(
+            color: HW.cream,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+          contentTextStyle: const TextStyle(color: HW.cream, height: 1.45),
+        ),
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: HW.deepTeal,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+          ),
+        ),
+        progressIndicatorTheme: const ProgressIndicatorThemeData(
+          color: HW.gold,
         ),
         segmentedButtonTheme: SegmentedButtonThemeData(
           style: SegmentedButton.styleFrom(
@@ -1245,41 +1315,142 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
         onChanged: _refreshAlarms,
       ),
     ];
+    final destinations = <(IconData, IconData, String)>[
+      (Icons.home_outlined, Icons.home, t('home')),
+      (Icons.menu_book_outlined, Icons.menu_book, t('quran')),
+      (Icons.nightlight_outlined, Icons.nightlight_round, t('ramadanTab')),
+      (Icons.settings_outlined, Icons.settings, t('settings')),
+    ];
     return Scaffold(
-      body: _gradient(pages[_tab]),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: HW.deepTeal.withValues(alpha: 0.92),
-        indicatorColor: HW.gold.withValues(alpha: 0.28),
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
-            color: states.contains(WidgetState.selected)
-                ? HW.paleGold
-                : HW.cream.withValues(alpha: 0.65),
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w500,
+      extendBody: true,
+      body: _gradient(
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 340),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeIn,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.035, 0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
+        ),
+      ),
+      // Floating pill navigation: selected tab sunehri goli mein
+      // wazeh chamakta hai. Tartib wahi purani: Home, Quran Pak,
+      // Ramadan, Settings.
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [HW.indigo, HW.deepTeal],
+            ),
+            border: Border.all(color: HW.gold.withValues(alpha: 0.55)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 26,
+                offset: const Offset(0, 12),
+              ),
+              BoxShadow(
+                color: HW.gold.withValues(alpha: 0.12),
+                blurRadius: 30,
+                offset: const Offset(0, -4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < destinations.length; i++)
+                Expanded(
+                  child: _navItem(
+                    icon: destinations[i].$1,
+                    selectedIcon: destinations[i].$2,
+                    label: destinations[i].$3,
+                    selected: _tab == i,
+                    onTap: () => setState(() => _tab = i),
+                  ),
+                ),
+            ],
           ),
         ),
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            label: t('home'),
+      ),
+    );
+  }
+
+  Widget _navItem({
+    required IconData icon,
+    required IconData selectedIcon,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        splashColor: HW.gold.withValues(alpha: 0.18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: selected
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [HW.paleGold, HW.gold, HW.sunset],
+                  )
+                : null,
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: HW.gold.withValues(alpha: 0.45),
+                      blurRadius: 16,
+                      offset: const Offset(0, 5),
+                    ),
+                  ]
+                : null,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            label: t('quran'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                selected ? selectedIcon : icon,
+                size: 24,
+                color: selected ? HW.indigo : HW.cream.withValues(alpha: 0.68),
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                    color: selected
+                        ? HW.indigo
+                        : HW.cream.withValues(alpha: 0.68),
+                  ),
+                ),
+              ),
+            ],
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.nightlight_round),
-            label: t('ramadanTab'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            label: t('settings'),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1341,85 +1512,105 @@ class _HomePageState extends State<_HomePage> {
     final timeFmt = DateFormat.jm();
     String fmt(tz.TZDateTime d) => timeFmt.format(d);
 
+    // Din ka guzra hissa arc ki gold progress ke liye.
+    final arcStart = today.fajr.millisecondsSinceEpoch;
+    final arcSpan = today.times['Isha']!.millisecondsSinceEpoch - arcStart;
+    final arcProgress = arcSpan <= 0
+        ? null
+        : ((now.millisecondsSinceEpoch - arcStart) / arcSpan).clamp(0.0, 1.0);
+
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 122),
         children: [
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: HW.gold.withValues(alpha: 0.8),
-                    width: 1.2,
-                  ),
-                ),
-                child: const ClipOval(
-                  child: Image(
-                    image: AssetImage('assets/logo.png'),
-                    width: 42,
-                    height: 42,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      t('appName'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: HW.cream,
-                      ),
-                    ),
-                    Text(
-                      '${city.label} • ${city.timeZone}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: HW.gold, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          FadeSlideIn(
             child: Row(
               children: [
-                const Icon(Icons.calendar_month, color: HW.gold, size: 30),
-                const SizedBox(width: 14),
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: HW.gold.withValues(alpha: 0.85),
+                      width: 1.4,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: HW.gold.withValues(alpha: 0.35),
+                        blurRadius: 18,
+                      ),
+                    ],
+                  ),
+                  child: const ClipOval(
+                    child: Image(
+                      image: AssetImage('assets/logo.png'),
+                      width: 42,
+                      height: 42,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.store.language == 'ur'
-                            ? hijri.labelUrdu
-                            : hijri.label,
+                        t('appName'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: HW.paleGold,
-                          fontSize: 19,
+                          fontSize: 24,
                           fontWeight: FontWeight.bold,
+                          color: HW.cream,
                         ),
                       ),
-                      const SizedBox(height: 2),
                       Text(
-                        DateFormat.yMMMMEEEEd().format(localNow),
-                        style: const TextStyle(color: HW.cream, fontSize: 14),
+                        '${city.label} • ${city.timeZone}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: HW.gold, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          FadeSlideIn(
+            index: 1,
+            child: GlassCard(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+              child: Row(
+                children: [
+                  const IconBadge(Icons.calendar_month, size: 50),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.store.language == 'ur'
+                              ? hijri.labelUrdu
+                              : hijri.label,
+                          style: const TextStyle(
+                            color: HW.paleGold,
+                            fontSize: 20.5,
+                            fontWeight: FontWeight.w800,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          DateFormat.yMMMMEEEEd().format(localNow),
+                          style: const TextStyle(color: HW.cream, fontSize: 14),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.nightlight_round, color: HW.gold, size: 26),
+                ],
+              ),
             ),
           ),
           if (ramadan) ...[
@@ -1434,57 +1625,78 @@ class _HomePageState extends State<_HomePage> {
           const SizedBox(height: 10),
           // Crescent arc: namazein aasmaan ke curve par sitaaray,
           // agli namaz chamakta coral nuqta, countdown darmiyan mein.
-          CrescentArc(
-            prayers: _arcPrayers(today, next, now, fmt),
-            centerTop: t('nextPrayer'),
-            centerTitle: next.name,
-            centerBottom:
-                '${fmt(next.at)}  •  ${formatCountdown(next.at.difference(now))}',
+          FadeSlideIn(
+            index: 2,
+            child: CrescentArc(
+              progress: arcProgress,
+              prayers: _arcPrayers(today, next, now, fmt),
+              centerTop: t('nextPrayer'),
+              centerTitle: next.name,
+              centerBottom:
+                  '${fmt(next.at)}  •  ${formatCountdown(next.at.difference(now))}',
+            ),
           ),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _fastingCard(
-                  icon: Icons.nights_stay,
-                  label: t('sehriEnd'),
-                  time: fmt(today.sehriEnd),
-                  sub: ramadan && store.sehriWakeEnabled
-                      ? '${t('sehriWake')}: ${fmt(today.sehriWakeAlarmAt(store.sehriWakeMinutes))}'
-                      : null,
-                  warm: false,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _fastingCard(
-                  icon: Icons.wb_twilight,
-                  label: t('iftar'),
-                  time: fmt(today.iftar),
-                  sub: null,
-                  warm: true,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-            child: Column(
+          const SizedBox(height: 8),
+          FadeSlideIn(
+            index: 3,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final e in today.times.entries)
-                  _prayerRow(
-                    e.key,
-                    fmt(e.value),
-                    e.key == next.name,
-                    e.value.isBefore(now),
+                Expanded(
+                  child: _fastingCard(
+                    icon: Icons.nights_stay,
+                    label: t('sehriEnd'),
+                    time: fmt(today.sehriEnd),
+                    active: now.isBefore(today.sehriEnd),
+                    sub: ramadan && store.sehriWakeEnabled
+                        ? '${t('sehriWake')}: ${fmt(today.sehriWakeAlarmAt(store.sehriWakeMinutes))}'
+                        : null,
+                    warm: false,
                   ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _fastingCard(
+                    icon: Icons.wb_twilight,
+                    label: t('iftar'),
+                    time: fmt(today.iftar),
+                    sub:
+                        now.isBefore(today.iftar) &&
+                            !now.isBefore(today.sehriEnd)
+                        ? formatCountdown(today.iftar.difference(now))
+                        : null,
+                    warm: true,
+                    active:
+                        !now.isBefore(today.sehriEnd) &&
+                        now.isBefore(today.iftar),
+                  ),
+                ),
               ],
             ),
           ),
+          const SizedBox(height: 20),
+          FadeSlideIn(
+            index: 4,
+            child: GlassCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Column(
+                children: [
+                  for (final e in today.times.entries)
+                    _prayerRow(
+                      e.key,
+                      fmt(e.value),
+                      e.key == next.name,
+                      e.value.isBefore(now),
+                    ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
-          WidgetInviteCard(t: t, onChanged: widget.onChanged),
+          FadeSlideIn(
+            index: 5,
+            child: WidgetInviteCard(t: t, onChanged: widget.onChanged),
+          ),
         ],
       ),
     );
@@ -1518,8 +1730,27 @@ class _HomePageState extends State<_HomePage> {
   }
 
   Widget _prayerRow(String name, String time, bool isNext, bool passed) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11),
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 2.5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: isNext
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: LinearGradient(
+                colors: [
+                  HW.coral.withValues(alpha: 0.26),
+                  HW.sunset.withValues(alpha: 0.14),
+                ],
+              ),
+              border: Border.all(color: HW.coral.withValues(alpha: 0.55)),
+              boxShadow: [
+                BoxShadow(
+                  color: HW.coral.withValues(alpha: 0.22),
+                  blurRadius: 16,
+                ),
+              ],
+            )
+          : null,
       child: Row(
         children: [
           Container(
@@ -1565,9 +1796,10 @@ class _HomePageState extends State<_HomePage> {
           Text(
             time,
             style: TextStyle(
-              color: isNext ? HW.coral : HW.paleGold,
-              fontSize: 16,
-              fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
+              color: isNext ? HW.cream : HW.paleGold,
+              fontSize: 16.5,
+              fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           if (azanPrayers.contains(name)) ...[
@@ -1609,9 +1841,11 @@ class _HomePageState extends State<_HomePage> {
     required String time,
     String? sub,
     required bool warm,
+    bool active = false,
   }) {
     final accent = warm ? HW.sunset : HW.moonBlue;
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 450),
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(HW.radius),
@@ -1619,14 +1853,17 @@ class _HomePageState extends State<_HomePage> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: warm
-              ? [HW.iftarDeep, HW.coral.withValues(alpha: 0.55)]
-              : [HW.sehriDeep, HW.teal.withValues(alpha: 0.85)],
+              ? [HW.iftarDeep, HW.coral.withValues(alpha: active ? 0.75 : 0.5)]
+              : [HW.sehriDeep, HW.teal.withValues(alpha: active ? 1 : 0.8)],
         ),
-        border: Border.all(color: accent.withValues(alpha: 0.65), width: 0.9),
+        border: Border.all(
+          color: accent.withValues(alpha: active ? 0.95 : 0.5),
+          width: active ? 1.4 : 0.9,
+        ),
         boxShadow: [
           BoxShadow(
-            color: accent.withValues(alpha: 0.30),
-            blurRadius: 22,
+            color: accent.withValues(alpha: active ? 0.5 : 0.24),
+            blurRadius: active ? 30 : 20,
             offset: const Offset(0, 8),
           ),
         ],
@@ -1670,8 +1907,9 @@ class _HomePageState extends State<_HomePage> {
               maxLines: 1,
               style: const TextStyle(
                 color: HW.cream,
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -1814,15 +2052,10 @@ class _SettingsPageState extends State<_SettingsPage> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 122),
         children: [
-          Text(
-            t('settings'),
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: HW.cream,
-            ),
+          FadeSlideIn(
+            child: ScreenTitle(title: t('settings'), icon: Icons.settings),
           ),
           SectionHeader(t('sectionLocation'), icon: Icons.location_city),
           GlassCard(
