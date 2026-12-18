@@ -50,8 +50,9 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
     `line_number` se), page number, juzz number aur surah naam header mein.
     Swipe mushaf ki tarah (agla page bayein taraf). Surah shuru ho to banner
     + Bismillah (Surah Tauba ke ilawa; Fatiha mein Bismillah pehli ayah hai).
-    Kisi ayah ko dair tak dabayein to bookmark lag/hat jata hai. Page pehli
-    dafa khulne par internet chahiye, phir cache se offline khulta hai.
+    Kisi ayah ko dair tak dabayein to bookmark lag/hat jata hai. **Saaray
+    604 pages app ke andar bundle hain — baghair internet ke, pehli dafa
+    bhi khultay hain** (neeche "Offline Quran bundle" dekhein).
   - **Reading options (gear icon):** Dark Mode (kala page, safed text) /
     parchment page, Screen Brightness slider (asal window brightness),
     Lock Orientation, page swipe par Vibration, Vertical Scroll (pages
@@ -65,7 +66,10 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
     Albanian, Bosnian, Chinese waghera shamil hain. (Punjabi, Telugu,
     Gujarati aur Kazakh is API mein maujood nahi.) Tarjuma surah view mein
     har ayah ke neeche, aur mushaf page par translate button se neeche
-    panel mein dikhta hai. Tarjumay bhi cache hote hain.
+    panel mein dikhta hai. **Urdu (ur.jalandhry) aur English (en.sahih)
+    tarjumay poore ke poore app mein bundle hain** (offline, pehli dafa
+    bhi); baqi zubanein pehli dafa internet se download hokar cache ho
+    jati hain, phir offline chalti hain.
   - Surah view se bhi bookmark lagta hai (bookmark icon ya long-press),
     aur wahan se seedha mushaf page bhi khul sakta hai.
 - **Hisab ke tareeqay:** 12 calculation methods (Karachi, Muslim World
@@ -142,6 +146,35 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
   hatana lazmi hai** aur premium ko asal Play Billing se jorna hoga
   (code mein `store.dart`/`nafl_page.dart` mein TODO comment hai).
 
+## Offline Quran bundle
+
+Quran Pak **baghair internet ke chalta hai, pehli dafa bhi** — neeche
+wali cheezein app ke andar bundle hain (`assets/quran/`, gzipped compact
+JSON, kul **1.33 MiB**):
+
+| File | Kya hai | Size |
+| --- | --- | --- |
+| `assets/quran/arabic.json.gz` | Poora Arabic Uthmani text, 114 surahs / 6236 ayaat, har ayah ka page + juz | 273 KiB |
+| `assets/quran/urdu.json.gz` | Poora Urdu tarjuma (`ur.jalandhry`), 6236 ayaat | 326 KiB |
+| `assets/quran/english.json.gz` | Poora English tarjuma (`en.sahih`), 6236 ayaat | 258 KiB |
+| `assets/quran/mushaf_pages.json.gz` | Saaray 604 Madani mushaf pages, asal line breaks ke sath | 506 KiB |
+
+- Bundle **lazy load** hota hai: app khulne par kuch parse nahi hota,
+  pehli dafa Quran kholne par file khulti hai aur phir memory mein
+  rehti hai, is liye startup slow nahi hota.
+- **Pehli dafa download sirf ye hota hai:** Urdu/English ke ilawa kisi
+  aur zuban ka tarjuma chunain to woh surah/page pehli dafa internet se
+  aata hai, phir cache se offline chalta hai. Tarjumon ki list bhi
+  cache/fallback se offline mil jati hai.
+- Bundle dobara banana ho to: `python3 tool/build_quran_bundle.py`
+  (APIs se download + completeness check khud karta hai; raw responses
+  `/tmp` cache mein rehtay hain taake adhoora run resume ho sake).
+  Completeness test: `test/quran_offline_test.dart`.
+- Sources: Arabic text + tarjumay **AlQuran Cloud** (alquran.cloud,
+  Islamic Network) editions `quran-uthmani`, `ur.jalandhry`,
+  `en.sahih`; mushaf pages/line breaks **Quran.com API v4**
+  (api.quran.com).
+
 ## Limitations (saaf baat)
 
 - Azan alarm ki awaz phone par munhasir hai: kuch phone notification
@@ -156,8 +189,11 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
   signing key ke sath banegi. Play Store tayyari: `PLAY_STORE_PREP.md`.
 - Hijri tareekh hisabi (tabular) hai; asal chand dekhne se ek din ka farq
   ho sakta hai. Isi liye Ramadan mode manual bhi rakha hai.
-- Quran ka har page/surah/tarjuma pehli dafa kholne ke liye internet
-  chahiye; us ke baad cache se offline chalta hai. Mushaf page ka font
+- Quran Pak **baghair internet ke chalta hai, pehli dafa bhi**: poora
+  Arabic text, Urdu + English tarjumay aur saaray 604 mushaf pages app
+  mein bundle hain (neeche "Offline Quran bundle"). Sirf Urdu/English ke
+  ilawa kisi aur zuban ka tarjuma pehli dafa internet se download hota
+  hai, phir cache se offline chalta hai. Mushaf page ka font
   phone ka default Arabic font hai (khaas mushaf font abhi bundle nahi),
   is liye harf ki shakal asal chhapi hui mushaf se thodi mukhtalif ho
   sakti hai, lekin ayaat aur line breaks wohi hain.
@@ -172,7 +208,11 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
 ## Attribution
 
 Mushaf pages (604-page Madani layout, line breaks): Quran.com API v4
-(api.quran.com). Quran text aur tarjumay: AlQuran Cloud (alquran.cloud).
+(api.quran.com) — offline bundle mein shamil. Quran text aur tarjumay:
+AlQuran Cloud (alquran.cloud) editions `quran-uthmani` (Arabic),
+`ur.jalandhry` (Urdu, Fateh Muhammad Jalandhry) aur `en.sahih`
+(English, Saheeh International) — ye teenon bhi offline bundle mein
+shamil hain; baqi zubanon ke tarjumay bhi AlQuran Cloud se aatay hain.
 Azan recording: "Beautiful adhan" by Adam-synagda, CC0 1.0 public domain
 (https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg).
 Namaz ke waqt phone par hi `adhan` package se calculate hote hain, koi

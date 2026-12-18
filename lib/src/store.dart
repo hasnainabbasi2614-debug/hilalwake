@@ -21,7 +21,47 @@ class AppStore {
 
   String method = 'karachi';
   String madhab = 'hanafi'; // hanafi | shafi
-  String language = 'en'; // en | ur (Roman Urdu)
+
+  // --- Language: manual choice vs. location auto-set ---
+  // Assigning [language] (onboarding English/Roman Urdu switch, or the
+  // Settings language picker) counts as the user choosing for
+  // themselves and sets [languageManuallySet], so the location-based
+  // auto-set can never overwrite it. The auto-set itself goes through
+  // [applyAutoLanguage], which bypasses the setter.
+  String _language = 'en'; // en | ur (Roman Urdu) | ar | tr | …
+  String get language => _language;
+  set language(String code) {
+    _language = code;
+    languageManuallySet = true;
+  }
+
+  /// User picked a language (or translation edition) themselves.
+  bool languageManuallySet = false;
+
+  /// Location-based auto-set already ran once (at onboarding).
+  bool languageAutoSetDone = false;
+
+  bool get canAutoSetLanguage => !languageManuallySet && !languageAutoSetDone;
+
+  /// One-time location-based auto-set of UI language + Quran
+  /// translation edition. Returns false (changing nothing) when the
+  /// user already chose a language themselves or the auto-set already
+  /// ran — a manual Settings choice is never overwritten.
+  /// [translationOn] is left as-is: a user who switched translation
+  /// off keeps it off, only the edition changes.
+  bool applyAutoLanguage({
+    required String code,
+    required String edition,
+    required String editionName,
+  }) {
+    if (!canAutoSetLanguage) return false;
+    _language = code;
+    _translationEdition = edition;
+    translationEditionName = editionName;
+    languageAutoSetDone = true;
+    return true;
+  }
+
   bool notifications = true;
   String ramadanMode = 'auto'; // auto | on | off
 
@@ -114,7 +154,17 @@ class AppStore {
 
   // --- Quran translation (user's choice: on/off + language/edition) ---
   bool translationOn = true;
-  String translationEdition = 'ur.jalandhry';
+
+  // Assigning an edition (Settings translation/language pickers) is a
+  // manual choice, so it also blocks the location auto-set from later
+  // overwriting the translation. [applyAutoLanguage] bypasses this.
+  String _translationEdition = 'ur.jalandhry';
+  String get translationEdition => _translationEdition;
+  set translationEdition(String edition) {
+    _translationEdition = edition;
+    languageManuallySet = true;
+  }
+
   String translationEditionName = 'Urdu — Fateh Muhammad Jalandhry';
 
   // --- Continue reading (last mushaf page opened) ---
@@ -145,7 +195,7 @@ class AppStore {
     useGps = _prefs.getBool('useGps') ?? false;
     method = _prefs.getString('method') ?? city.defaultMethod;
     madhab = _prefs.getString('madhab') ?? 'hanafi';
-    language = _prefs.getString('language') ?? 'en';
+    _language = _prefs.getString('language') ?? 'en';
     notifications = _prefs.getBool('notifications') ?? true;
     ramadanMode = _prefs.getString('ramadanMode') ?? 'auto';
     azanEnabled = _prefs.getBool('azanEnabled') ?? notifications;
@@ -174,14 +224,29 @@ class AppStore {
     // Translation: migrate the old urdu/english/both/none setting.
     final oldTranslation = _prefs.getString('translation');
     translationOn = _prefs.getBool('translationOn') ?? oldTranslation != 'none';
-    translationEdition =
+    _translationEdition =
         _prefs.getString('translationEdition') ??
         (oldTranslation == 'english' ? 'en.sahih' : 'ur.jalandhry');
     translationEditionName =
         _prefs.getString('translationEditionName') ??
-        (translationEdition == 'en.sahih'
+        (_translationEdition == 'en.sahih'
             ? 'English — Saheeh International'
             : 'Urdu — Fateh Muhammad Jalandhry');
+
+    // Language auto-set flags. Migration for installs from before this
+    // feature (flag keys absent): a non-default language/edition could
+    // only have been picked manually, and an already-onboarded user
+    // must not have their language switched retroactively — both mark
+    // the auto-set as not-to-run.
+    languageManuallySet = _prefs.getBool('languageManuallySet') ?? false;
+    languageAutoSetDone = _prefs.getBool('languageAutoSetDone') ?? false;
+    if (!_prefs.containsKey('languageManuallySet') &&
+        (_language != 'en' || _translationEdition != 'ur.jalandhry')) {
+      languageManuallySet = true;
+    }
+    if (!_prefs.containsKey('languageAutoSetDone') && onboarded) {
+      languageAutoSetDone = true;
+    }
 
     lastReadPage = clampMushafPage(_prefs.getInt('lastReadPage') ?? 1);
     lastReadSurah = _prefs.getInt('lastReadSurah') ?? 1;
@@ -237,6 +302,8 @@ class AppStore {
       _prefs.setString('method', method),
       _prefs.setString('madhab', madhab),
       _prefs.setString('language', language),
+      _prefs.setBool('languageManuallySet', languageManuallySet),
+      _prefs.setBool('languageAutoSetDone', languageAutoSetDone),
       _prefs.setBool('notifications', notifications),
       _prefs.setString('ramadanMode', ramadanMode),
       _prefs.setBool('azanEnabled', azanEnabled),

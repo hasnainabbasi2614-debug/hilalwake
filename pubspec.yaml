@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.4.0+6
+version: 1.5.0+7
 
 environment:
   sdk: ^3.14.3
@@ -65,6 +65,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo.png
+    # Offline Quran bundle (gzipped JSON, built by
+    # tool/build_quran_bundle.py): complete Arabic Uthmani, Urdu and
+    # English translations, and all 604 mushaf pages.
+    - assets/quran/arabic.json.gz
+    - assets/quran/urdu.json.gz
+    - assets/quran/english.json.gz
+    - assets/quran/mushaf_pages.json.gz
 
   # To add assets to your application, add an assets section, like this:
   # assets:

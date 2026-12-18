@@ -156,16 +156,116 @@ const _strings = <String, Map<String, String>>{
     'laylatulQadrSub':
         'Reminder at Maghrib starting the 21st, 23rd, 25th, 27th and '
         '29th nights.',
-    'sehriDuaTitle': 'Sehri intention',
-    'sehriDuaMeaning':
-        'I intend to keep tomorrow\'s fast of Ramadan. The intention '
-        'is made in the heart.',
-    'sehriDuaSource': 'Intention: Sahih al-Bukhari 1, Sahih Muslim 1907.',
-    'iftarDuaTitle': 'Iftar dua',
-    'iftarDuaMeaning':
+    'sehriDuaTitle': 'Sehri intention (niyyah)',
+    'sehriDuaMeaning': 'I intend to keep tomorrow\'s fast of Ramadan.',
+    'sehriDuaSource':
+        'The niyyah is made in the heart — waking for Sehri to fast is '
+        'itself the intention; no words must be said aloud. The Arabic '
+        'words above are a formula worded by later scholars to express '
+        'the intention, not a hadith of the Prophet ﷺ. Deeds are by '
+        'intentions: Sahih al-Bukhari 1, Sahih Muslim 1907. Intend '
+        'before Fajr: Sunan Abi Dawud 2454. Schools differ on timing: '
+        'Hanafi allows it until before midday for a Ramadan fast, '
+        'Maliki accepts one intention for the month, Shafi\'i and '
+        'Hanbali ask for it each night before Fajr. Ja\'fari: resolving '
+        'in the heart to fast for Allah is enough, by the time of Subh '
+        '(Ayatollah Sistani, Islamic Laws, Rulings 1529–1531).',
+    'iftarDuaTitle': 'Iftar duas by school (fiqh)',
+    'iftarDuaIntro':
+        'Honest note: the four Sunni schools share the same two '
+        'narrations — there is no separate exclusive iftar dua for each '
+        'school. Their fiqh books cite the wordings below, with small '
+        'additions in some books. Ja\'fari sources have their own '
+        'narrations. Pick your school; its wording is shown first.',
+    'duaMadhabPick': 'Your school',
+    'duaSharedTitle': 'Shared by all four Sunni schools',
+    'duaDhahabaMeaning':
         'The thirst has gone, the veins are moistened, and the reward '
-        'is confirmed, if Allah wills.',
-    'iftarDuaSource': 'Sunan Abi Dawud 2357.',
+        'is confirmed, if Allah wills. (Said after the first sip/date.)',
+    'duaDhahabaSource':
+        'Sunan Abi Dawud 2357, from Ibn Umar. Graded hasan (al-Daraqutni, '
+        'Ibn Hajar, al-Albani) — the strongest chain for iftar.',
+    'duaLakaSumtuMeaning':
+        'O Allah, for You I fasted, and with Your provision I broke '
+        'my fast.',
+    'duaLakaSumtuSource':
+        'Sunan Abi Dawud 2358. Its chain is mursal (Mu\'adh ibn Zuhrah '
+        'did not name the Companion), so al-Albani graded it weak '
+        '(da\'if); its meaning is sound and many scholars allow it as '
+        'a personal dua. A supporting chain in al-Tabarani is noted by '
+        'Ibn Hajar al-Haytami.',
+    'duaHanafi': 'Hanafi',
+    'duaHanafiMeaning':
+        'O Allah, for You I fasted, in You I believe, in You I trust, '
+        'and with Your provision I broke my fast; forgive my past and '
+        'future sins.',
+    'duaHanafiSource':
+        'Wording cited in Hanafi fiqh books: al-Fatawa al-Hindiyyah, '
+        'Tabyin al-Haqaiq, Majma\' al-Anhar. The core is Abu Dawud '
+        '2358 (mursal, weak chain — see above); the added phrases '
+        '(in You I believe / I trust / forgive…) are not established '
+        'as the Prophet\'s ﷺ words in one hadith, so read them as a '
+        'dua, not as a quoted hadith.',
+    'duaShafi': "Shafi'i",
+    'duaShafiSource':
+        'Imam al-Nawawi cites both shared duas for iftar in al-Adhkar '
+        '(nos. 575–576): "Allahumma laka sumtu…" and "Dhahaba '
+        'az-zama\'u…". Shafi\'i books generally keep to the short '
+        'wording above.',
+    'duaMaliki': 'Maliki',
+    'duaMalikiMeaning':
+        'O Allah, for You I fasted, and with Your provision I broke '
+        'my fast; forgive my past and future sins. The thirst has '
+        'gone, the veins are moistened, and the reward is confirmed, '
+        'if Allah wills.',
+    'duaMalikiSource':
+        'Maliki fiqh books cite the two shared duas together, with '
+        '"faghfir li ma qaddamtu wa ma akhkhartu" added. Sources and '
+        'grading are the same as above: Abu Dawud 2357 (hasan) and '
+        '2358 (mursal, weak chain, sound meaning).',
+    'duaHanbali': 'Hanbali',
+    'duaHanbaliMeaning':
+        'O Allah, for You I fasted, and with Your provision I broke '
+        'my fast. Glory and praise be to You; O Allah, accept it from '
+        'us — You are the All-Hearing, the All-Knowing.',
+    'duaHanbaliSource':
+        'Wording cited in Hanbali fiqh books, joining the shared core '
+        '(Abu Dawud 2358, mursal/weak chain) with "subhanaka wa '
+        'bihamdika, Allahumma taqabbal minna innaka antas-sami\'ul '
+        '\'alim". The addition is a sound dua; it is not established '
+        'as one Prophetic hadith.',
+    'duaJafari': "Ja'fari (Shia)",
+    'duaJafari1Meaning':
+        'O Allah, for You I fasted, with Your provision I broke my '
+        'fast, and in You I trust.',
+    'duaJafari2Meaning':
+        'In Allah\'s name. O Allah, for You we fasted, and with Your '
+        'provision we broke our fast; accept it from us — You are the '
+        'All-Hearing, the All-Knowing. (Narrated as Imam Ali\'s '
+        'عليه السلام words at iftar.)',
+    'duaJafari3Meaning':
+        'At the first morsel: In the name of Allah, the Most '
+        'Merciful — O Most Forgiving, forgive me.',
+    'duaJafari4Meaning':
+        'O Allah, for You we fasted, and with Your provision we broke '
+        'our fast, so accept it from us. The thirst has gone, the '
+        'veins are moistened, and the reward remains.',
+    'duaJafariSource':
+        'Mafatih al-Jinan (Shaykh Abbas Qummi), Ramadan iftar duas; '
+        'the last wording is in Tahdhib al-Ahkam, vol. 4, p. 264, '
+        'narrated from Imam Ja\'far al-Sadiq عليه السلام from his '
+        'fathers, from the Prophet ﷺ. Note: in Ja\'fari fiqh, iftar '
+        'time begins when the redness in the eastern sky has passed '
+        'overhead after sunset (precaution of Ayatollah Sistani) — '
+        'follow your marja.',
+    'sectionAlarms': 'Alarms & reminders',
+    'sectionTrackers': 'Trackers',
+    'sectionDuas': 'Sehri & Iftar duas',
+    'sectionLocation': 'Location & prayer times',
+    'sectionLanguage': 'Language & translation',
+    'sectionMore': 'More',
+    'loading': 'Loading…',
+    'noResults': 'Nothing found. Try another search.',
     'quranGoal': 'Daily Quran goal',
     'pagesToday': 'pages today',
     'thirtyDays': '30 days — Sehri & Iftar',
@@ -174,6 +274,14 @@ const _strings = <String, Map<String, String>>{
         'one also sets the Quran translation to that language.',
     'coreUiNote': 'App + Quran translation in this language',
     'translationOnlyNote': 'Quran translation; app in English',
+    'languageAutoSetTitle': 'Language set for your country',
+    'languageAutoSetBody':
+        'Language has been set to {language} based on your country. '
+        'If you want to change it, you can do so from Settings.',
+    'languageAutoSetTranslationNote':
+        'Note: there is no Arabic translation edition (the Quran '
+        'itself is in Arabic), so the translation is set to English. '
+        'You can change it in Settings.',
     'naflTitle': 'Nafli Roze (voluntary fasts)',
     'naflSub':
         'Authentic voluntary fasts with sources. The list and virtues '
@@ -412,15 +520,123 @@ const _strings = <String, Map<String, String>>{
         '21, 23, 25, 27 aur 29vi raat shuru honay par Maghrib mein '
         'reminder.',
     'sehriDuaTitle': 'Sehri ki niyyat',
-    'sehriDuaMeaning':
-        'Main ne Ramadan ke kal ke rozay ki niyyat ki. Niyyat dil mein '
-        'ki jati hai.',
-    'sehriDuaSource': 'Niyyat: Sahih Bukhari 1, Sahih Muslim 1907.',
-    'iftarDuaTitle': 'Iftar ki dua',
-    'iftarDuaMeaning':
-        'Pyaas bujh gayi, ragein tar ho gayin, aur ajar pakka ho gaya, '
-        'In Sha Allah.',
-    'iftarDuaSource': 'Sunan Abi Dawud 2357.',
+    'sehriDuaMeaning': 'Main ne Ramadan ke kal ke rozay ki niyyat ki.',
+    'sehriDuaSource':
+        'Niyyat dil mein ki jati hai — Sehri ke liye uthna hi niyyat '
+        'hai, zuban se kuch kehna zaroori nahi. Upar walay Arabic alfaaz '
+        'baad ke ulama ke banaye hue hain taake niyyat alfaaz mein aa '
+        'jaye; ye Nabi ﷺ ki hadith nahi hain. Aamaal ka daromadar '
+        'niyyaton par hai: Sahih Bukhari 1, Sahih Muslim 1907. Fajr se '
+        'pehle niyyat karein: Sunan Abi Dawud 2454. Waqt mein fiqh ka '
+        'ikhtilaf hai: Hanafi ke nazdeek Ramadan ke rozay ki niyyat '
+        'dopehar se pehle tak ho sakti hai, Maliki ke nazdeek mahine '
+        'bhar ki ek niyyat kaafi hai, Shafi aur Hanbali ke nazdeek har '
+        'raat Fajr se pehle niyyat chahiye. Ja\'fari: dil mein Allah ke '
+        'liye rozay ka irada hi kaafi hai, Subh ke waqt tak (Ayatullah '
+        'Sistani, Tawzih-ul-Masail, Masla 1529–1531).',
+    'iftarDuaTitle': 'Iftar ki duayein fiqh ke hisaab se',
+    'iftarDuaIntro':
+        'Saaf baat: chaaron Sunni fiqh mein wahi do riwayatein '
+        'mushtarak hain — har madhab ki alag makhsoos iftar dua sabit '
+        'nahi. Un ki fiqh ki kitabon mein neeche walay alfaaz aate '
+        'hain, kuch kitabon mein chhoti ziyadti ke sath. Ja\'fari '
+        'kitabon mein apni riwayatein hain. Apna madhab chunein; usi '
+        'ki dua sab se upar dikhegi.',
+    'duaMadhabPick': 'Aap ka madhab',
+    'duaSharedTitle': 'Chaaron Sunni fiqh mein mushtarak',
+    'duaDhahabaMeaning':
+        'Pyaas bujh gayi, ragein tar ho gayin, aur ajar pakka ho '
+        'gaya, In Sha Allah. (Pehla ghoont/khajoor khanay ke baad '
+        'parhein.)',
+    'duaDhahabaSource':
+        'Sunan Abi Dawud 2357, Hazrat Ibn Umar se riwayat. Darja: '
+        'hasan (Daraqutni, Ibn Hajar, Albani) — iftar ki sab se '
+        'mazboot sanad wali dua.',
+    'duaLakaSumtuMeaning':
+        'Aye Allah, main ne Tere liye roza rakha aur Tere rizq se '
+        'iftar kiya.',
+    'duaLakaSumtuSource':
+        'Sunan Abi Dawud 2358. Is ki sanad mursal hai (Mu\'adh ibn '
+        'Zuhrah ne Sahabi ka naam nahi liya), is liye Albani ne isay '
+        'zaeef kaha; maani durust hain aur bohat se ulama isay dua ke '
+        'tor par parhne ki ijazat dete hain. Tabarani ki ek aur sanad '
+        'ka zikr Ibn Hajar Haytami ne kiya hai.',
+    'duaHanafi': 'Hanafi',
+    'duaHanafiMeaning':
+        'Aye Allah, main ne Tere liye roza rakha, Tujh par iman laya, '
+        'Tujh par bharosa kiya aur Tere rizq se iftar kiya; mere agle '
+        'pichle gunah maaf farma.',
+    'duaHanafiSource':
+        'Ye alfaaz Hanafi fiqh ki kitabon mein aate hain: Fatawa '
+        'Hindiyyah (Alamgiri), Tabyin-ul-Haqaiq, Majma-ul-Anhar. Asal '
+        'hissa Abu Dawud 2358 hai (mursal, sanad zaeef — upar dekhein); '
+        'ziyada alfaaz (Tujh par iman laya / bharosa kiya / maaf '
+        'farma) ek hadith mein Nabi ﷺ ke alfaaz ke tor par sabit '
+        'nahi, is liye inhein dua samajh kar parhein, hadith keh kar '
+        'nahi.',
+    'duaShafi': 'Shafi',
+    'duaShafiSource':
+        'Imam Nawawi ne Al-Adhkar (number 575–576) mein iftar ke liye '
+        'dono mushtarak duayein likhi hain: "Allahumma laka sumtu…" '
+        'aur "Dhahaba az-zama\'u…". Shafi kitabon mein aam tor par '
+        'upar wala mukhtasar alfaaz hi rehta hai.',
+    'duaMaliki': 'Maliki',
+    'duaMalikiMeaning':
+        'Aye Allah, main ne Tere liye roza rakha aur Tere rizq se '
+        'iftar kiya; mere agle pichle gunah maaf farma. Pyaas bujh '
+        'gayi, ragein tar ho gayin, aur ajar pakka ho gaya, In Sha '
+        'Allah.',
+    'duaMalikiSource':
+        'Maliki fiqh ki kitabon mein dono mushtarak duayein mila kar '
+        'aati hain, "faghfir li ma qaddamtu wa ma akhkhartu" ki '
+        'ziyadti ke sath. Hawale aur darja wahi hain jo upar hain: '
+        'Abu Dawud 2357 (hasan) aur 2358 (mursal, sanad zaeef, maani '
+        'durust).',
+    'duaHanbali': 'Hanbali',
+    'duaHanbaliMeaning':
+        'Aye Allah, main ne Tere liye roza rakha aur Tere rizq se '
+        'iftar kiya. Tu paak hai aur Teri hi tareef hai; aye Allah, '
+        'hamari taraf se qubool farma — Tu hi sunnay wala, jaannay '
+        'wala hai.',
+    'duaHanbaliSource':
+        'Ye alfaaz Hanbali fiqh ki kitabon mein aate hain: mushtarak '
+        'asal (Abu Dawud 2358, mursal/zaeef sanad) ke sath "subhanaka '
+        'wa bihamdika, Allahumma taqabbal minna innaka antas-sami\'ul '
+        '\'alim" mila hua hai. Ziyadti durust dua hai; ek hi hadith '
+        'ke tor par sabit nahi.',
+    'duaJafari': "Ja'fari (Shia)",
+    'duaJafari1Meaning':
+        'Aye Allah, main ne Tere liye roza rakha, Tere rizq se iftar '
+        'kiya aur Tujh par bharosa kiya.',
+    'duaJafari2Meaning':
+        'Allah ke naam se. Aye Allah, hum ne Tere liye roza rakha aur '
+        'Tere rizq se iftar kiya; hamari taraf se qubool farma — Tu '
+        'hi sunnay wala, jaannay wala hai. (Ye Hazrat Ali عليه السلام '
+        'ke iftar ke alfaaz riwayat hue hain.)',
+    'duaJafari3Meaning':
+        'Pehla luqma khanay par: Allah ke naam se, jo bara meharban, '
+        'nihayat reham wala hai — aye sab se zyada maaf karne walay, '
+        'mujhe maaf farma.',
+    'duaJafari4Meaning':
+        'Aye Allah, hum ne Tere liye roza rakha aur Tere rizq se '
+        'iftar kiya, hamari taraf se qubool farma. Pyaas bujh gayi, '
+        'ragein tar ho gayin, aur ajar baqi reh gaya.',
+    'duaJafariSource':
+        'Mafatih-ul-Jinan (Sheikh Abbas Qummi), Ramadan ki iftar '
+        'duayein; aakhri alfaaz Tahdhib-ul-Ahkam, jild 4, safha 264 '
+        'mein Imam Ja\'far Sadiq عليه السلام se, un ke aaba se, Nabi '
+        'ﷺ se riwayat hain. Note: Ja\'fari fiqh mein iftar ka waqt '
+        'ghuroob ke baad mashriqi surkhi sar se guzar janay par shuru '
+        'hota hai (Ayatullah Sistani ki ehtiyat) — apne marja ki '
+        'taqleed karein.',
+    'sectionAlarms': 'Alarms aur reminders',
+    'sectionTrackers': 'Trackers',
+    'sectionDuas': 'Sehri aur Iftar ki duayein',
+    'sectionLocation': 'Location aur namaz ke waqt',
+    'sectionLanguage': 'Zuban aur tarjuma',
+    'sectionMore': 'Mazeed',
+    'loading': 'Load ho raha hai…',
+    'noResults': 'Kuch nahi mila. Doosri talash kar ke dekhein.',
     'quranGoal': 'Rozana Quran ka target',
     'pagesToday': 'pages aaj',
     'thirtyDays': '30 din — Sehri aur Iftar',
@@ -429,6 +645,14 @@ const _strings = <String, Map<String, String>>{
         'Zuban chunne se Quran ka tarjuma bhi usi zuban mein ho jayega.',
     'coreUiNote': 'App aur Quran tarjuma isi zuban mein',
     'translationOnlyNote': 'Quran tarjuma isi zuban mein; app English mein',
+    'languageAutoSetTitle': 'Zuban set kar di hai',
+    'languageAutoSetBody':
+        'Language tumhare mulk ke hisaab se {language} set kar di hai, '
+        'badalna chaho to Settings se badal lo.',
+    'languageAutoSetTranslationNote':
+        'Note: Arabic tarjumay ki edition nahi hai (Quran khud Arabic '
+        'mein hai), is liye tarjuma English set kiya hai. Settings se '
+        'badal sakte hain.',
     'naflTitle': 'Nafli Roze',
     'naflSub':
         'Mustanad nafli roze hawalon ke sath. List aur fazail sab ke '
@@ -529,6 +753,65 @@ const _strings = <String, Map<String, String>>{
   },
 };
 
+/// One-time location-based language auto-set + announcement dialog.
+/// Does nothing when the user already chose a language themselves or
+/// the auto-set already ran (see AppStore.applyAutoLanguage), so a
+/// manual Settings choice is never overwritten. The dialog is shown
+/// in the newly set language where strings exist (full English/Roman
+/// Urdu, core-UI languages via autoSetStrings, English otherwise).
+Future<void> maybeAutoSetLanguage({
+  required BuildContext context,
+  required AppStore store,
+  required String Function(String) t,
+  required AutoLanguageChoice choice,
+}) async {
+  final applied = store.applyAutoLanguage(
+    code: choice.languageCode,
+    edition: choice.translationEdition,
+    editionName: choice.translationEditionName,
+  );
+  if (!applied) return;
+  await store.save();
+  if (!context.mounted) return;
+  final body = t('languageAutoSetBody')
+      .replaceAll('{language}', choice.languageName);
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: HW.deepTeal,
+      icon: const Icon(Icons.translate, color: HW.gold, size: 40),
+      title: Text(
+        t('languageAutoSetTitle'),
+        style: const TextStyle(color: HW.cream),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(body, style: const TextStyle(color: HW.cream, height: 1.45)),
+          if (!choice.translationMatchesUi) ...[
+            const SizedBox(height: 10),
+            Text(
+              t('languageAutoSetTranslationNote'),
+              style: const TextStyle(color: HW.paleGold, height: 1.45),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: HW.coral,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('OK'),
+        ),
+      ],
+    ),
+  );
+}
+
 class HilalWakeApp extends StatefulWidget {
   const HilalWakeApp({
     super.key,
@@ -551,6 +834,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
   String t(String key) =>
       _strings[store.language]?[key] ??
       coreUiStrings[store.language]?[key] ??
+      autoSetStrings[store.language]?[key] ??
       _strings['en']![key] ??
       key;
 
@@ -605,12 +889,24 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
   Future<void> _chooseCityManually(BuildContext context) async {
     final city = await Navigator.of(context).push<City>(
       MaterialPageRoute(
-        builder: (_) =>
-            CityPickerPage(title: t('chooseCity'), searchHint: t('searchCity')),
+        builder: (_) => CityPickerPage(
+          title: t('chooseCity'),
+          searchHint: t('searchCity'),
+          noResultsLabel: t('noResults'),
+        ),
       ),
     );
     if (city == null) return;
     await widget.notifications.requestPermissions();
+    if (!mounted || !context.mounted) return;
+    // First city choice: set language from the city's country (once,
+    // and only if the user has not picked a language themselves).
+    await maybeAutoSetLanguage(
+      context: context,
+      store: store,
+      t: t,
+      choice: autoLanguageForCountry(city.country),
+    );
     store
       ..cityId = city.id
       ..useGps = false
@@ -674,6 +970,16 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
       final zone = await _device.timeZoneId();
       // Location obtained — now ask for notification permission.
       await widget.notifications.requestPermissions();
+      if (!mounted || !context.mounted) return;
+      // First location share: guess the country from the nearest
+      // built-in city (on-device, no internet) and set the language
+      // from it — once, and only if not manually chosen already.
+      await maybeAutoSetLanguage(
+        context: context,
+        store: store,
+        t: t,
+        choice: autoLanguageForCoordinates(loc.lat, loc.lng),
+      );
       store
         ..gpsLat = loc.lat
         ..gpsLng = loc.lng
@@ -732,6 +1038,30 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
             ),
           ),
         ),
+        dividerColor: HW.gold.withValues(alpha: 0.45),
+        chipTheme: ChipThemeData(
+          backgroundColor: HW.indigo,
+          selectedColor: HW.gold,
+          labelStyle: const TextStyle(
+            color: HW.cream,
+            fontWeight: FontWeight.w600,
+          ),
+          side: BorderSide(color: HW.gold.withValues(alpha: 0.45)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+        expansionTileTheme: const ExpansionTileThemeData(
+          iconColor: HW.gold,
+          collapsedIconColor: HW.gold,
+          textColor: HW.cream,
+          collapsedTextColor: HW.cream,
+        ),
+        listTileTheme: const ListTileThemeData(
+          iconColor: HW.gold,
+          textColor: HW.cream,
+          minTileHeight: 56,
+        ),
         segmentedButtonTheme: SegmentedButtonThemeData(
           style: SegmentedButton.styleFrom(
             foregroundColor: HW.cream,
@@ -765,7 +1095,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
     return Scaffold(
       body: _gradient(
         SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -843,7 +1173,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                     ],
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(height: 32),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: HW.coral,
@@ -886,6 +1216,8 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                   ],
                   selected: {store.language == 'ur' ? 'ur' : 'en'},
                   onSelectionChanged: (s) async {
+                    // Manual pick: marks languageManuallySet, so the
+                    // location auto-set will not overwrite it.
                     store.language = s.first;
                     await store.save();
                     if (mounted) setState(() {});
@@ -1033,22 +1365,28 @@ class _HomePageState extends State<_HomePage> {
                 ),
               ),
               const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t('appName'),
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: HW.cream,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t('appName'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: HW.cream,
+                      ),
                     ),
-                  ),
-                  Text(
-                    '${city.label} • ${city.timeZone}',
-                    style: const TextStyle(color: HW.gold, fontSize: 13),
-                  ),
-                ],
+                    Text(
+                      '${city.label} • ${city.timeZone}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: HW.gold, fontSize: 13),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1311,22 +1649,30 @@ class _HomePageState extends State<_HomePage> {
             child: Icon(icon, color: accent, size: 26),
           ),
           const SizedBox(height: 10),
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              color: accent,
-              fontSize: 12,
-              letterSpacing: 1.6,
-              fontWeight: FontWeight.w700,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              style: TextStyle(
+                color: accent,
+                fontSize: 12,
+                letterSpacing: 1.6,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            time,
-            style: const TextStyle(
-              color: HW.cream,
-              fontSize: 27,
-              fontWeight: FontWeight.bold,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              time,
+              maxLines: 1,
+              style: const TextStyle(
+                color: HW.cream,
+                fontSize: 27,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           if (sub != null) ...[
@@ -1349,9 +1695,11 @@ class CityPickerPage extends StatefulWidget {
     super.key,
     required this.title,
     required this.searchHint,
+    required this.noResultsLabel,
   });
   final String title;
   final String searchHint;
+  final String noResultsLabel;
 
   @override
   State<CityPickerPage> createState() => _CityPickerPageState();
@@ -1393,24 +1741,32 @@ class _CityPickerPageState extends State<CityPickerPage> {
               ),
             ),
             Expanded(
-              child: ListView.builder(
-                itemCount: list.length,
-                itemBuilder: (context, i) {
-                  final c = list[i];
-                  return ListTile(
-                    leading: const Icon(Icons.location_city, color: HW.gold),
-                    title: Text(
-                      c.label,
-                      style: const TextStyle(color: HW.cream),
+              child: list.isEmpty
+                  ? EmptyState(
+                      icon: Icons.search_off,
+                      message: widget.noResultsLabel,
+                    )
+                  : ListView.builder(
+                      itemCount: list.length,
+                      itemBuilder: (context, i) {
+                        final c = list[i];
+                        return ListTile(
+                          leading: const Icon(
+                            Icons.location_city,
+                            color: HW.gold,
+                          ),
+                          title: Text(
+                            c.label,
+                            style: const TextStyle(color: HW.cream),
+                          ),
+                          subtitle: Text(
+                            c.timeZone,
+                            style: const TextStyle(color: HW.gold),
+                          ),
+                          onTap: () => Navigator.of(context).pop(c),
+                        );
+                      },
                     ),
-                    subtitle: Text(
-                      c.timeZone,
-                      style: const TextStyle(color: HW.gold),
-                    ),
-                    onTap: () => Navigator.of(context).pop(c),
-                  );
-                },
-              ),
             ),
           ],
         ),
@@ -1468,7 +1824,7 @@ class _SettingsPageState extends State<_SettingsPage> {
               color: HW.cream,
             ),
           ),
-          const SizedBox(height: 16),
+          SectionHeader(t('sectionLocation'), icon: Icons.location_city),
           GlassCard(
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
@@ -1486,10 +1842,21 @@ class _SettingsPageState extends State<_SettingsPage> {
                     builder: (_) => CityPickerPage(
                       title: t('chooseCity'),
                       searchHint: t('searchCity'),
+                      noResultsLabel: t('noResults'),
                     ),
                   ),
                 );
                 if (city == null) return;
+                // No-op once auto-set ran or the user chose a
+                // language in Settings themselves.
+                if (context.mounted) {
+                  await maybeAutoSetLanguage(
+                    context: context,
+                    store: store,
+                    t: t,
+                    choice: autoLanguageForCountry(city.country),
+                  );
+                }
                 store
                   ..cityId = city.id
                   ..useGps = false
@@ -1560,6 +1927,16 @@ class _SettingsPageState extends State<_SettingsPage> {
                   return;
                 }
                 final zone = await device.timeZoneId();
+                // No-op once auto-set ran or the user chose a
+                // language in Settings themselves.
+                if (context.mounted) {
+                  await maybeAutoSetLanguage(
+                    context: context,
+                    store: store,
+                    t: t,
+                    choice: autoLanguageForCoordinates(loc.lat, loc.lng),
+                  );
+                }
                 store
                   ..gpsLat = loc.lat
                   ..gpsLng = loc.lng
@@ -1597,6 +1974,7 @@ class _SettingsPageState extends State<_SettingsPage> {
               await onChanged();
             },
           ),
+          SectionHeader(t('sectionLanguage'), icon: Icons.translate),
           GlassCard(
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
@@ -1664,9 +2042,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                 style: const TextStyle(color: HW.cream),
               ),
               subtitle: Text(
-                store.language == 'ur'
-                    ? 'Roman Urdu'
-                    : store.translationEditionName,
+                languageDisplayName(store.language),
                 style: const TextStyle(color: HW.gold),
               ),
               trailing: const Icon(Icons.chevron_right, color: HW.gold),
@@ -1685,6 +2061,7 @@ class _SettingsPageState extends State<_SettingsPage> {
               },
             ),
           ),
+          SectionHeader(t('sectionAlarms'), icon: Icons.mosque),
           // ---- Azan alarms: master + per-prayer + test + permission ----
           GlassCard(
             padding: EdgeInsets.zero,
@@ -1796,32 +2173,12 @@ class _SettingsPageState extends State<_SettingsPage> {
               },
             ),
           ),
-          // ---- Home-screen widget ----
-          GlassCard(
-            padding: EdgeInsets.zero,
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ListTile(
-              leading: const Icon(Icons.widgets, color: HW.gold),
-              title: Text(
-                t('widgetTitle'),
-                style: const TextStyle(color: HW.cream),
-              ),
-              subtitle: Text(
-                '${t('widgetSub')}\n${t('widgetSteps')}',
-                style: const TextStyle(color: HW.gold, fontSize: 12),
-              ),
-              trailing: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: HW.coral,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () async {
-                  await onChanged(); // fresh widget data first
-                  await device.requestPinWidget();
-                },
-                child: Text(t('widgetAdd')),
-              ),
-            ),
+          SectionHeader(t('sectionMore'), icon: Icons.widgets),
+          // ---- Home-screen widget: wahi fixed card jo home par hai
+          // (purana ListTile+trailing-button yahan bhi squeeze karta tha).
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: WidgetInviteCard(t: t, onChanged: onChanged),
           ),
           GlassCard(
             padding: EdgeInsets.zero,

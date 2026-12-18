@@ -69,25 +69,26 @@ class _NaflSectionState extends State<NaflSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.wb_sunny_outlined, color: HW.gold),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      t('naflTitle'),
-                      style: const TextStyle(
-                        color: HW.cream,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+              // Section ka title Ramadan tab ke SectionHeader mein hai;
+              // yahan sirf Premium badge (agar active ho) dikhta hai.
+              if (premium) ...[
+                Row(
+                  children: [
+                    const Icon(Icons.workspace_premium, color: HW.coral),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        t('premiumActive'),
+                        style: const TextStyle(
+                          color: HW.coral,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                  if (premium)
-                    const Icon(Icons.workspace_premium, color: HW.coral),
-                ],
-              ),
-              const SizedBox(height: 6),
+                  ],
+                ),
+                const SizedBox(height: 6),
+              ],
               Text(
                 t('naflSub'),
                 style: const TextStyle(color: HW.paleGold, height: 1.4),
@@ -268,6 +269,7 @@ class _NaflSectionState extends State<NaflSection> {
   Widget _lockedCard() {
     return GlassCard(
       onTap: _openPremium,
+      borderAlpha: 0.85,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -294,12 +296,19 @@ class _NaflSectionState extends State<NaflSection> {
             style: const TextStyle(color: HW.paleGold, height: 1.5),
           ),
           const SizedBox(height: 10),
-          Text(
-            t('premiumTap'),
-            style: const TextStyle(
-              color: HW.coral,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('premiumTap'),
+                  style: const TextStyle(
+                    color: HW.coral,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(Icons.arrow_forward, color: HW.coral, size: 19),
+            ],
           ),
         ],
       ),
@@ -332,10 +341,19 @@ class _NaflSectionState extends State<NaflSection> {
               style: const TextStyle(color: HW.gold, fontSize: 12),
             ),
             const SizedBox(height: 10),
-            Text(
-              '${t('naflTotal')}: ${store.naflTotalCount}   •   '
-              '${t('naflStreak')}: ${naflCurrentStreak(marked, today)}',
-              style: const TextStyle(color: HW.paleGold, fontSize: 15),
+            Wrap(
+              spacing: 18,
+              runSpacing: 4,
+              children: [
+                Text(
+                  '${t('naflTotal')}: ${store.naflTotalCount}',
+                  style: const TextStyle(color: HW.paleGold, fontSize: 15),
+                ),
+                Text(
+                  '${t('naflStreak')}: ${naflCurrentStreak(marked, today)}',
+                  style: const TextStyle(color: HW.paleGold, fontSize: 15),
+                ),
+              ],
             ),
             const SizedBox(height: 4),
             Text(
@@ -359,54 +377,63 @@ class _NaflSectionState extends State<NaflSection> {
               ),
             ),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final achievement in achievements)
-                  Container(
-                    width: 150,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(HW.radiusSmall),
-                      color: Colors.white.withValues(
-                        alpha: achievement.unlocked ? 0.16 : 0.05,
-                      ),
-                      border: Border.all(
-                        color: achievement.unlocked
-                            ? HW.coral
-                            : HW.gold.withValues(alpha: 0.4),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          achievement.unlocked
-                              ? Icons.emoji_events
-                              : Icons.lock_outline,
-                          color: achievement.unlocked ? HW.coral : HW.gold,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          t('ach_${achievement.id}'),
-                          style: TextStyle(
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // 320dp par bhi do tile araam se aayein, overflow na ho.
+                final tileWidth = ((constraints.maxWidth - 10) / 2).clamp(
+                  120.0,
+                  170.0,
+                );
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final achievement in achievements)
+                      Container(
+                        width: tileWidth,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(HW.radiusSmall),
+                          color: Colors.white.withValues(
+                            alpha: achievement.unlocked ? 0.16 : 0.05,
+                          ),
+                          border: Border.all(
                             color: achievement.unlocked
-                                ? HW.cream
-                                : HW.cream.withValues(alpha: 0.65),
-                            fontWeight: FontWeight.w600,
+                                ? HW.coral
+                                : HW.gold.withValues(alpha: 0.4),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${achievement.progress.clamp(0, achievement.target)}'
-                          ' / ${achievement.target}',
-                          style: const TextStyle(color: HW.gold),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              achievement.unlocked
+                                  ? Icons.emoji_events
+                                  : Icons.lock_outline,
+                              color: achievement.unlocked ? HW.coral : HW.gold,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              t('ach_${achievement.id}'),
+                              style: TextStyle(
+                                color: achievement.unlocked
+                                    ? HW.cream
+                                    : HW.cream.withValues(alpha: 0.65),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${achievement.progress.clamp(0, achievement.target)}'
+                              ' / ${achievement.target}',
+                              style: const TextStyle(color: HW.gold),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-              ],
+                      ),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -551,14 +578,30 @@ class _PremiumPageState extends State<PremiumPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    t('premiumBenefits'),
-                    style: const TextStyle(color: HW.cream, height: 1.6),
-                  ),
-                  const SizedBox(height: 12),
+                  for (final benefit in t('premiumBenefits').split('\n'))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.check_circle,
+                            color: HW.coral,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(benefit, style: HW.body)),
+                        ],
+                      ),
+                    ),
+                  const Divider(color: HW.gold, height: 26),
                   Text(
                     t('premiumPrice'),
-                    style: const TextStyle(color: HW.paleGold),
+                    style: const TextStyle(
+                      color: HW.paleGold,
+                      fontWeight: FontWeight.w700,
+                      height: 1.45,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(

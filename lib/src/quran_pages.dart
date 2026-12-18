@@ -144,47 +144,73 @@ class _QuranHomePageState extends State<QuranHomePage> {
                 ),
               ],
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.menu_book, color: HW.paleGold, size: 44),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        store.hasLastRead
-                            ? t('continueReading')
-                            : t('startReading'),
-                        style: const TextStyle(
-                          color: HW.gold,
-                          fontSize: 12,
-                          letterSpacing: 1.6,
-                          fontWeight: FontWeight.w700,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: HW.gold.withValues(alpha: 0.14),
+                        border: Border.all(
+                          color: HW.gold.withValues(alpha: 0.45),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${lastSurah.arabicName} • ${lastSurah.englishName}',
-                        style: const TextStyle(
-                          color: HW.cream,
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      child: const Icon(
+                        Icons.menu_book,
+                        color: HW.paleGold,
+                        size: 30,
                       ),
-                      Text(
-                        '${t('page')} ${store.lastReadPage} • '
-                        '${t('juzz')} ${juzzForPage(store.lastReadPage)}',
-                        style: const TextStyle(color: HW.paleGold),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            store.hasLastRead
+                                ? t('continueReading')
+                                : t('startReading'),
+                            style: const TextStyle(
+                              color: HW.gold,
+                              fontSize: 12,
+                              letterSpacing: 1.6,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${lastSurah.arabicName} • ${lastSurah.englishName}',
+                            style: const TextStyle(
+                              color: HW.cream,
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${t('page')} ${store.lastReadPage} • '
+                            '${t('juzz')} ${juzzForPage(store.lastReadPage)}',
+                            style: const TextStyle(color: HW.paleGold),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                FilledButton(
+                const SizedBox(height: 16),
+                FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: HW.coral,
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
+                  icon: const Icon(Icons.play_arrow, size: 20),
+                  label: Text(t('resume')),
                   onPressed: () async {
                     await _openMushaf(
                       context,
@@ -196,7 +222,6 @@ class _QuranHomePageState extends State<QuranHomePage> {
                     // Refresh continue-reading card on return.
                     if (mounted) setState(() {});
                   },
-                  child: Text(t('resume')),
                 ),
               ],
             ),
@@ -208,7 +233,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.25,
+            childAspectRatio: 1.15,
             children: [
               _indexTile(
                 icon: Icons.format_list_numbered_rtl,
@@ -348,13 +373,18 @@ class _QuranHomePageState extends State<QuranHomePage> {
               children: [
                 Icon(icon, color: HW.paleGold, size: 38),
                 const SizedBox(height: 10),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: HW.cream,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: HW.cream,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                    ),
                   ),
                 ),
               ],
@@ -793,7 +823,7 @@ class _TranslationPickerPageState extends State<TranslationPickerPage> {
                 future: _future,
                 builder: (context, snap) {
                   if (snap.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const LoadingState();
                   }
                   final editions = (snap.data ?? fallbackTranslationEditions)
                       .where(
@@ -1350,7 +1380,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
       future: _pageFuture(page),
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const LoadingState();
         }
         if (snap.hasError || snap.data == null) {
           return _errorRetry(t, () {
@@ -1383,14 +1413,14 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
         future: _pageFuture(_page),
         builder: (context, pageSnap) {
           if (!pageSnap.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingState();
           }
           final verses = pageSnap.data!.verses;
           return FutureBuilder<Map<String, String>>(
             future: _translationFuture(_page),
             builder: (context, snap) {
               if (snap.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
+                return const LoadingState();
               }
               if (snap.hasError || snap.data == null) {
                 return _errorRetry(t, () {
@@ -1809,7 +1839,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
             future: _future,
             builder: (context, snap) {
               if (snap.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
+                return const LoadingState();
               }
               if (snap.hasError || snap.data == null) {
                 return _errorRetry(t, () => setState(_load));

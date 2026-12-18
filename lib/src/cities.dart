@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 class City {
   const City({
     required this.id,
@@ -507,3 +509,46 @@ const cities = <City>[
 
 City cityById(String id) =>
     cities.firstWhere((c) => c.id == id, orElse: () => cities.first);
+
+/// Great-circle distance in kilometres (haversine). Pure/offline.
+double distanceKm(double lat1, double lng1, double lat2, double lng2) {
+  const earthKm = 6371.0;
+  double rad(double deg) => deg * math.pi / 180;
+  final dLat = rad(lat2 - lat1);
+  // Wrap the longitude gap so points either side of the antimeridian
+  // (e.g. Auckland vs. the Pacific) measure the short way round.
+  var dLngDeg = (lng2 - lng1) % 360;
+  if (dLngDeg > 180) dLngDeg -= 360;
+  final dLng = rad(dLngDeg);
+  final a =
+      math.sin(dLat / 2) * math.sin(dLat / 2) +
+      math.cos(rad(lat1)) *
+          math.cos(rad(lat2)) *
+          math.sin(dLng / 2) *
+          math.sin(dLng / 2);
+  return 2 * earthKm * math.asin(math.min(1, math.sqrt(a)));
+}
+
+/// Nearest city in the built-in list to a GPS fix. This is how the app
+/// guesses the user's country from coordinates: entirely on-device,
+/// no internet, no geocoding service, coordinates never leave the
+/// phone. With 56 major cities the nearest one is normally in the
+/// same country; near a border it can occasionally pick a city just
+/// across it, which is why the auto-set language is announced in a
+/// dialog and can always be changed in Settings.
+City nearestCity(double latitude, double longitude) {
+  var best = cities.first;
+  var bestKm = double.infinity;
+  for (final city in cities) {
+    final km = distanceKm(latitude, longitude, city.latitude, city.longitude);
+    if (km < bestKm) {
+      bestKm = km;
+      best = city;
+    }
+  }
+  return best;
+}
+
+/// Country guessed from GPS coordinates via [nearestCity].
+String countryForCoordinates(double latitude, double longitude) =>
+    nearestCity(latitude, longitude).country;

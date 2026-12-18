@@ -37,6 +37,143 @@ class HW {
 
   static BorderSide hairline([double alpha = 0.45]) =>
       BorderSide(color: gold.withValues(alpha: alpha), width: 0.8);
+
+  // --- Spacing scale (ek hi rhythm har screen par) ---
+  static const gapXs = 6.0;
+  static const gapS = 10.0;
+  static const gapM = 14.0;
+  static const gapL = 20.0;
+
+  // --- Typography hierarchy ---
+  static const screenTitle = TextStyle(
+    color: cream,
+    fontSize: 26,
+    fontWeight: FontWeight.bold,
+    letterSpacing: 0.2,
+  );
+  static const cardTitle = TextStyle(
+    color: cream,
+    fontSize: 17,
+    fontWeight: FontWeight.bold,
+    height: 1.25,
+  );
+  static const body = TextStyle(color: cream, fontSize: 15, height: 1.45);
+  static const bodyMuted = TextStyle(
+    color: paleGold,
+    fontSize: 14,
+    height: 1.45,
+  );
+  static const caption = TextStyle(color: gold, fontSize: 12, height: 1.4);
+  static const arabicDua = TextStyle(
+    color: paleGold,
+    fontSize: 22,
+    height: 1.7,
+  );
+}
+
+/// Section header: chhota gold label + hairline, cards ki grouping
+/// wazeh karne ke liye (Ramadan / Settings / Nafli).
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.label, {super.key, this.icon});
+  final String label;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            Icon(icon, color: HW.gold, size: 17),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: HW.gold,
+                fontSize: 12.5,
+                letterSpacing: 1.8,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Container(
+              height: 0.8,
+              color: HW.gold.withValues(alpha: 0.35),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Khali haalat (empty state): icon + wazeh paigham, kabhi khaali
+/// screen nahi.
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.icon, required this.message});
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: HW.gold.withValues(alpha: 0.12),
+                border: Border.all(color: HW.gold.withValues(alpha: 0.4)),
+              ),
+              child: Icon(icon, color: HW.gold, size: 34),
+            ),
+            const SizedBox(height: 14),
+            Text(message, textAlign: TextAlign.center, style: HW.bodyMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Loading haalat: spinner + label (khamosh khaali screen nahi).
+class LoadingState extends StatelessWidget {
+  const LoadingState({super.key, this.label});
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(color: HW.gold),
+          if (label != null) ...[
+            const SizedBox(height: 14),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Text(
+                label!,
+                textAlign: TextAlign.center,
+                style: HW.caption,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// Halka Islamic geometric (girih / 8-point star) background texture.
@@ -190,10 +327,16 @@ class GlassCard extends StatelessWidget {
       child: child,
     );
     if (onTap == null) return card;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(radius),
-      child: card,
+    // Ripple card ke radius ke andar hi rahe (bahar na phailay).
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(radius),
+        splashColor: HW.gold.withValues(alpha: 0.14),
+        highlightColor: HW.gold.withValues(alpha: 0.06),
+        child: card,
+      ),
     );
   }
 }
@@ -268,6 +411,8 @@ class CrescentArc extends StatelessWidget {
                     children: [
                       Text(
                         p.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: p.state == 1
@@ -283,6 +428,8 @@ class CrescentArc extends StatelessWidget {
                       ),
                       Text(
                         p.timeLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: p.state == 0
@@ -301,30 +448,43 @@ class CrescentArc extends StatelessWidget {
                 top: h * 0.34,
                 child: Column(
                   children: [
-                    Text(
-                      centerTop.toUpperCase(),
-                      style: const TextStyle(
-                        color: HW.gold,
-                        fontSize: 12,
-                        letterSpacing: 2.4,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      centerTitle,
-                      style: const TextStyle(
-                        color: HW.cream,
-                        fontSize: 44,
-                        fontWeight: FontWeight.bold,
-                        height: 1.1,
-                      ),
-                    ),
-                    Text(
-                      centerBottom,
-                      style: const TextStyle(
-                        color: HW.coral,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          children: [
+                            Text(
+                              centerTop.toUpperCase(),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: HW.gold,
+                                fontSize: 12,
+                                letterSpacing: 2.4,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              centerTitle,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: HW.cream,
+                                fontSize: 44,
+                                fontWeight: FontWeight.bold,
+                                height: 1.1,
+                              ),
+                            ),
+                            Text(
+                              centerBottom,
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: HW.coral,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -459,12 +619,19 @@ class StarBadge extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           CustomPaint(size: Size(size, size), painter: _StarBadgePainter(fill)),
-          Text(
-            label,
-            style: TextStyle(
-              color: textColor,
-              fontSize: size * 0.34,
-              fontWeight: FontWeight.bold,
+          Padding(
+            padding: EdgeInsets.all(size * 0.18),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: size * 0.34,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
         ],
@@ -537,6 +704,8 @@ class MihrabHeader extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               englishName,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: HW.urduInk,

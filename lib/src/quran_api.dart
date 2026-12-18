@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'bundled_quran.dart';
 import 'quran_data.dart';
 import 'store.dart';
 
@@ -10,8 +12,15 @@ import 'store.dart';
 ///   `line_number`, so each of the 604 Madani mushaf pages renders with
 ///   its real line breaks.
 /// - Surah text + translations: AlQuran Cloud (Islamic Network) editions.
-/// Everything fetched is cached locally, so pages/surahs/translations
-/// read once work offline afterwards. First open of a page needs internet.
+///
+/// Offline bundle (assets/quran/*.json.gz, see bundled_quran.dart and
+/// tool/build_quran_bundle.py): the complete Arabic Uthmani text, the
+/// Urdu (ur.jalandhry) and English (en.sahih) translations and all 604
+/// mushaf pages ship inside the app, so the Quran works with no internet
+/// from the very first open. The bundle loads lazily on first Quran use
+/// (never at app startup). Only other translation languages download —
+/// once, then they are cached locally and work offline afterwards.
+/// Every lookup below is bundle/cache first, network last.
 
 // ---------------------------------------------------------------- models
 
@@ -393,8 +402,13 @@ String encodeMushafPage(MushafPage page) => jsonEncode({
   ],
 });
 
-MushafPage decodeMushafPage(String body) {
-  final m = jsonDecode(body) as Map<String, dynamic>;
+MushafPage decodeMushafPage(String body) =>
+    decodeMushafPageMap(jsonDecode(body) as Map<String, dynamic>);
+
+/// Decode one compact page map (the encodeMushafPage shape). The bundled
+/// mushaf pages use the same shape with the end-marker flag as 1/0, so
+/// both bool and int flags are accepted here.
+MushafPage decodeMushafPageMap(Map<String, dynamic> m) {
   return MushafPage(
     page: m['page'] as int,
     juzz: m['juzz'] as int? ?? 1,
@@ -416,7 +430,7 @@ MushafPage decodeMushafPage(String body) {
                 text: (w as List)[0] as String,
                 surah: w[1] as int,
                 ayah: w[2] as int,
-                isEndMarker: w[3] as bool,
+                isEndMarker: w[3] == true || w[3] == 1,
               ),
           ],
         ),
@@ -456,15 +470,28 @@ class QuranApi {
   List<SurahMeta> surahList() =>
       surahs.map(SurahMeta.fromInfo).toList(growable: false);
 
-  Future<String> _get(Uri uri) async {
-    final res = await http.get(uri).timeout(const Duration(seconds: 30));
+  Future<String> _get(
+    Uri uri, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    final res = await http.get(uri).timeout(timeout);
     if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
     return res.body;
   }
 
-  /// One mushaf page with real line breaks. Cached after first fetch.
+  /// One mushaf page with real line breaks. Served from the offline
+  /// bundle (all 604 pages ship in the app); the local cache and then
+  /// the network are only fallbacks if the bundle cannot be read.
   Future<MushafPage> mushafPage(int page) async {
     final p = clampMushafPage(page);
+    try {
+      final pages = await BundledQuran.mushafPages();
+      final parsed = decodeMushafPageMap(pages[p - 1]);
+      if (parsed.page == p && parsed.lines.isNotEmpty) return parsed;
+      throw Exception('Bundled page $p is empty/mismatched');
+    } catch (_) {
+      // Bundle unreadable: fall through to cache, then network.
+    }
     final cacheKey = 'mushaf_page_$p';
     final cached = store.cachedString(cacheKey);
     if (cached != null) {
@@ -486,57 +513,112 @@ class QuranApi {
     return parsed;
   }
 
-  /// All translation editions the API offers (live, then cached, then the
-  /// curated fallback list).
+  /// All translation editions the API offers. Cache-first so the list is
+  /// instant and always available offline: a cached list returns
+  /// immediately while a fresh one downloads in the background for next
+  /// time. With nothing cached yet, one short network attempt is made
+  /// (so a first online open still gets the full list), and offline the
+  /// curated fallback list is returned instead of an error.
   Future<List<TranslationEdition>> translationEditions() async {
     const cacheKey = 'translation_editions';
-    try {
-      final body = await _get(
-        Uri.parse('$_alquran/edition?format=text&type=translation'),
-      );
-      final editions = parseTranslationEditions(body);
-      if (editions.isEmpty) throw Exception('No editions');
-      await store.cacheString(
-        cacheKey,
-        jsonEncode(editions.map((e) => e.toJson()).toList()),
-      );
-      return editions;
-    } catch (_) {
-      final cached = store.cachedString(cacheKey);
-      if (cached != null) {
-        try {
-          final list = jsonDecode(cached) as List;
-          return list
-              .map(
-                (e) => TranslationEdition.fromJson(e as Map<String, dynamic>),
-              )
-              .toList();
-        } catch (_) {
-          // fall through to fallback
+    final cached = store.cachedString(cacheKey);
+    if (cached != null) {
+      try {
+        final editions = (jsonDecode(cached) as List)
+            .map((e) => TranslationEdition.fromJson(e as Map<String, dynamic>))
+            .where((e) => e.identifier.isNotEmpty)
+            .toList();
+        if (editions.isNotEmpty) {
+          // Refresh for next time; failure (offline) keeps the cache.
+          unawaited(() async {
+            try {
+              await _refreshTranslationEditions(cacheKey);
+            } catch (_) {
+              // Offline: cached list already returned above.
+            }
+          }());
+          return editions;
         }
+      } catch (_) {
+        // Corrupt cache: fall through to the network attempt below.
       }
+    }
+    try {
+      return await _refreshTranslationEditions(
+        cacheKey,
+        timeout: const Duration(seconds: 10),
+      );
+    } catch (_) {
       return fallbackTranslationEditions;
     }
   }
 
+  Future<List<TranslationEdition>> _refreshTranslationEditions(
+    String cacheKey, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    final body = await _get(
+      Uri.parse('$_alquran/edition?format=text&type=translation'),
+      timeout: timeout,
+    );
+    final editions = parseTranslationEditions(body);
+    if (editions.isEmpty) throw Exception('No editions');
+    await store.cacheString(
+      cacheKey,
+      jsonEncode(editions.map((e) => e.toJson()).toList()),
+    );
+    return editions;
+  }
+
   /// A surah's Arabic text plus (optionally) the chosen translation.
+  /// Arabic always comes from the offline bundle, as do the Urdu
+  /// (ur.jalandhry) and English (en.sahih) translations — no internet
+  /// needed, even on first open. Other languages are cache-first, then
+  /// downloaded once and cached. If the bundle cannot be read, the
+  /// cache/network path below is the fallback.
   Future<List<Ayah>> surah(int number, {String? translationEdition}) async {
+    final n = number < 1 ? 1 : (number > 114 ? 114 : number);
     final edition = translationEdition;
-    final cacheKey = 'surah_${number}_${edition ?? 'arabic'}';
-    final cached = store.cachedString(cacheKey);
-    String body;
-    try {
-      final editions = edition == null
-          ? 'quran-uthmani'
-          : 'quran-uthmani,$edition';
-      body = await _get(
-        Uri.parse('$_alquran/surah/$number/editions/$editions'),
-      );
-      await store.cacheString(cacheKey, body);
-    } catch (_) {
-      if (cached == null) rethrow;
-      body = cached;
+    if (edition == null || BundledQuran.isBundledTranslation(edition)) {
+      try {
+        final arabic = (await BundledQuran.arabic())[n - 1];
+        final translated = edition == null
+            ? const <String>[]
+            : (await BundledQuran.translation(edition)!)[n - 1];
+        if (arabic.isEmpty) throw Exception('Bundled surah $n is empty');
+        return List.generate(arabic.length, (i) {
+          final a = arabic[i];
+          return Ayah(
+            numberInSurah: i + 1,
+            arabic: a.text,
+            translation: i < translated.length ? translated[i] : '',
+            page: a.page,
+            juzz: a.juzz,
+          );
+        });
+      } catch (_) {
+        // Bundle unreadable: fall through to cache, then network.
+      }
     }
+    final cacheKey = 'surah_${n}_${edition ?? 'arabic'}';
+    final cached = store.cachedString(cacheKey);
+    if (cached != null) {
+      try {
+        return _parseSurahBody(cached, n);
+      } catch (_) {
+        // Corrupt cache: fall through and refetch.
+      }
+    }
+    final editions = edition == null
+        ? 'quran-uthmani'
+        : 'quran-uthmani,$edition';
+    final body = await _get(Uri.parse('$_alquran/surah/$n/editions/$editions'));
+    final parsed = _parseSurahBody(body, n);
+    await store.cacheString(cacheKey, body);
+    return parsed;
+  }
+
+  List<Ayah> _parseSurahBody(String body, int number) {
     final editionList =
         (jsonDecode(body) as Map<String, dynamic>)['data'] as List;
     List<dynamic> ayahsOf(int i) =>
@@ -558,18 +640,38 @@ class QuranApi {
   }
 
   /// Translation of every ayah on a mushaf page, keyed by "surah:ayah".
+  /// Urdu/English are picked out of the offline bundle (the page's
+  /// verses come from the bundled mushaf page); other languages are
+  /// cache-first, then downloaded once and cached.
   Future<Map<String, String>> pageTranslation(int page, String edition) async {
     final p = clampMushafPage(page);
+    if (BundledQuran.isBundledTranslation(edition)) {
+      try {
+        final verses = (await mushafPage(p)).verses;
+        final translation = await BundledQuran.translation(edition)!;
+        return {
+          for (final v in verses) v.key: translation[v.surah - 1][v.ayah - 1],
+        };
+      } catch (_) {
+        // Bundle unreadable: fall through to cache, then network.
+      }
+    }
     final cacheKey = 'page_translation_${p}_$edition';
     final cached = store.cachedString(cacheKey);
-    String body;
-    try {
-      body = await _get(Uri.parse('$_alquran/page/$p/$edition'));
-      await store.cacheString(cacheKey, body);
-    } catch (_) {
-      if (cached == null) rethrow;
-      body = cached;
+    if (cached != null) {
+      try {
+        return _parsePageTranslationBody(cached);
+      } catch (_) {
+        // Corrupt cache: fall through and refetch.
+      }
     }
+    final body = await _get(Uri.parse('$_alquran/page/$p/$edition'));
+    final parsed = _parsePageTranslationBody(body);
+    await store.cacheString(cacheKey, body);
+    return parsed;
+  }
+
+  Map<String, String> _parsePageTranslationBody(String body) {
     final data =
         (jsonDecode(body) as Map<String, dynamic>)['data']
             as Map<String, dynamic>;

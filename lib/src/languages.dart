@@ -1,3 +1,4 @@
+import 'cities.dart';
 import 'quran_api.dart';
 import 'quran_data.dart';
 
@@ -269,5 +270,253 @@ const coreUiStrings = <String, Map<String, String>>{
     'translation': 'Перевод',
     'sehriWakeSetting': 'Будильник на сухур',
     'widgetAdd': 'Добавить виджет на главный экран',
+  },
+};
+
+/// Display name for an app-language code ('ur' is the Roman Urdu UI,
+/// even though its Quran translation is Urdu script).
+String languageDisplayName(String code) =>
+    code == 'ur' ? 'Roman Urdu' : translationLanguageName(code);
+
+// ---------------------------------------------------------------------------
+// Location-based language auto-set (first onboarding only)
+// ---------------------------------------------------------------------------
+
+/// Country -> app-language code, used once at onboarding when the user
+/// first shares GPS location or picks a city manually. Keys are
+/// lower-case country names as they appear in cities.dart, plus common
+/// aliases. Only languages that exist in the 48-language Quran
+/// translation list (see translationLanguageNames) AND have a verified
+/// default edition in fallbackTranslationEditions are mapped here;
+/// anything else (unknown country, Nepal, Netherlands, Norway, Sweden…)
+/// falls back to English rather than guessing an edition identifier.
+///
+/// Notes on judgement calls:
+/// - Arabic-speaking countries get the Arabic core UI ('ar'), but there
+///   is NO Arabic translation edition in AlQuran Cloud (the Quran text
+///   itself is Arabic; the 'ar' editions are transliteration/tafsir),
+///   so their Quran translation is set to English (en.sahih) and the
+///   onboarding dialog says so plainly. See [AutoLanguageChoice].
+/// - India gets Hindi UI core + Hindi translation (hi.hindi), not Urdu:
+///   Hindi is the most widely understood choice country-wide; Urdu
+///   speakers can switch in Settings in two taps.
+/// - Sri Lanka gets Tamil translation (ta.tamil, English UI): Sri
+///   Lankan Muslims are largely Tamil-speaking. Sinhala is available
+///   in the picker for anyone who prefers it.
+/// - Singapore / South Africa / Ireland / New Zealand get English.
+const countryLanguageCodes = <String, String>{
+  'pakistan': 'ur',
+  // Arabic-speaking countries: Arabic core UI, English translation
+  // (no Arabic translation edition exists — see note above).
+  'saudi arabia': 'ar',
+  'uae': 'ar',
+  'united arab emirates': 'ar',
+  'egypt': 'ar',
+  'qatar': 'ar',
+  'kuwait': 'ar',
+  'oman': 'ar',
+  'jordan': 'ar',
+  'iraq': 'ar',
+  'syria': 'ar',
+  'yemen': 'ar',
+  'libya': 'ar',
+  'algeria': 'ar',
+  'morocco': 'ar',
+  'tunisia': 'ar',
+  'sudan': 'ar',
+  'palestine': 'ar',
+  'bahrain': 'ar',
+  'lebanon': 'ar',
+  'turkey': 'tr',
+  'türkiye': 'tr',
+  'turkiye': 'tr',
+  'indonesia': 'id',
+  'malaysia': 'ms',
+  'brunei': 'ms',
+  'bangladesh': 'bn',
+  'united kingdom': 'en',
+  'uk': 'en',
+  'united states': 'en',
+  'usa': 'en',
+  'canada': 'en',
+  'australia': 'en',
+  'ireland': 'en',
+  'new zealand': 'en',
+  'singapore': 'en',
+  'south africa': 'en',
+  'france': 'fr',
+  'spain': 'es',
+  'germany': 'de',
+  'india': 'hi',
+  'iran': 'fa',
+  'afghanistan': 'ps',
+  'nigeria': 'ha',
+  'tanzania': 'sw',
+  'kenya': 'sw',
+  'russia': 'ru',
+  'china': 'zh',
+  'uzbekistan': 'uz',
+  'azerbaijan': 'az',
+  'albania': 'sq',
+  'bosnia': 'bs',
+  'bosnia and herzegovina': 'bs',
+  'sri lanka': 'ta',
+};
+
+/// The language + Quran translation edition to auto-set for a country.
+class AutoLanguageChoice {
+  const AutoLanguageChoice({
+    required this.country,
+    required this.languageCode,
+    required this.translationEdition,
+    required this.translationEditionName,
+    required this.translationLanguageCode,
+  });
+
+  /// Country the choice was derived from (as given / nearest city).
+  final String country;
+
+  /// App UI language code, e.g. 'ur' (Roman Urdu), 'ar', 'tr'.
+  final String languageCode;
+
+  /// Quran translation edition identifier, e.g. 'ur.jalandhry'.
+  final String translationEdition;
+  final String translationEditionName;
+
+  /// Language of [translationEdition]. Equals [languageCode] except
+  /// for Arabic UI, where no Arabic translation edition exists and
+  /// English is used instead.
+  final String translationLanguageCode;
+
+  String get languageName => languageDisplayName(languageCode);
+  bool get translationMatchesUi => translationLanguageCode == languageCode;
+}
+
+/// Auto-set choice for a country name. Unknown countries fall back to
+/// English UI + English translation. Pure function, unit-tested.
+AutoLanguageChoice autoLanguageForCountry(String country) {
+  final code = countryLanguageCodes[country.trim().toLowerCase()] ?? 'en';
+  // Default edition = the curated fallback edition for that language
+  // (identifiers verified against the live API). Arabic has no entry
+  // there — no Arabic translation edition exists — so it lands on the
+  // English edition, exactly as documented above.
+  final edition = fallbackTranslationEditions.firstWhere(
+    (e) => e.language == code,
+    orElse: () =>
+        fallbackTranslationEditions.firstWhere((e) => e.language == 'en'),
+  );
+  return AutoLanguageChoice(
+    country: country,
+    languageCode: code,
+    translationEdition: edition.identifier,
+    translationEditionName: edition.displayName,
+    translationLanguageCode: edition.language,
+  );
+}
+
+/// Auto-set choice from GPS coordinates: nearest built-in city's
+/// country, entirely on-device (no internet, no geocoding).
+AutoLanguageChoice autoLanguageForCoordinates(
+  double latitude,
+  double longitude,
+) => autoLanguageForCountry(countryForCoordinates(latitude, longitude));
+
+/// Onboarding dialog strings for the auto-set announcement, in the
+/// core-UI languages. English + Roman Urdu live in app.dart's main
+/// string table; HilalWakeApp.t falls back through this map, then
+/// English. '{language}' is replaced with the chosen language name.
+const autoSetStrings = <String, Map<String, String>>{
+  'ar': {
+    'languageAutoSetTitle': 'تم تعيين اللغة',
+    'languageAutoSetBody':
+        'تم تعيين لغة التطبيق إلى {language} حسب بلدك. '
+        'إذا أردت تغييرها، يمكنك ذلك من الإعدادات.',
+    'languageAutoSetTranslationNote':
+        'ملاحظة: لا توجد طبعة ترجمة عربية (القرآن نفسه بالعربية)، '
+        'لذا تم تعيين الترجمة إلى الإنجليزية. يمكنك تغييرها من الإعدادات.',
+  },
+  'bn': {
+    'languageAutoSetTitle': 'ভাষা সেট করা হয়েছে',
+    'languageAutoSetBody':
+        'আপনার দেশ অনুযায়ী অ্যাপের ভাষা {language} সেট করা হয়েছে। '
+        'বদলাতে চাইলে সেটিংস থেকে বদলাতে পারবেন।',
+  },
+  'tr': {
+    'languageAutoSetTitle': 'Dil ayarlandı',
+    'languageAutoSetBody':
+        'Uygulama dili ülkenize göre {language} olarak ayarlandı. '
+        'Değiştirmek isterseniz Ayarlar’dan değiştirebilirsiniz.',
+  },
+  'id': {
+    'languageAutoSetTitle': 'Bahasa diatur',
+    'languageAutoSetBody':
+        'Bahasa aplikasi diatur ke {language} berdasarkan negara Anda. '
+        'Jika ingin mengubahnya, buka Pengaturan.',
+  },
+  'ms': {
+    'languageAutoSetTitle': 'Bahasa ditetapkan',
+    'languageAutoSetBody':
+        'Bahasa aplikasi ditetapkan kepada {language} berdasarkan '
+        'negara anda. Jika mahu menukarnya, buka Tetapan.',
+  },
+  'fr': {
+    'languageAutoSetTitle': 'Langue définie',
+    'languageAutoSetBody':
+        'La langue de l’application a été définie sur {language} selon '
+        'votre pays. Vous pouvez la changer dans les Réglages.',
+  },
+  'es': {
+    'languageAutoSetTitle': 'Idioma configurado',
+    'languageAutoSetBody':
+        'El idioma de la aplicación se ha configurado en {language} '
+        'según tu país. Puedes cambiarlo en Ajustes.',
+  },
+  'hi': {
+    'languageAutoSetTitle': 'भाषा सेट हो गई',
+    'languageAutoSetBody':
+        'आपके देश के हिसाब से ऐप की भाषा {language} सेट कर दी गई है। '
+        'बदलना चाहें तो सेटिंग्स से बदल सकते हैं।',
+  },
+  'fa': {
+    'languageAutoSetTitle': 'زبان تنظیم شد',
+    'languageAutoSetBody':
+        'زبان برنامه بر اساس کشور شما {language} تنظیم شد. '
+        'اگر می‌خواهید آن را تغییر دهید، از تنظیمات تغییر دهید.',
+  },
+  'ps': {
+    'languageAutoSetTitle': 'ژبه وټاکل شوه',
+    'languageAutoSetBody':
+        'د اپ ژبه ستاسو د هېواد له مخې {language} وټاکل شوه. '
+        'که بدلول یې غواړئ، له تنظیماتو یې بدل کړئ.',
+  },
+  'sd': {
+    'languageAutoSetTitle': 'ٻولي مقرر ٿي وئي',
+    'languageAutoSetBody':
+        'توهان جي ملڪ موجب ايپ جي ٻولي {language} مقرر ڪئي وئي آهي. '
+        'بدلائڻ چاهيو ته سيٽنگن مان بدلايو.',
+  },
+  'ha': {
+    'languageAutoSetTitle': 'An saita harshe',
+    'languageAutoSetBody':
+        'An saita harshen manhaja zuwa {language} bisa ga ƙasarku. '
+        'Idan kuna son canzawa, ku je Saituna.',
+  },
+  'sw': {
+    'languageAutoSetTitle': 'Lugha imewekwa',
+    'languageAutoSetBody':
+        'Lugha ya programu imewekwa kuwa {language} kulingana na nchi '
+        'yako. Ukitaka kuibadilisha, nenda kwenye Mipangilio.',
+  },
+  'de': {
+    'languageAutoSetTitle': 'Sprache eingestellt',
+    'languageAutoSetBody':
+        'Die App-Sprache wurde nach Ihrem Land auf {language} '
+        'eingestellt. Ändern können Sie sie in den Einstellungen.',
+  },
+  'ru': {
+    'languageAutoSetTitle': 'Язык установлен',
+    'languageAutoSetBody':
+        'Язык приложения установлен: {language} — по вашей стране. '
+        'Изменить его можно в настройках.',
   },
 };
