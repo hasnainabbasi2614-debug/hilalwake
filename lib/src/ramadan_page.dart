@@ -44,22 +44,20 @@ class SehriAlarmControl extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SwitchListTile(
-          secondary: const Icon(Icons.alarm, color: HW.coral),
+          secondary: const Icon(Icons.alarm, color: HW.primary),
           title: Text(
             t('sehriWakeSetting'),
-            style: const TextStyle(
-              color: HW.cream,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(color: HW.ink, fontWeight: FontWeight.w700),
           ),
           subtitle: Text(
             '${t('sehriWakeSub')}\n'
             '${t('sehriAlarmAt')}: ${fmt.format(alarmAt)} '
             '(${store.sehriWakeMinutes} ${t('minutesBefore')})',
-            style: const TextStyle(color: HW.paleGold),
+            style: const TextStyle(color: HW.muted),
           ),
           value: store.sehriWakeEnabled,
-          activeThumbColor: HW.gold,
+          activeThumbColor: HW.primary,
+          activeTrackColor: HW.surfaceSoft,
           onChanged: (v) async {
             store.sehriWakeEnabled = v;
             await onChanged();
@@ -74,12 +72,13 @@ class SehriAlarmControl extends StatelessWidget {
                 ChoiceChip(
                   label: Text('$minutes min'),
                   selected: store.sehriWakeMinutes == minutes,
-                  selectedColor: HW.gold,
-                  backgroundColor: HW.indigo,
+                  selectedColor: HW.primary,
+                  backgroundColor: HW.surface,
+                  side: const BorderSide(color: HW.border),
                   labelStyle: TextStyle(
                     color: store.sehriWakeMinutes == minutes
-                        ? HW.indigo
-                        : HW.cream,
+                        ? Colors.white
+                        : HW.ink,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: store.sehriWakeEnabled
@@ -99,15 +98,15 @@ class SehriAlarmControl extends StatelessWidget {
             children: [
               Text(
                 '${t('customMinutes')}: ${store.sehriWakeMinutes} min',
-                style: const TextStyle(color: HW.cream),
+                style: const TextStyle(color: HW.ink),
               ),
               Slider(
                 value: clampSehriWakeMinutes(store.sehriWakeMinutes).toDouble(),
                 min: sehriWakeMinMinutes.toDouble(),
                 max: sehriWakeMaxMinutes.toDouble(),
                 divisions: (sehriWakeMaxMinutes - sehriWakeMinMinutes) ~/ 5,
-                activeColor: HW.coral,
-                inactiveColor: HW.gold.withValues(alpha: 0.35),
+                activeColor: HW.primary,
+                inactiveColor: HW.border,
                 label: '${store.sehriWakeMinutes} min',
                 onChanged: store.sehriWakeEnabled
                     ? (v) async {
@@ -191,7 +190,7 @@ class _RamadanPageState extends State<RamadanPage> {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 122),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         children: [
           FadeSlideIn(
             child: ScreenTitle(
@@ -216,7 +215,7 @@ class _RamadanPageState extends State<RamadanPage> {
                       ? '${t('ramadanDay')} $dayNumber / 30'
                       : '$daysLeft ${t('daysUntilRamadan')}',
                   style: const TextStyle(
-                    color: HW.cream,
+                    color: HW.ink,
                     fontSize: 23,
                     fontWeight: FontWeight.w800,
                   ),
@@ -230,7 +229,7 @@ class _RamadanPageState extends State<RamadanPage> {
                 const SizedBox(height: 4),
                 Text(
                   t('moonSightingNote'),
-                  style: const TextStyle(color: HW.gold, fontSize: 12),
+                  style: const TextStyle(color: HW.muted, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -239,11 +238,19 @@ class _RamadanPageState extends State<RamadanPage> {
                   children: [
                     Text(
                       '${t('sehriEnd')}: ${fmt.format(today.sehriEnd)}',
-                      style: const TextStyle(color: HW.paleGold, fontSize: 16),
+                      style: const TextStyle(
+                        color: HW.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       '${t('iftar')}: ${fmt.format(today.iftar)}',
-                      style: const TextStyle(color: HW.paleGold, fontSize: 16),
+                      style: const TextStyle(
+                        color: HW.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -263,24 +270,25 @@ class _RamadanPageState extends State<RamadanPage> {
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: const Icon(Icons.wb_twilight, color: HW.sunset),
+                  secondary: const Icon(Icons.wb_twilight, color: HW.accent),
                   title: Text(
                     t('iftarAzan'),
-                    style: const TextStyle(color: HW.cream),
+                    style: const TextStyle(color: HW.ink),
                   ),
                   subtitle: Text(
                     '${t('iftar')}: ${fmt.format(today.iftar)}',
-                    style: const TextStyle(color: HW.gold),
+                    style: const TextStyle(color: HW.muted),
                   ),
                   value: store.iftarAzanEnabled,
-                  activeThumbColor: HW.gold,
+                  activeThumbColor: HW.primary,
+                  activeTrackColor: HW.surfaceSoft,
                   onChanged: (v) async {
                     store.iftarAzanEnabled = v;
                     await _changed();
                   },
                 ),
                 const Divider(
-                  color: HW.gold,
+                  color: HW.border,
                   height: 1,
                   indent: 20,
                   endIndent: 20,
@@ -289,13 +297,13 @@ class _RamadanPageState extends State<RamadanPage> {
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_month, color: HW.gold),
+                      const Icon(Icons.calendar_month, color: HW.primary),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           '${t('ramadanMode')}: '
                           '${ramadanActive ? t('on') : t('off')}',
-                          style: const TextStyle(color: HW.cream),
+                          style: const TextStyle(color: HW.ink),
                         ),
                       ),
                     ],
@@ -306,6 +314,11 @@ class _RamadanPageState extends State<RamadanPage> {
                   child: SegmentedButton<String>(
                     showSelectedIcon: false,
                     style: SegmentedButton.styleFrom(
+                      backgroundColor: HW.surface,
+                      foregroundColor: HW.ink,
+                      selectedBackgroundColor: HW.primary,
+                      selectedForegroundColor: Colors.white,
+                      side: const BorderSide(color: HW.border),
                       textStyle: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -323,6 +336,84 @@ class _RamadanPageState extends State<RamadanPage> {
                       await _changed();
                     },
                   ),
+                ),
+              ],
+            ),
+          ),
+          // Taraweeh + Laylatul Qadr reminders (alarms ke sath ek jagah)
+          const SizedBox(height: 12),
+          GlassCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.mosque, color: HW.primary),
+                  title: Text(
+                    t('taraweehReminder'),
+                    style: const TextStyle(color: HW.ink),
+                  ),
+                  subtitle: Text(
+                    '${store.taraweehDelayMinutes} ${t('minutesAfterIsha')}',
+                    style: const TextStyle(color: HW.muted),
+                  ),
+                  value: store.taraweehEnabled,
+                  activeThumbColor: HW.primary,
+                  activeTrackColor: HW.surfaceSoft,
+                  onChanged: (v) async {
+                    store.taraweehEnabled = v;
+                    await _changed();
+                  },
+                ),
+                if (store.taraweehEnabled)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final minutes in const [0, 15, 30, 45, 60, 90])
+                          ChoiceChip(
+                            label: Text('$minutes min'),
+                            selected: store.taraweehDelayMinutes == minutes,
+                            selectedColor: HW.primary,
+                            backgroundColor: HW.surface,
+                            side: const BorderSide(color: HW.border),
+                            labelStyle: TextStyle(
+                              color: store.taraweehDelayMinutes == minutes
+                                  ? Colors.white
+                                  : HW.ink,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            onSelected: (_) async {
+                              store.taraweehDelayMinutes = minutes;
+                              await _changed();
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                const Divider(
+                  color: HW.border,
+                  height: 1,
+                  indent: 20,
+                  endIndent: 20,
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.star, color: HW.accent),
+                  title: Text(
+                    t('laylatulQadr'),
+                    style: const TextStyle(color: HW.ink),
+                  ),
+                  subtitle: Text(
+                    t('laylatulQadrSub'),
+                    style: const TextStyle(color: HW.muted, fontSize: 12),
+                  ),
+                  value: store.laylatulQadrReminder,
+                  activeThumbColor: HW.primary,
+                  activeTrackColor: HW.surfaceSoft,
+                  onChanged: (v) async {
+                    store.laylatulQadrReminder = v;
+                    await _changed();
+                  },
                 ),
               ],
             ),
@@ -353,7 +444,7 @@ class _RamadanPageState extends State<RamadanPage> {
                   '${t('rozaTracker')} — '
                   '${store.rozaCount(trackerYear)} / 30',
                   style: const TextStyle(
-                    color: HW.cream,
+                    color: HW.ink,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -361,7 +452,7 @@ class _RamadanPageState extends State<RamadanPage> {
                 const SizedBox(height: 4),
                 Text(
                   t('rozaTrackerSub'),
-                  style: const TextStyle(color: HW.gold, fontSize: 12),
+                  style: const TextStyle(color: HW.muted, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
                 GoldProgressBar(value: store.rozaCount(trackerYear) / 30),
@@ -374,13 +465,14 @@ class _RamadanPageState extends State<RamadanPage> {
                       FilterChip(
                         label: Text('$day'),
                         selected: store.rozaMarked(trackerYear, day),
-                        selectedColor: HW.gold,
-                        backgroundColor: HW.indigo,
-                        checkmarkColor: HW.indigo,
+                        selectedColor: HW.primary,
+                        backgroundColor: HW.surface,
+                        checkmarkColor: Colors.white,
+                        side: const BorderSide(color: HW.border),
                         labelStyle: TextStyle(
                           color: store.rozaMarked(trackerYear, day)
-                              ? HW.indigo
-                              : HW.cream,
+                              ? Colors.white
+                              : HW.ink,
                           fontWeight: FontWeight.w600,
                         ),
                         onSelected: (_) async {
@@ -397,86 +489,7 @@ class _RamadanPageState extends State<RamadanPage> {
           SectionHeader(t('naflTitle'), icon: Icons.wb_sunny_outlined),
           // Nafli Roze: free list/virtues, premium tracker etc.
           NaflSection(store: store, t: t, onChanged: _changed),
-          // 8) Taraweeh + Laylatul Qadr reminders
-          SectionHeader(
-            _l('Taraweeh & Laylatul Qadr', 'Taraweeh aur Laylatul Qadr'),
-            icon: Icons.mosque,
-          ),
-          // Taraweeh + Laylatul Qadr
-          GlassCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.mosque, color: HW.gold),
-                  title: Text(
-                    t('taraweehReminder'),
-                    style: const TextStyle(color: HW.cream),
-                  ),
-                  subtitle: Text(
-                    '${store.taraweehDelayMinutes} ${t('minutesAfterIsha')}',
-                    style: const TextStyle(color: HW.gold),
-                  ),
-                  value: store.taraweehEnabled,
-                  activeThumbColor: HW.gold,
-                  onChanged: (v) async {
-                    store.taraweehEnabled = v;
-                    await _changed();
-                  },
-                ),
-                if (store.taraweehEnabled)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                    child: Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final minutes in const [0, 15, 30, 45, 60, 90])
-                          ChoiceChip(
-                            label: Text('$minutes min'),
-                            selected: store.taraweehDelayMinutes == minutes,
-                            selectedColor: HW.gold,
-                            backgroundColor: HW.indigo,
-                            labelStyle: TextStyle(
-                              color: store.taraweehDelayMinutes == minutes
-                                  ? HW.indigo
-                                  : HW.cream,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            onSelected: (_) async {
-                              store.taraweehDelayMinutes = minutes;
-                              await _changed();
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                const Divider(
-                  color: HW.gold,
-                  height: 1,
-                  indent: 20,
-                  endIndent: 20,
-                ),
-                SwitchListTile(
-                  secondary: const Icon(Icons.star, color: HW.paleGold),
-                  title: Text(
-                    t('laylatulQadr'),
-                    style: const TextStyle(color: HW.cream),
-                  ),
-                  subtitle: Text(
-                    t('laylatulQadrSub'),
-                    style: const TextStyle(color: HW.gold, fontSize: 12),
-                  ),
-                  value: store.laylatulQadrReminder,
-                  activeThumbColor: HW.gold,
-                  onChanged: (v) async {
-                    store.laylatulQadrReminder = v;
-                    await _changed();
-                  },
-                ),
-              ],
-            ),
-          ),
-          // 9) 30 din ki Sehri/Iftar list
+          // 8) 30 din ki Sehri/Iftar list
           SectionHeader(t('thirtyDays'), icon: Icons.calendar_month),
           // 30-day Sehri/Iftar list
           GlassCard(
@@ -488,7 +501,7 @@ class _RamadanPageState extends State<RamadanPage> {
               ],
             ),
           ),
-          // 10) Quran daily goal
+          // 9) Quran daily goal
           SectionHeader(t('quranGoal'), icon: Icons.auto_stories_outlined),
           // Daily Quran goal
           GlassCard(
@@ -498,7 +511,10 @@ class _RamadanPageState extends State<RamadanPage> {
                 Text(
                   '${store.quranPagesReadToday} / '
                   '${store.quranDailyGoalPages} ${t('pagesToday')}',
-                  style: const TextStyle(color: HW.paleGold),
+                  style: const TextStyle(
+                    color: HW.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 LinearProgressIndicator(
@@ -506,8 +522,8 @@ class _RamadanPageState extends State<RamadanPage> {
                       ? 0
                       : (store.quranPagesReadToday / store.quranDailyGoalPages)
                             .clamp(0.0, 1.0),
-                  color: HW.coral,
-                  backgroundColor: HW.gold.withValues(alpha: 0.25),
+                  color: HW.primary,
+                  backgroundColor: HW.surfaceSoft,
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -517,12 +533,13 @@ class _RamadanPageState extends State<RamadanPage> {
                       ChoiceChip(
                         label: Text('$pages'),
                         selected: store.quranDailyGoalPages == pages,
-                        selectedColor: HW.gold,
-                        backgroundColor: HW.indigo,
+                        selectedColor: HW.primary,
+                        backgroundColor: HW.surface,
+                        side: const BorderSide(color: HW.border),
                         labelStyle: TextStyle(
                           color: store.quranDailyGoalPages == pages
-                              ? HW.indigo
-                              : HW.cream,
+                              ? Colors.white
+                              : HW.ink,
                           fontWeight: FontWeight.w600,
                         ),
                         onSelected: (_) async {
@@ -553,7 +570,7 @@ class _RamadanPageState extends State<RamadanPage> {
             child: Text(
               '${DateFormat.MMMd().format(local)} • ${hijri.label}',
               style: const TextStyle(
-                color: HW.cream,
+                color: HW.ink,
                 fontSize: 12.5,
                 height: 1.35,
               ),
@@ -564,7 +581,8 @@ class _RamadanPageState extends State<RamadanPage> {
             child: Text(
               '${t('sehriEnd')} ${fmt.format(day.sehriEnd)}',
               style: const TextStyle(
-                color: HW.moonBlue,
+                color: HW.primary,
+                fontWeight: FontWeight.w600,
                 fontSize: 12.5,
                 height: 1.35,
               ),
@@ -575,7 +593,8 @@ class _RamadanPageState extends State<RamadanPage> {
             child: Text(
               '${t('iftar')} ${fmt.format(day.iftar)}',
               style: const TextStyle(
-                color: HW.sunset,
+                color: HW.accent,
+                fontWeight: FontWeight.w600,
                 fontSize: 12.5,
                 height: 1.35,
               ),
@@ -628,29 +647,27 @@ class _LanguagePickerPageState extends State<LanguagePickerPage> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Text(
                 t('languageNote'),
-                style: const TextStyle(color: HW.gold, fontSize: 12),
+                style: const TextStyle(color: HW.muted, fontSize: 12),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: TextField(
-                style: const TextStyle(color: HW.cream),
+                style: const TextStyle(color: HW.ink),
+                cursorColor: HW.primary,
                 decoration: InputDecoration(
                   hintText: t('searchTranslation'),
-                  hintStyle: const TextStyle(color: HW.gold),
-                  prefixIcon: const Icon(Icons.search, color: HW.gold),
+                  hintStyle: const TextStyle(color: HW.muted),
+                  prefixIcon: const Icon(Icons.search, color: HW.muted),
                   filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.08),
+                  fillColor: HW.surface,
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(HW.radiusSmall),
-                    borderSide: BorderSide(
-                      color: HW.gold.withValues(alpha: 0.5),
-                      width: 0.8,
-                    ),
+                    borderSide: const BorderSide(color: HW.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(HW.radiusSmall),
-                    borderSide: const BorderSide(color: HW.coral),
+                    borderSide: const BorderSide(color: HW.primary, width: 1.4),
                   ),
                 ),
                 onChanged: (v) => setState(() => _query = v.toLowerCase()),
@@ -693,24 +710,23 @@ class _LanguagePickerPageState extends State<LanguagePickerPage> {
                         ),
                         padding: EdgeInsets.zero,
                         radius: HW.radiusSmall,
-                        borderAlpha: selected ? 0.95 : 0.4,
                         child: ListTile(
                           leading: Icon(
                             selected
                                 ? Icons.radio_button_checked
                                 : Icons.radio_button_unchecked,
-                            color: selected ? HW.coral : HW.gold,
+                            color: selected ? HW.primary : HW.muted,
                           ),
                           title: Text(
                             c.name,
-                            style: const TextStyle(color: HW.cream),
+                            style: const TextStyle(color: HW.ink),
                           ),
                           subtitle: Text(
                             c.hasCoreUi
                                 ? t('coreUiNote')
                                 : t('translationOnlyNote'),
                             style: const TextStyle(
-                              color: HW.gold,
+                              color: HW.muted,
                               fontSize: 12,
                             ),
                           ),
@@ -772,7 +788,7 @@ class WidgetInviteCard extends StatelessWidget {
                     Text(
                       t('widgetSub'),
                       style: const TextStyle(
-                        color: HW.paleGold,
+                        color: HW.muted,
                         fontSize: 13,
                         height: 1.4,
                       ),
@@ -785,7 +801,7 @@ class WidgetInviteCard extends StatelessWidget {
           const SizedBox(height: 14),
           FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: HW.coral,
+              backgroundColor: HW.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
             ),
@@ -798,19 +814,19 @@ class WidgetInviteCard extends StatelessWidget {
                 await showDialog<void>(
                   context: context,
                   builder: (dialogContext) => AlertDialog(
-                    backgroundColor: HW.deepTeal,
+                    backgroundColor: HW.surface,
                     title: Text(
                       t('widgetTitle'),
-                      style: const TextStyle(color: HW.cream),
+                      style: const TextStyle(color: HW.ink),
                     ),
                     content: Text(
                       t('widgetSteps'),
-                      style: const TextStyle(color: HW.cream, height: 1.45),
+                      style: const TextStyle(color: HW.ink, height: 1.45),
                     ),
                     actions: [
                       FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: HW.coral,
+                          backgroundColor: HW.primary,
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () => Navigator.of(dialogContext).pop(),
@@ -1159,13 +1175,12 @@ class _HadithSection extends StatelessWidget {
       children: [
         // Aaj ki hadith — sab se wazeh card.
         GlassCard(
-          borderAlpha: 0.85,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.auto_stories, color: HW.coral, size: 20),
+                  const Icon(Icons.auto_stories, color: HW.primary, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1212,12 +1227,12 @@ class _HadithSection extends StatelessWidget {
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: const EdgeInsets.only(bottom: 14),
-                  iconColor: HW.gold,
-                  collapsedIconColor: HW.gold,
+                  iconColor: HW.primary,
+                  collapsedIconColor: HW.muted,
                   title: Text(
                     _l(hadith.titleEn, hadith.titleUr),
                     style: const TextStyle(
-                      color: HW.cream,
+                      color: HW.ink,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1235,7 +1250,7 @@ class _HadithSection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.menu_book, color: HW.gold, size: 20),
+                  const Icon(Icons.menu_book, color: HW.primary, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1282,7 +1297,6 @@ class _SehriDuaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DuaCard(
-      accent: HW.moonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1338,7 +1352,6 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
     final chosen = _madhabDuas.firstWhere((m) => m.id == _selected);
     final others = _madhabDuas.where((m) => m.id != _selected).toList();
     return DuaCard(
-      accent: HW.sunset,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1348,7 +1361,7 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
           Text(
             t('duaMadhabPick').toUpperCase(),
             style: const TextStyle(
-              color: HW.gold,
+              color: HW.muted,
               fontSize: 11.5,
               letterSpacing: 1.6,
               fontWeight: FontWeight.w700,
@@ -1363,15 +1376,13 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
                 ChoiceChip(
                   label: Text(t(m.nameKey)),
                   selected: m.id == _selected,
-                  selectedColor: HW.gold,
-                  backgroundColor: HW.indigo,
+                  selectedColor: HW.primary,
+                  backgroundColor: HW.surface,
                   side: BorderSide(
-                    color: HW.gold.withValues(
-                      alpha: m.id == _selected ? 0.9 : 0.45,
-                    ),
+                    color: m.id == _selected ? HW.primary : HW.border,
                   ),
                   labelStyle: TextStyle(
-                    color: m.id == _selected ? HW.indigo : HW.cream,
+                    color: m.id == _selected ? Colors.white : HW.ink,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) => _pick(m.id),
@@ -1386,7 +1397,7 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
           Text(
             t('duaSharedTitle'),
             style: const TextStyle(
-              color: HW.paleGold,
+              color: HW.ink,
               fontWeight: FontWeight.w700,
               fontSize: 14,
             ),
@@ -1395,18 +1406,18 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
           Text(t('duaDhahabaSource'), style: HW.caption),
           const SizedBox(height: 4),
           Text(t('duaLakaSumtuSource'), style: HW.caption),
-          const Divider(color: HW.gold, height: 32),
+          const Divider(color: HW.border, height: 32),
           // Baqi fiqh neeche expandable.
           for (final m in others)
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               childrenPadding: const EdgeInsets.only(bottom: 14),
-              iconColor: HW.gold,
-              collapsedIconColor: HW.gold,
+              iconColor: HW.primary,
+              collapsedIconColor: HW.muted,
               title: Text(
                 t(m.nameKey),
                 style: const TextStyle(
-                  color: HW.cream,
+                  color: HW.ink,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1425,13 +1436,13 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
         if (highlighted) ...[
           Row(
             children: [
-              const Icon(Icons.star, color: HW.coral, size: 18),
+              const Icon(Icons.star, color: HW.accent, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   t(m.nameKey),
                   style: const TextStyle(
-                    color: HW.cream,
+                    color: HW.ink,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1451,13 +1462,13 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(HW.radiusSmall),
-            color: HW.indigo.withValues(alpha: 0.45),
-            border: Border.all(color: HW.gold.withValues(alpha: 0.35)),
+            color: HW.parchment,
+            border: Border.all(color: HW.border),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.menu_book_outlined, color: HW.gold, size: 17),
+              const Icon(Icons.menu_book_outlined, color: HW.primary, size: 17),
               const SizedBox(width: 9),
               Expanded(child: Text(t(m.sourceKey), style: HW.caption)),
             ],
@@ -1470,15 +1481,8 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(HW.radiusSmall),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            HW.coral.withValues(alpha: 0.16),
-            HW.gold.withValues(alpha: 0.07),
-          ],
-        ),
-        border: Border.all(color: HW.coral.withValues(alpha: 0.55), width: 0.9),
+        color: HW.surfaceSoft,
+        border: Border.all(color: HW.border),
       ),
       child: body,
     );

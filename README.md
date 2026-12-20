@@ -75,19 +75,17 @@ namaz/Azan, Sehri/Iftar aur Ramadan alarms hain.
 - **Hisab ke tareeqay:** 12 calculation methods (Karachi, Muslim World
   League, Umm al-Qura, ISNA, Diyanet waghera), Hanafi/Shafi Asr option.
   Sheher chunne par us ilaqay ka munasib method khud lag jata hai.
-- **Design (v2, unique):** "night sky over the mihrab" pehchan — Home par
-  bara **crescent arc** jis par din ki namazein sitaaron ki tarah lagi hain,
-  agli namaz chamakta coral nuqta aur countdown arc ke darmiyan; Sehri card
-  thandi neeli chandni, Iftar card garam coral/gold ghuroob; Islamic
-  geometric (girih) pattern ka halka background texture (CustomPainter, koi
-  image asset nahi), glassmorphism translucent cards gold hairline borders
-  ke sath; Quran screen parchment/ivory satah par, surah header
-  **mihrab-arch** shakal mein, Arabic bara aur saaf, Urdu teal aur English
-  brown rang mein, surah/ayah number 8-point star badge mein; permission
-  screen par bara logo sunehray halqay aur chand ki roshni ke sath. Rang
-  wohi pehchan: deep teal, indigo, gold, coral — istemal zyada bold.
-  Design preview: `~/workspace/hilalwake-assets/hilalwake-preview-v2.png`
-  (mock preview hai, asal phone screenshot nahi).
+- **Design (v4, v1.7.0):** saaf professional insaani design — garam ivory
+  background, gehra sabz primary rang, safed cards halki border/shadow ke
+  sath, brass sirf chhota accent. Purane gradients, taaron bhara aasmaan,
+  glass cards, glow aur floating pill nav hata diye (Ali ko AI-generated
+  lagta tha). Home par saada din ka arc (guzra waqt sabz lakeer), agli
+  namaz aur countdown numayan, Sehri/Iftar safed cards, namazon ki saaf
+  list; Quran ivory/parchment satah par grouped sections ke sath; Ramadan
+  aur Settings saaf section headers aur logical tartib mein; bottom
+  navigation saada safed patti. Design preview:
+  `~/workspace/hilalwake-assets/hilalwake-preview-v4.png` (mock preview
+  hai, asal phone screenshot nahi, times misali hain).
 - **Ramadan tab (v1.3.0, bottom navigation mein teesra):** Ramadan mode
   Auto/On/Off, **Sehri alarm sab se upar** (on/off + 30/45/60/90/120
   minute presets + 5–180 minute custom slider, asal alarm clock time

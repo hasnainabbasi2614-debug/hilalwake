@@ -781,7 +781,7 @@ Future<void> maybeAutoSetLanguage({
     context: context,
     builder: (dialogContext) => AlertDialog(
       backgroundColor: HW.deepTeal,
-      icon: const Icon(Icons.translate, color: HW.gold, size: 40),
+      icon: const Icon(Icons.translate_outlined, color: HW.primary, size: 40),
       title: Text(
         t('languageAutoSetTitle'),
         style: const TextStyle(color: HW.cream),
@@ -1010,26 +1010,29 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
       title: 'HilalWake — Quran, Azan & Ramadan',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: HW.indigo,
-        colorScheme: const ColorScheme.dark(
-          primary: HW.gold,
-          secondary: HW.coral,
-          surface: HW.card,
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: HW.background,
+        colorScheme: const ColorScheme.light(
+          primary: HW.primary,
+          secondary: HW.accent,
+          surface: HW.surface,
+          onSurface: HW.ink,
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          foregroundColor: HW.cream,
+          backgroundColor: HW.background,
+          foregroundColor: HW.ink,
           elevation: 0,
+          scrolledUnderElevation: 0,
           titleTextStyle: TextStyle(
-            color: HW.cream,
+            color: HW.ink,
             fontSize: 19,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
           ),
         ),
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
+            backgroundColor: HW.primary,
+            foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(HW.radiusSmall),
             ),
@@ -1041,6 +1044,8 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
+            foregroundColor: HW.primary,
+            side: const BorderSide(color: HW.primary),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(HW.radiusSmall),
             ),
@@ -1050,28 +1055,28 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
             ),
           ),
         ),
-        dividerColor: HW.gold.withValues(alpha: 0.45),
+        dividerColor: HW.border,
         chipTheme: ChipThemeData(
-          backgroundColor: HW.indigo,
-          selectedColor: HW.gold,
+          backgroundColor: HW.surface,
+          selectedColor: HW.primary,
           labelStyle: const TextStyle(
-            color: HW.cream,
+            color: HW.ink,
             fontWeight: FontWeight.w600,
           ),
-          side: BorderSide(color: HW.gold.withValues(alpha: 0.45)),
+          side: const BorderSide(color: HW.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(999),
           ),
         ),
         expansionTileTheme: const ExpansionTileThemeData(
-          iconColor: HW.gold,
-          collapsedIconColor: HW.gold,
-          textColor: HW.cream,
-          collapsedTextColor: HW.cream,
+          iconColor: HW.primary,
+          collapsedIconColor: HW.muted,
+          textColor: HW.ink,
+          collapsedTextColor: HW.ink,
         ),
         listTileTheme: const ListTileThemeData(
-          iconColor: HW.gold,
-          textColor: HW.cream,
+          iconColor: HW.primary,
+          textColor: HW.ink,
           minTileHeight: 56,
         ),
         pageTransitionsTheme: const PageTransitionsTheme(
@@ -1082,65 +1087,72 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
         ),
         switchTheme: SwitchThemeData(
           thumbColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? HW.indigo
-                : HW.cream.withValues(alpha: 0.75),
+            (states) =>
+                states.contains(WidgetState.selected) ? Colors.white : HW.muted,
           ),
           trackColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? HW.gold
-                : HW.cream.withValues(alpha: 0.18),
+            (states) =>
+                states.contains(WidgetState.selected) ? HW.primary : HW.border,
           ),
-          trackOutlineColor: WidgetStateProperty.all(
-            HW.gold.withValues(alpha: 0.5),
-          ),
+          trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
         ),
         sliderTheme: const SliderThemeData(
-          activeTrackColor: HW.gold,
-          inactiveTrackColor: Color(0x33F7F1E3),
-          thumbColor: HW.coral,
-          overlayColor: Color(0x33FF6B5E),
+          activeTrackColor: HW.primary,
+          inactiveTrackColor: HW.primarySoft,
+          thumbColor: HW.primary,
+          overlayColor: Color(0x1F0B4F3A),
         ),
         snackBarTheme: SnackBarThemeData(
-          backgroundColor: HW.deepTeal,
-          contentTextStyle: const TextStyle(color: HW.cream, fontSize: 15),
+          backgroundColor: HW.primaryDark,
+          contentTextStyle: const TextStyle(color: Colors.white, fontSize: 15),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(HW.radiusSmall),
-            side: BorderSide(color: HW.gold.withValues(alpha: 0.6)),
           ),
           behavior: SnackBarBehavior.floating,
         ),
         dialogTheme: DialogThemeData(
-          backgroundColor: HW.deepTeal,
+          backgroundColor: HW.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(HW.radius),
-            side: BorderSide(color: HW.gold.withValues(alpha: 0.55)),
           ),
           titleTextStyle: const TextStyle(
-            color: HW.cream,
+            color: HW.ink,
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
-          contentTextStyle: const TextStyle(color: HW.cream, height: 1.45),
+          contentTextStyle: const TextStyle(color: HW.ink, height: 1.45),
         ),
         bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: HW.deepTeal,
+          backgroundColor: HW.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
         ),
         progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: HW.gold,
+          color: HW.primary,
         ),
         segmentedButtonTheme: SegmentedButtonThemeData(
           style: SegmentedButton.styleFrom(
-            foregroundColor: HW.cream,
-            selectedForegroundColor: HW.indigo,
-            selectedBackgroundColor: HW.gold,
-            side: BorderSide(color: HW.gold.withValues(alpha: 0.6)),
+            foregroundColor: HW.ink,
+            selectedForegroundColor: Colors.white,
+            selectedBackgroundColor: HW.primary,
+            side: const BorderSide(color: HW.border),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(HW.radiusSmall),
             ),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: HW.surface,
+          hintStyle: const TextStyle(color: HW.muted),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(HW.radiusSmall),
+            borderSide: const BorderSide(color: HW.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(HW.radiusSmall),
+            borderSide: const BorderSide(color: HW.primary, width: 1.6),
           ),
         ),
       ),
@@ -1172,29 +1184,13 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
               children: [
                 const SizedBox(height: 20),
                 Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: HW.gold.withValues(alpha: 0.85),
-                        width: 1.6,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: HW.gold.withValues(alpha: 0.35),
-                          blurRadius: 34,
-                          spreadRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: const ClipOval(
-                      child: Image(
-                        image: AssetImage('assets/logo.png'),
-                        width: 128,
-                        height: 128,
-                        fit: BoxFit.cover,
-                      ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: const Image(
+                      image: AssetImage('assets/logo.png'),
+                      width: 120,
+                      height: 120,
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
@@ -1212,7 +1208,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                 Text(
                   t('tagline'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16, color: HW.gold),
+                  style: const TextStyle(fontSize: 16, color: HW.muted),
                 ),
                 const SizedBox(height: 26),
                 GlassCard(
@@ -1261,18 +1257,18 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                             color: Colors.white,
                           ),
                         )
-                      : const Icon(Icons.my_location),
+                      : const Icon(Icons.my_location_outlined),
                   label: Text(_locating ? t('locating') : t('allowLocation')),
                   onPressed: _locating ? null : () => _allowLocation(context),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: HW.gold,
-                    side: const BorderSide(color: HW.gold),
+                    foregroundColor: HW.primary,
+                    side: const BorderSide(color: HW.primary),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  icon: const Icon(Icons.location_city),
+                  icon: const Icon(Icons.location_city_outlined),
                   label: Text(t('chooseCity')),
                   onPressed: _locating
                       ? null
@@ -1322,54 +1318,26 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
       (Icons.settings_outlined, Icons.settings, t('settings')),
     ];
     return Scaffold(
-      extendBody: true,
       body: _gradient(
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 340),
-          switchInCurve: Curves.easeOutCubic,
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOut,
           switchOutCurve: Curves.easeIn,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0.035, 0),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
-            ),
-          ),
+          transitionBuilder: (child, animation) =>
+              FadeTransition(opacity: animation, child: child),
           child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
         ),
       ),
-      // Floating pill navigation: selected tab sunehri goli mein
-      // wazeh chamakta hai. Tartib wahi purani: Home, Quran Pak,
+      // Saada professional bottom navigation: safed patti, upar patli
+      // lakeer, selected tab sabz. Tartib wahi: Home, Quran Pak,
       // Ramadan, Settings.
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [HW.indigo, HW.deepTeal],
-            ),
-            border: Border.all(color: HW.gold.withValues(alpha: 0.55)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 26,
-                offset: const Offset(0, 12),
-              ),
-              BoxShadow(
-                color: HW.gold.withValues(alpha: 0.12),
-                blurRadius: 30,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: HW.surface,
+          border: Border(top: BorderSide(color: HW.border)),
+        ),
+        child: SafeArea(
+          top: false,
           child: Row(
             children: [
               for (var i = 0; i < destinations.length; i++)
@@ -1396,44 +1364,32 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
     required bool selected,
     required VoidCallback onTap,
   }) {
+    final color = selected ? HW.primary : HW.muted;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        splashColor: HW.gold.withValues(alpha: 0.18),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: selected
-                ? const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [HW.paleGold, HW.gold, HW.sunset],
-                  )
-                : null,
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: HW.gold.withValues(alpha: 0.45),
-                      blurRadius: 16,
-                      offset: const Offset(0, 5),
-                    ),
-                  ]
-                : null,
-          ),
+        splashColor: HW.primary.withValues(alpha: 0.08),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 7),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                selected ? selectedIcon : icon,
-                size: 24,
-                color: selected ? HW.indigo : HW.cream.withValues(alpha: 0.68),
+              Container(
+                width: 52,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected ? HW.surfaceSoft : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Icon(
+                  selected ? selectedIcon : icon,
+                  size: 23,
+                  color: color,
+                ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
@@ -1442,9 +1398,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                    color: selected
-                        ? HW.indigo
-                        : HW.cream.withValues(alpha: 0.68),
+                    color: color,
                   ),
                 ),
               ),
@@ -1521,32 +1475,18 @@ class _HomePageState extends State<_HomePage> {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 122),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         children: [
           FadeSlideIn(
             child: Row(
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: HW.gold.withValues(alpha: 0.85),
-                      width: 1.4,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: HW.gold.withValues(alpha: 0.35),
-                        blurRadius: 18,
-                      ),
-                    ],
-                  ),
-                  child: const ClipOval(
-                    child: Image(
-                      image: AssetImage('assets/logo.png'),
-                      width: 42,
-                      height: 42,
-                      fit: BoxFit.cover,
-                    ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: const Image(
+                    image: AssetImage('assets/logo.png'),
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.cover,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1568,7 +1508,7 @@ class _HomePageState extends State<_HomePage> {
                         '${city.label} • ${city.timeZone}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: HW.gold, fontSize: 13),
+                        style: const TextStyle(color: HW.muted, fontSize: 13),
                       ),
                     ],
                   ),
@@ -1583,7 +1523,7 @@ class _HomePageState extends State<_HomePage> {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
               child: Row(
                 children: [
-                  const IconBadge(Icons.calendar_month, size: 50),
+                  const IconBadge(Icons.calendar_month_outlined, size: 50),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -1594,8 +1534,8 @@ class _HomePageState extends State<_HomePage> {
                               ? hijri.labelUrdu
                               : hijri.label,
                           style: const TextStyle(
-                            color: HW.paleGold,
-                            fontSize: 20.5,
+                            color: HW.primaryDark,
+                            fontSize: 20,
                             fontWeight: FontWeight.w800,
                             height: 1.2,
                           ),
@@ -1608,7 +1548,11 @@ class _HomePageState extends State<_HomePage> {
                       ],
                     ),
                   ),
-                  const Icon(Icons.nightlight_round, color: HW.gold, size: 26),
+                  const Icon(
+                    Icons.nightlight_round,
+                    color: HW.primary,
+                    size: 26,
+                  ),
                 ],
               ),
             ),
@@ -1616,10 +1560,14 @@ class _HomePageState extends State<_HomePage> {
           if (ramadan) ...[
             const SizedBox(height: 8),
             Chip(
-              avatar: const Icon(Icons.star, size: 16, color: HW.indigo),
+              avatar: const Icon(
+                Icons.nightlight_outlined,
+                size: 16,
+                color: Colors.white,
+              ),
               label: Text(t('ramadan')),
-              backgroundColor: HW.gold,
-              labelStyle: const TextStyle(color: HW.indigo),
+              backgroundColor: HW.primary,
+              labelStyle: const TextStyle(color: Colors.white),
             ),
           ],
           const SizedBox(height: 10),
@@ -1627,13 +1575,16 @@ class _HomePageState extends State<_HomePage> {
           // agli namaz chamakta coral nuqta, countdown darmiyan mein.
           FadeSlideIn(
             index: 2,
-            child: CrescentArc(
-              progress: arcProgress,
-              prayers: _arcPrayers(today, next, now, fmt),
-              centerTop: t('nextPrayer'),
-              centerTitle: next.name,
-              centerBottom:
-                  '${fmt(next.at)}  •  ${formatCountdown(next.at.difference(now))}',
+            child: GlassCard(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+              child: CrescentArc(
+                progress: arcProgress,
+                prayers: _arcPrayers(today, next, now, fmt),
+                centerTop: t('nextPrayer'),
+                centerTitle: next.name,
+                centerBottom:
+                    '${fmt(next.at)}  •  ${formatCountdown(next.at.difference(now))}',
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -1644,7 +1595,7 @@ class _HomePageState extends State<_HomePage> {
               children: [
                 Expanded(
                   child: _fastingCard(
-                    icon: Icons.nights_stay,
+                    icon: Icons.nights_stay_outlined,
                     label: t('sehriEnd'),
                     time: fmt(today.sehriEnd),
                     active: now.isBefore(today.sehriEnd),
@@ -1730,92 +1681,82 @@ class _HomePageState extends State<_HomePage> {
   }
 
   Widget _prayerRow(String name, String time, bool isNext, bool passed) {
+    final dim = passed && !isNext;
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 2.5),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      margin: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: isNext
           ? BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: LinearGradient(
-                colors: [
-                  HW.coral.withValues(alpha: 0.26),
-                  HW.sunset.withValues(alpha: 0.14),
-                ],
-              ),
-              border: Border.all(color: HW.coral.withValues(alpha: 0.55)),
-              boxShadow: [
-                BoxShadow(
-                  color: HW.coral.withValues(alpha: 0.22),
-                  blurRadius: 16,
-                ),
-              ],
+              color: HW.surfaceSoft,
+              borderRadius: BorderRadius.circular(HW.radiusSmall),
             )
           : null,
       child: Row(
         children: [
-          Container(
-            width: isNext ? 13 : 9,
-            height: isNext ? 13 : 9,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isNext
-                  ? HW.coral
-                  : passed
-                  ? HW.gold.withValues(alpha: 0.35)
-                  : HW.paleGold,
-              boxShadow: isNext
-                  ? [
-                      BoxShadow(
-                        color: HW.coral.withValues(alpha: 0.65),
-                        blurRadius: 12,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : null,
-            ),
-          ),
-          const SizedBox(width: 14),
           Icon(
             name == 'Sunrise' ? Icons.wb_sunny_outlined : Icons.mosque_outlined,
-            color: isNext ? HW.coral : HW.gold,
+            color: isNext
+                ? HW.primary
+                : dim
+                ? HW.muted.withValues(alpha: 0.6)
+                : HW.muted,
             size: 21,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               name,
               style: TextStyle(
-                color: passed && !isNext
-                    ? HW.cream.withValues(alpha: 0.5)
-                    : HW.cream,
+                color: dim ? HW.muted : HW.ink,
                 fontSize: 16,
-                fontWeight: isNext ? FontWeight.bold : FontWeight.w500,
+                fontWeight: isNext ? FontWeight.w800 : FontWeight.w500,
               ),
             ),
           ),
+          if (isNext) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: HW.primary,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                widget.t('nextPrayer'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
           Text(
             time,
             style: TextStyle(
-              color: isNext ? HW.cream : HW.paleGold,
-              fontSize: 16.5,
+              color: isNext
+                  ? HW.primaryDark
+                  : dim
+                  ? HW.muted
+                  : HW.ink,
+              fontSize: 16,
               fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           if (azanPrayers.contains(name)) ...[
-            const SizedBox(width: 6),
-            // Bell toggle: azan on/off for this prayer only.
+            const SizedBox(width: 4),
             IconButton(
               visualDensity: VisualDensity.compact,
               tooltip: name,
               icon: Icon(
                 widget.store.azanForPrayer(name)
-                    ? Icons.notifications_active
+                    ? Icons.notifications_active_outlined
                     : Icons.notifications_off_outlined,
                 size: 20,
                 color: widget.store.azanForPrayer(name)
-                    ? HW.gold
-                    : HW.cream.withValues(alpha: 0.35),
+                    ? HW.primary
+                    : HW.muted.withValues(alpha: 0.55),
               ),
               onPressed: () async {
                 if (widget.store.azanOffPrayers.contains(name)) {
@@ -1834,7 +1775,8 @@ class _HomePageState extends State<_HomePage> {
     );
   }
 
-  /// Sehri = thandi neeli chandni, Iftar = garam coral/gold ghuroob.
+  /// Sehri / Iftar card: safed satah, halka rang icon mein, jo waqt
+  /// chal raha ho us ki kinari sabz.
   Widget _fastingCard({
     required IconData icon,
     required String label,
@@ -1844,27 +1786,21 @@ class _HomePageState extends State<_HomePage> {
     bool active = false,
   }) {
     final accent = warm ? HW.sunset : HW.moonBlue;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 450),
+    final soft = warm ? HW.iftarDeep : HW.sehriDeep;
+    return Container(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       decoration: BoxDecoration(
+        color: HW.surface,
         borderRadius: BorderRadius.circular(HW.radius),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: warm
-              ? [HW.iftarDeep, HW.coral.withValues(alpha: active ? 0.75 : 0.5)]
-              : [HW.sehriDeep, HW.teal.withValues(alpha: active ? 1 : 0.8)],
-        ),
         border: Border.all(
-          color: accent.withValues(alpha: active ? 0.95 : 0.5),
-          width: active ? 1.4 : 0.9,
+          color: active ? HW.primary : HW.border,
+          width: active ? 1.6 : 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: accent.withValues(alpha: active ? 0.5 : 0.24),
-            blurRadius: active ? 30 : 20,
-            offset: const Offset(0, 8),
+            color: HW.ink.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -1872,18 +1808,8 @@ class _HomePageState extends State<_HomePage> {
         children: [
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: accent.withValues(alpha: 0.18),
-              boxShadow: [
-                BoxShadow(
-                  color: accent.withValues(alpha: 0.55),
-                  blurRadius: 16,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: Icon(icon, color: accent, size: 26),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: soft),
+            child: Icon(icon, color: accent, size: 25),
           ),
           const SizedBox(height: 10),
           FittedBox(
@@ -1891,34 +1817,34 @@ class _HomePageState extends State<_HomePage> {
             child: Text(
               label.toUpperCase(),
               maxLines: 1,
-              style: TextStyle(
-                color: accent,
+              style: const TextStyle(
+                color: HW.muted,
                 fontSize: 12,
-                letterSpacing: 1.6,
+                letterSpacing: 1.4,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               time,
               maxLines: 1,
               style: const TextStyle(
-                color: HW.cream,
-                fontSize: 28,
+                color: HW.ink,
+                fontSize: 27,
                 fontWeight: FontWeight.w800,
                 fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
           ),
           if (sub != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Text(
               sub,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: HW.paleGold, fontSize: 12),
+              style: const TextStyle(color: HW.muted, fontSize: 12),
             ),
           ],
         ],
@@ -1966,10 +1892,10 @@ class _CityPickerPageState extends State<CityPickerPage> {
                 style: const TextStyle(color: HW.cream),
                 decoration: InputDecoration(
                   hintText: widget.searchHint,
-                  hintStyle: const TextStyle(color: HW.gold),
-                  prefixIcon: const Icon(Icons.search, color: HW.gold),
+                  hintStyle: const TextStyle(color: HW.muted),
+                  prefixIcon: const Icon(Icons.search, color: HW.primary),
                   enabledBorder: const OutlineInputBorder(
-                    borderSide: BorderSide(color: HW.gold),
+                    borderSide: BorderSide(color: HW.border),
                   ),
                   focusedBorder: const OutlineInputBorder(
                     borderSide: BorderSide(color: HW.coral),
@@ -1990,8 +1916,8 @@ class _CityPickerPageState extends State<CityPickerPage> {
                         final c = list[i];
                         return ListTile(
                           leading: const Icon(
-                            Icons.location_city,
-                            color: HW.gold,
+                            Icons.location_city_outlined,
+                            color: HW.primary,
                           ),
                           title: Text(
                             c.label,
@@ -1999,7 +1925,7 @@ class _CityPickerPageState extends State<CityPickerPage> {
                           ),
                           subtitle: Text(
                             c.timeZone,
-                            style: const TextStyle(color: HW.gold),
+                            style: const TextStyle(color: HW.muted),
                           ),
                           onTap: () => Navigator.of(context).pop(c),
                         );
@@ -2052,23 +1978,32 @@ class _SettingsPageState extends State<_SettingsPage> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 122),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         children: [
           FadeSlideIn(
-            child: ScreenTitle(title: t('settings'), icon: Icons.settings),
+            child: ScreenTitle(
+              title: t('settings'),
+              icon: Icons.settings_outlined,
+            ),
           ),
-          SectionHeader(t('sectionLocation'), icon: Icons.location_city),
+          SectionHeader(
+            t('sectionLocation'),
+            icon: Icons.location_city_outlined,
+          ),
           GlassCard(
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(Icons.location_city, color: HW.gold),
+              leading: const Icon(
+                Icons.location_city_outlined,
+                color: HW.primary,
+              ),
               title: Text(t('city'), style: const TextStyle(color: HW.cream)),
               subtitle: Text(
                 '${store.city.label} • ${store.city.timeZone}',
-                style: const TextStyle(color: HW.gold),
+                style: const TextStyle(color: HW.muted),
               ),
-              trailing: const Icon(Icons.chevron_right, color: HW.gold),
+              trailing: const Icon(Icons.chevron_right, color: HW.primary),
               onTap: () async {
                 final city = await Navigator.of(context).push<City>(
                   MaterialPageRoute(
@@ -2102,7 +2037,10 @@ class _SettingsPageState extends State<_SettingsPage> {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(Icons.my_location, color: HW.gold),
+              leading: const Icon(
+                Icons.my_location_outlined,
+                color: HW.primary,
+              ),
               title: Text(t('useGps'), style: const TextStyle(color: HW.cream)),
               onTap: () async {
                 showDialog<void>(
@@ -2112,7 +2050,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                     backgroundColor: HW.deepTeal,
                     content: Row(
                       children: [
-                        const CircularProgressIndicator(color: HW.gold),
+                        const CircularProgressIndicator(color: HW.primary),
                         const SizedBox(width: 18),
                         Expanded(
                           child: Text(
@@ -2207,14 +2145,17 @@ class _SettingsPageState extends State<_SettingsPage> {
               await onChanged();
             },
           ),
-          SectionHeader(t('sectionLanguage'), icon: Icons.translate),
+          SectionHeader(t('sectionLanguage'), icon: Icons.translate_outlined),
           GlassCard(
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: const Icon(Icons.translate, color: HW.gold),
+                  secondary: const Icon(
+                    Icons.translate_outlined,
+                    color: HW.primary,
+                  ),
                   title: Text(
                     t('translation'),
                     style: const TextStyle(color: HW.cream),
@@ -2223,32 +2164,35 @@ class _SettingsPageState extends State<_SettingsPage> {
                     store.translationOn
                         ? store.translationEditionName
                         : t('translationOff'),
-                    style: const TextStyle(color: HW.gold),
+                    style: const TextStyle(color: HW.muted),
                   ),
                   value: store.translationOn,
-                  activeThumbColor: HW.gold,
+                  activeThumbColor: HW.primary,
                   onChanged: (v) async {
                     store.translationOn = v;
                     await onChanged();
                   },
                 ),
                 const Divider(
-                  color: HW.gold,
+                  color: HW.border,
                   height: 1,
                   indent: 20,
                   endIndent: 20,
                 ),
                 ListTile(
-                  leading: const Icon(Icons.language, color: HW.gold),
+                  leading: const Icon(
+                    Icons.language_outlined,
+                    color: HW.primary,
+                  ),
                   title: Text(
                     t('chooseTranslation'),
                     style: const TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     store.translationEditionName,
-                    style: const TextStyle(color: HW.gold),
+                    style: const TextStyle(color: HW.muted),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.gold),
+                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
                   onTap: () async {
                     await Navigator.of(context).push(
                       MaterialPageRoute(
@@ -2269,16 +2213,16 @@ class _SettingsPageState extends State<_SettingsPage> {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(Icons.language, color: HW.gold),
+              leading: const Icon(Icons.language_outlined, color: HW.primary),
               title: Text(
                 t('language'),
                 style: const TextStyle(color: HW.cream),
               ),
               subtitle: Text(
                 languageDisplayName(store.language),
-                style: const TextStyle(color: HW.gold),
+                style: const TextStyle(color: HW.muted),
               ),
-              trailing: const Icon(Icons.chevron_right, color: HW.gold),
+              trailing: const Icon(Icons.chevron_right, color: HW.primary),
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -2294,7 +2238,7 @@ class _SettingsPageState extends State<_SettingsPage> {
               },
             ),
           ),
-          SectionHeader(t('sectionAlarms'), icon: Icons.mosque),
+          SectionHeader(t('sectionAlarms'), icon: Icons.mosque_outlined),
           // ---- Azan alarms: master + per-prayer + test + permission ----
           GlassCard(
             padding: EdgeInsets.zero,
@@ -2302,17 +2246,20 @@ class _SettingsPageState extends State<_SettingsPage> {
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: const Icon(Icons.mosque, color: HW.gold),
+                  secondary: const Icon(
+                    Icons.mosque_outlined,
+                    color: HW.primary,
+                  ),
                   title: Text(
                     t('azanMaster'),
                     style: const TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     t('azanMasterSub'),
-                    style: const TextStyle(color: HW.gold),
+                    style: const TextStyle(color: HW.muted),
                   ),
                   value: store.azanEnabled,
-                  activeThumbColor: HW.gold,
+                  activeThumbColor: HW.primary,
                   onChanged: (v) async {
                     store.azanEnabled = v;
                     await onChanged();
@@ -2332,7 +2279,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                       ),
                     ),
                     value: !store.azanOffPrayers.contains(prayer),
-                    activeThumbColor: HW.gold,
+                    activeThumbColor: HW.primary,
                     onChanged: store.azanEnabled
                         ? (v) async {
                             if (v) {
@@ -2346,14 +2293,16 @@ class _SettingsPageState extends State<_SettingsPage> {
                         : null,
                   ),
                 const Divider(
-                  color: HW.gold,
+                  color: HW.border,
                   height: 1,
                   indent: 20,
                   endIndent: 20,
                 ),
                 ListTile(
                   leading: Icon(
-                    _azanPlaying ? Icons.stop_circle : Icons.play_circle,
+                    _azanPlaying
+                        ? Icons.stop_circle_outlined
+                        : Icons.play_circle_outline,
                     color: HW.coral,
                   ),
                   title: Text(
@@ -2362,7 +2311,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                   ),
                   subtitle: Text(
                     t('azanNote'),
-                    style: const TextStyle(color: HW.gold, fontSize: 12),
+                    style: const TextStyle(color: HW.muted, fontSize: 12),
                   ),
                   onTap: () async {
                     if (_azanPlaying) {
@@ -2375,16 +2324,16 @@ class _SettingsPageState extends State<_SettingsPage> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.alarm, color: HW.gold),
+                  leading: const Icon(Icons.alarm_outlined, color: HW.primary),
                   title: Text(
                     t('alarmPermission'),
                     style: const TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     t('alarmPermissionSub'),
-                    style: const TextStyle(color: HW.gold),
+                    style: const TextStyle(color: HW.muted),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.gold),
+                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
                   onTap: () async {
                     await widget.notifications.requestExactAlarmPermission();
                     await onChanged();
@@ -2406,7 +2355,7 @@ class _SettingsPageState extends State<_SettingsPage> {
               },
             ),
           ),
-          SectionHeader(t('sectionMore'), icon: Icons.widgets),
+          SectionHeader(t('sectionMore'), icon: Icons.widgets_outlined),
           // ---- Home-screen widget: wahi fixed card jo home par hai
           // (purana ListTile+trailing-button yahan bhi squeeze karta tha).
           Padding(
@@ -2422,7 +2371,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                 style: const TextStyle(color: HW.cream),
               ),
               value: store.notifications,
-              activeThumbColor: HW.gold,
+              activeThumbColor: HW.primary,
               onChanged: (v) async {
                 store.notifications = v;
                 await onChanged();
@@ -2433,7 +2382,10 @@ class _SettingsPageState extends State<_SettingsPage> {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(Icons.workspace_premium, color: HW.coral),
+              leading: const Icon(
+                Icons.workspace_premium_outlined,
+                color: HW.coral,
+              ),
               title: Text(
                 t('premium'),
                 style: const TextStyle(color: HW.cream),
@@ -2442,9 +2394,9 @@ class _SettingsPageState extends State<_SettingsPage> {
                 store.premiumUnlocked
                     ? t('premiumActive')
                     : t('premiumComingSoon'),
-                style: const TextStyle(color: HW.gold, fontSize: 12),
+                style: const TextStyle(color: HW.muted, fontSize: 12),
               ),
-              trailing: const Icon(Icons.chevron_right, color: HW.gold),
+              trailing: const Icon(Icons.chevron_right, color: HW.primary),
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -2459,7 +2411,7 @@ class _SettingsPageState extends State<_SettingsPage> {
           const SizedBox(height: 20),
           Text(
             t('attribution'),
-            style: const TextStyle(color: HW.gold, fontSize: 12, height: 1.5),
+            style: const TextStyle(color: HW.muted, fontSize: 12, height: 1.5),
           ),
         ],
       ),
@@ -2479,11 +2431,11 @@ class _SettingsPageState extends State<_SettingsPage> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: DropdownButtonFormField<String>(
           initialValue: items.containsKey(value) ? value : items.keys.first,
-          dropdownColor: HW.indigo,
+          dropdownColor: HW.surface,
           style: const TextStyle(color: HW.cream),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(color: HW.gold),
+            labelStyle: const TextStyle(color: HW.muted),
             border: InputBorder.none,
           ),
           items: items.entries

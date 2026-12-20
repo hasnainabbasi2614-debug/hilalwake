@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Saadi halki lakeer, gradient nahi. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <gradient
-        android:angle="0"
-        android:centerColor="#D9A441"
-        android:endColor="#00D9A441"
-        android:startColor="#00D9A441" />
+    <solid android:color="#245C47" />
 </shape>

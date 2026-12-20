@@ -28,7 +28,7 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         for (id in appWidgetIds) {
-            appWidgetManager.updateAppWidget(id, buildViews(context, id))
+            updateOne(context, appWidgetManager, id)
         }
     }
 
@@ -38,10 +38,7 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle?
     ) {
-        appWidgetManager.updateAppWidget(
-            appWidgetId,
-            buildViews(context, appWidgetId)
-        )
+        updateOne(context, appWidgetManager, appWidgetId)
     }
 
     companion object {
@@ -56,7 +53,42 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
                 ComponentName(context, HilalWakeWidgetProvider::class.java)
             )
             for (id in ids) {
-                manager.updateAppWidget(id, buildViews(context, id))
+                updateOne(context, manager, id)
+            }
+        }
+
+        /// Ek widget update karo; koi bhi ghalti ho to saada fallback
+        /// layout lagao — launcher par error kabhi na dikhe.
+        private fun updateOne(
+            context: Context,
+            manager: AppWidgetManager,
+            appWidgetId: Int
+        ) {
+            try {
+                manager.updateAppWidget(appWidgetId, buildViews(context, appWidgetId))
+            } catch (e: Exception) {
+                try {
+                    val fallback = RemoteViews(
+                        context.packageName,
+                        R.layout.hilalwake_widget_fallback
+                    )
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    }
+                    val pending = PendingIntent.getActivity(
+                        context,
+                        0,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or
+                            PendingIntent.FLAG_IMMUTABLE
+                    )
+                    fallback.setOnClickPendingIntent(R.id.widget_root, pending)
+                    manager.updateAppWidget(appWidgetId, fallback)
+                } catch (ignored: Exception) {
+                    // Launcher phir bhi na mane to khamosh raho; agli
+                    // update par dobara koshish hogi.
+                }
             }
         }
 
@@ -86,9 +118,9 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
             // warna live ticking ruk sakti hai.
             if (small) {
                 // Compact: ek line mein label + value.
-                views.setTextViewText(R.id.widget_next, text("nextPrayer"))
-                views.setTextViewText(R.id.widget_sehri, text("sehri"))
-                views.setTextViewText(R.id.widget_iftar, text("iftar"))
+                views.setTextViewText(R.id.widget_next, text("nextPrayer", "HilalWake"))
+                views.setTextViewText(R.id.widget_sehri, text("sehri", "Sehri --:--"))
+                views.setTextViewText(R.id.widget_iftar, text("iftar", "Iftar --:--"))
             } else {
                 views.setTextViewText(
                     R.id.widget_next_label,
@@ -96,7 +128,7 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextViewText(
                     R.id.widget_next,
-                    text("nextValue", text("nextPrayer"))
+                    text("nextValue", text("nextPrayer", "--:--"))
                 )
                 views.setTextViewText(
                     R.id.widget_sehri_label,
@@ -104,7 +136,7 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextViewText(
                     R.id.widget_sehri,
-                    text("sehriValue", text("sehri"))
+                    text("sehriValue", text("sehri", "--:--"))
                 )
                 views.setTextViewText(
                     R.id.widget_iftar_label,
@@ -112,7 +144,7 @@ class HilalWakeWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextViewText(
                     R.id.widget_iftar,
-                    text("iftarValue", text("iftar"))
+                    text("iftarValue", text("iftar", "--:--"))
                 )
                 views.setTextViewText(R.id.widget_city, text("city"))
             }

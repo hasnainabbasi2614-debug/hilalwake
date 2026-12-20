@@ -74,13 +74,13 @@ class _NaflSectionState extends State<NaflSection> {
               if (premium) ...[
                 Row(
                   children: [
-                    const Icon(Icons.workspace_premium, color: HW.coral),
+                    const Icon(Icons.workspace_premium, color: HW.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         t('premiumActive'),
                         style: const TextStyle(
-                          color: HW.coral,
+                          color: HW.primary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -91,17 +91,17 @@ class _NaflSectionState extends State<NaflSection> {
               ],
               Text(
                 t('naflSub'),
-                style: const TextStyle(color: HW.paleGold, height: 1.4),
+                style: const TextStyle(color: HW.muted, height: 1.4),
               ),
               const SizedBox(height: 6),
               Text(
                 '${t('naflFreeNote')} • ${t('naflPremiumNote')}',
-                style: const TextStyle(color: HW.gold, fontSize: 12),
+                style: const TextStyle(color: HW.muted, fontSize: 12),
               ),
               const SizedBox(height: 6),
               Text(
                 t('naflMoonNote'),
-                style: const TextStyle(color: HW.gold, fontSize: 12),
+                style: const TextStyle(color: HW.muted, fontSize: 12),
               ),
             ],
           ),
@@ -115,7 +115,7 @@ class _NaflSectionState extends State<NaflSection> {
               Text(
                 t('naflUpcoming'),
                 style: const TextStyle(
-                  color: HW.cream,
+                  color: HW.ink,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
@@ -126,7 +126,11 @@ class _NaflSectionState extends State<NaflSection> {
               const SizedBox(height: 8),
               Text(
                 t('naflProhibitedNote'),
-                style: const TextStyle(color: HW.coral, fontSize: 12),
+                style: const TextStyle(
+                  color: HW.accent,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -140,7 +144,7 @@ class _NaflSectionState extends State<NaflSection> {
               Text(
                 t('naflVirtues'),
                 style: const TextStyle(
-                  color: HW.cream,
+                  color: HW.ink,
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
                 ),
@@ -148,15 +152,15 @@ class _NaflSectionState extends State<NaflSection> {
               for (final def in naflDefinitions)
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
-                  iconColor: HW.gold,
-                  collapsedIconColor: HW.gold,
+                  iconColor: HW.primary,
+                  collapsedIconColor: HW.muted,
                   title: Text(
                     t('nafl_${def.type.id}_name'),
-                    style: const TextStyle(color: HW.cream),
+                    style: const TextStyle(color: HW.ink),
                   ),
                   subtitle: Text(
                     def.source,
-                    style: const TextStyle(color: HW.gold, fontSize: 12),
+                    style: const TextStyle(color: HW.muted, fontSize: 12),
                   ),
                   children: [
                     Padding(
@@ -165,10 +169,7 @@ class _NaflSectionState extends State<NaflSection> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           t('nafl_${def.type.id}_virtue'),
-                          style: const TextStyle(
-                            color: HW.paleGold,
-                            height: 1.45,
-                          ),
+                          style: const TextStyle(color: HW.ink, height: 1.45),
                         ),
                       ),
                     ),
@@ -178,10 +179,11 @@ class _NaflSectionState extends State<NaflSection> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   t('naflDawudToggle'),
-                  style: const TextStyle(color: HW.cream),
+                  style: const TextStyle(color: HW.ink),
                 ),
                 value: store.dawudAnchor != null,
-                activeThumbColor: HW.gold,
+                activeThumbColor: HW.primary,
+                activeTrackColor: HW.surfaceSoft,
                 onChanged: (v) async {
                   store.dawudAnchorKey = v ? naflDateKey(today) : '';
                   await _changed();
@@ -225,18 +227,18 @@ class _NaflSectionState extends State<NaflSection> {
                   '${dateFmt.format(day.date)} • '
                   '${store.language == 'ur' ? day.hijri.labelUrdu : day.hijri.label}',
                   style: const TextStyle(
-                    color: HW.cream,
+                    color: HW.ink,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   names,
-                  style: const TextStyle(color: HW.paleGold, fontSize: 13),
+                  style: const TextStyle(color: HW.muted, fontSize: 13),
                 ),
                 Text(
                   '${t('sehriEnd')} ${fmt.format(prayers.sehriEnd)} • '
                   '${t('iftar')} ${fmt.format(prayers.iftar)}',
-                  style: const TextStyle(color: HW.gold, fontSize: 12),
+                  style: const TextStyle(color: HW.muted, fontSize: 12),
                 ),
               ],
             ),
@@ -246,7 +248,7 @@ class _NaflSectionState extends State<NaflSection> {
               tooltip: t('naflTracker'),
               icon: Icon(
                 marked ? Icons.check_circle : Icons.circle_outlined,
-                color: marked ? HW.coral : HW.gold,
+                color: marked ? HW.primary : HW.muted,
               ),
               onPressed: canMark
                   ? () async {
@@ -258,7 +260,7 @@ class _NaflSectionState extends State<NaflSection> {
           else
             IconButton(
               tooltip: t('premiumLocked'),
-              icon: const Icon(Icons.lock_outline, color: HW.gold),
+              icon: const Icon(Icons.lock_outline, color: HW.muted),
               onPressed: _openPremium,
             ),
         ],
@@ -269,37 +271,30 @@ class _NaflSectionState extends State<NaflSection> {
   Widget _lockedCard() {
     return GlassCard(
       onTap: _openPremium,
-      tint: HW.coral,
-      borderAlpha: 0.9,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const IconBadge(
-                Icons.workspace_premium,
-                size: 48,
-                colors: [HW.coral, HW.sunset],
-                iconColor: Colors.white,
-              ),
+              const IconBadge(Icons.workspace_premium, size: 48),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   t('premium'),
                   style: const TextStyle(
-                    color: HW.cream,
+                    color: HW.ink,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              const Icon(Icons.lock_outline, color: HW.gold),
+              const Icon(Icons.lock_outline, color: HW.muted),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             t('premiumBenefits'),
-            style: const TextStyle(color: HW.paleGold, height: 1.5),
+            style: const TextStyle(color: HW.muted, height: 1.5),
           ),
           const SizedBox(height: 10),
           Row(
@@ -308,12 +303,12 @@ class _NaflSectionState extends State<NaflSection> {
                 child: Text(
                   t('premiumTap'),
                   style: const TextStyle(
-                    color: HW.coral,
+                    color: HW.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const Icon(Icons.arrow_forward, color: HW.coral, size: 19),
+              const Icon(Icons.arrow_forward, color: HW.primary, size: 19),
             ],
           ),
         ],
@@ -336,7 +331,7 @@ class _NaflSectionState extends State<NaflSection> {
             Text(
               t('naflTracker'),
               style: const TextStyle(
-                color: HW.cream,
+                color: HW.ink,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
@@ -344,7 +339,7 @@ class _NaflSectionState extends State<NaflSection> {
             const SizedBox(height: 4),
             Text(
               t('naflTrackerSub'),
-              style: const TextStyle(color: HW.gold, fontSize: 12),
+              style: const TextStyle(color: HW.muted, fontSize: 12),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -353,18 +348,26 @@ class _NaflSectionState extends State<NaflSection> {
               children: [
                 Text(
                   '${t('naflTotal')}: ${store.naflTotalCount}',
-                  style: const TextStyle(color: HW.paleGold, fontSize: 15),
+                  style: const TextStyle(
+                    color: HW.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   '${t('naflStreak')}: ${naflCurrentStreak(marked, today)}',
-                  style: const TextStyle(color: HW.paleGold, fontSize: 15),
+                  style: const TextStyle(
+                    color: HW.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               '${t('naflAllFasts')}: ${ramadanTotal + store.naflTotalCount}',
-              style: const TextStyle(color: HW.paleGold),
+              style: const TextStyle(color: HW.muted),
             ),
           ],
         ),
@@ -377,7 +380,7 @@ class _NaflSectionState extends State<NaflSection> {
             Text(
               t('naflAchievements'),
               style: const TextStyle(
-                color: HW.cream,
+                color: HW.ink,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
@@ -400,13 +403,13 @@ class _NaflSectionState extends State<NaflSection> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(HW.radiusSmall),
-                          color: Colors.white.withValues(
-                            alpha: achievement.unlocked ? 0.16 : 0.05,
-                          ),
+                          color: achievement.unlocked
+                              ? HW.surfaceSoft
+                              : HW.parchment,
                           border: Border.all(
                             color: achievement.unlocked
-                                ? HW.coral
-                                : HW.gold.withValues(alpha: 0.4),
+                                ? HW.primary
+                                : HW.border,
                           ),
                         ),
                         child: Column(
@@ -416,15 +419,15 @@ class _NaflSectionState extends State<NaflSection> {
                               achievement.unlocked
                                   ? Icons.emoji_events
                                   : Icons.lock_outline,
-                              color: achievement.unlocked ? HW.coral : HW.gold,
+                              color: achievement.unlocked
+                                  ? HW.primary
+                                  : HW.muted,
                             ),
                             const SizedBox(height: 6),
                             Text(
                               t('ach_${achievement.id}'),
                               style: TextStyle(
-                                color: achievement.unlocked
-                                    ? HW.cream
-                                    : HW.cream.withValues(alpha: 0.65),
+                                color: achievement.unlocked ? HW.ink : HW.muted,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -432,7 +435,7 @@ class _NaflSectionState extends State<NaflSection> {
                             Text(
                               '${achievement.progress.clamp(0, achievement.target)}'
                               ' / ${achievement.target}',
-                              style: const TextStyle(color: HW.gold),
+                              style: const TextStyle(color: HW.muted),
                             ),
                           ],
                         ),
@@ -456,7 +459,7 @@ class _NaflSectionState extends State<NaflSection> {
                 child: Text(
                   t('naflReminders'),
                   style: const TextStyle(
-                    color: HW.cream,
+                    color: HW.ink,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
@@ -464,50 +467,61 @@ class _NaflSectionState extends State<NaflSection> {
               ),
             ),
             SwitchListTile(
-              secondary: const Icon(Icons.nightlight_outlined, color: HW.gold),
+              secondary: const Icon(
+                Icons.nightlight_outlined,
+                color: HW.primary,
+              ),
               title: Text(
                 t('naflNightBefore'),
-                style: const TextStyle(color: HW.cream),
+                style: const TextStyle(color: HW.ink),
               ),
               subtitle: Text(
                 t('naflNightBeforeSub'),
-                style: const TextStyle(color: HW.gold, fontSize: 12),
+                style: const TextStyle(color: HW.muted, fontSize: 12),
               ),
               value: store.naflNightBeforeReminder,
-              activeThumbColor: HW.gold,
+              activeThumbColor: HW.primary,
+              activeTrackColor: HW.surfaceSoft,
               onChanged: (v) async {
                 store.naflNightBeforeReminder = v;
                 await _changed();
               },
             ),
             SwitchListTile(
-              secondary: const Icon(Icons.alarm, color: HW.coral),
+              secondary: const Icon(Icons.alarm, color: HW.primary),
               title: Text(
                 t('naflSehriAlarm'),
-                style: const TextStyle(color: HW.cream),
+                style: const TextStyle(color: HW.ink),
               ),
               subtitle: Text(
                 t('naflSehriAlarmSub'),
-                style: const TextStyle(color: HW.gold, fontSize: 12),
+                style: const TextStyle(color: HW.muted, fontSize: 12),
               ),
               value: store.naflSehriAlarm,
-              activeThumbColor: HW.gold,
+              activeThumbColor: HW.primary,
+              activeTrackColor: HW.surfaceSoft,
               onChanged: (v) async {
                 store.naflSehriAlarm = v;
                 await _changed();
               },
             ),
-            const Divider(color: HW.gold, height: 1, indent: 20, endIndent: 20),
+            const Divider(
+              color: HW.border,
+              height: 1,
+              indent: 20,
+              endIndent: 20,
+            ),
             for (final def in naflDefinitions)
               SwitchListTile(
                 dense: true,
                 contentPadding: const EdgeInsets.only(left: 72, right: 16),
                 title: Text(
                   t('nafl_${def.type.id}_name'),
-                  style: const TextStyle(color: HW.cream),
+                  style: const TextStyle(color: HW.ink),
                 ),
                 value: store.naflReminderTypes.contains(def.type.id),
-                activeThumbColor: HW.gold,
+                activeThumbColor: HW.primary,
+                activeTrackColor: HW.surfaceSoft,
                 onChanged: (v) async {
                   if (v) {
                     store.naflReminderTypes.add(def.type.id);
@@ -524,16 +538,16 @@ class _NaflSectionState extends State<NaflSection> {
       GlassCard(
         padding: EdgeInsets.zero,
         child: ListTile(
-          leading: const Icon(Icons.calendar_month, color: HW.gold),
+          leading: const Icon(Icons.calendar_month, color: HW.primary),
           title: Text(
             t('naflYearCalendar'),
-            style: const TextStyle(color: HW.cream),
+            style: const TextStyle(color: HW.ink),
           ),
           subtitle: Text(
             t('naflYearCalendarSub'),
-            style: const TextStyle(color: HW.gold, fontSize: 12),
+            style: const TextStyle(color: HW.muted, fontSize: 12),
           ),
-          trailing: const Icon(Icons.chevron_right, color: HW.gold),
+          trailing: const Icon(Icons.chevron_right, color: HW.muted),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) =>
@@ -576,14 +590,7 @@ class _PremiumPageState extends State<PremiumPage> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Center(
-              child: IconBadge(
-                Icons.workspace_premium,
-                size: 92,
-                colors: [HW.coral, HW.sunset],
-                iconColor: Colors.white,
-              ),
-            ),
+            const Center(child: IconBadge(Icons.workspace_premium, size: 92)),
             const SizedBox(height: 14),
             GlassCard(
               child: Column(
@@ -597,7 +604,7 @@ class _PremiumPageState extends State<PremiumPage> {
                         children: [
                           const Icon(
                             Icons.check_circle,
-                            color: HW.coral,
+                            color: HW.primary,
                             size: 20,
                           ),
                           const SizedBox(width: 10),
@@ -605,11 +612,11 @@ class _PremiumPageState extends State<PremiumPage> {
                         ],
                       ),
                     ),
-                  const Divider(color: HW.gold, height: 26),
+                  const Divider(color: HW.border, height: 26),
                   Text(
                     t('premiumPrice'),
                     style: const TextStyle(
-                      color: HW.paleGold,
+                      color: HW.ink,
                       fontWeight: FontWeight.w700,
                       height: 1.45,
                     ),
@@ -617,7 +624,7 @@ class _PremiumPageState extends State<PremiumPage> {
                   const SizedBox(height: 8),
                   Text(
                     t('premiumComingSoon'),
-                    style: const TextStyle(color: HW.gold),
+                    style: const TextStyle(color: HW.muted),
                   ),
                 ],
               ),
@@ -631,15 +638,15 @@ class _PremiumPageState extends State<PremiumPage> {
                     Text(
                       t('premiumActive'),
                       style: const TextStyle(
-                        color: HW.cream,
+                        color: HW.ink,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: HW.gold,
-                        side: const BorderSide(color: HW.gold),
+                        foregroundColor: HW.primary,
+                        side: const BorderSide(color: HW.primary),
                       ),
                       onPressed: () async {
                         store.premiumTestUnlock = false;
@@ -654,7 +661,7 @@ class _PremiumPageState extends State<PremiumPage> {
             ] else ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: HW.coral,
+                  backgroundColor: HW.primary,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
@@ -671,7 +678,7 @@ class _PremiumPageState extends State<PremiumPage> {
               const SizedBox(height: 8),
               Text(
                 t('premiumTestNote'),
-                style: const TextStyle(color: HW.gold, fontSize: 12),
+                style: const TextStyle(color: HW.muted, fontSize: 12),
               ),
             ],
           ],
@@ -727,7 +734,7 @@ class _NaflYearCalendarPageState extends State<NaflYearCalendarPage> {
           children: [
             Text(
               t('naflMoonNote'),
-              style: const TextStyle(color: HW.gold, fontSize: 12),
+              style: const TextStyle(color: HW.muted, fontSize: 12),
             ),
             const SizedBox(height: 10),
             for (final entry in byMonth.entries)
@@ -735,13 +742,13 @@ class _NaflYearCalendarPageState extends State<NaflYearCalendarPage> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: EdgeInsets.zero,
                 child: ExpansionTile(
-                  iconColor: HW.gold,
-                  collapsedIconColor: HW.gold,
+                  iconColor: HW.primary,
+                  collapsedIconColor: HW.muted,
                   title: Text(
                     '${HijriDate.monthNames[entry.value.first.hijri.month - 1]} '
                     '${entry.value.first.hijri.year} AH '
                     '(${entry.value.length})',
-                    style: const TextStyle(color: HW.cream),
+                    style: const TextStyle(color: HW.ink),
                   ),
                   children: [
                     for (final day in entry.value)
@@ -749,13 +756,13 @@ class _NaflYearCalendarPageState extends State<NaflYearCalendarPage> {
                         dense: true,
                         title: Text(
                           '${dateFmt.format(day.date)} • ${day.hijri.label}',
-                          style: const TextStyle(color: HW.cream),
+                          style: const TextStyle(color: HW.ink),
                         ),
                         subtitle: Text(
                           day.types
                               .map((type) => t('nafl_${type.id}_name'))
                               .join(', '),
-                          style: const TextStyle(color: HW.paleGold),
+                          style: const TextStyle(color: HW.muted),
                         ),
                         trailing: IconButton(
                           icon: Icon(
@@ -763,8 +770,8 @@ class _NaflYearCalendarPageState extends State<NaflYearCalendarPage> {
                                 ? Icons.check_circle
                                 : Icons.circle_outlined,
                             color: store.naflMarked(day.date)
-                                ? HW.coral
-                                : HW.gold,
+                                ? HW.primary
+                                : HW.muted,
                           ),
                           onPressed: day.date.isAfter(today)
                               ? null

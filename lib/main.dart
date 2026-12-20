@@ -59,53 +59,35 @@ class _BootAppState extends State<_BootApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        backgroundColor: HW.deepTeal,
-        body: SkyBackground(
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: HW.gold.withValues(alpha: 0.85),
-                      width: 1.6,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: HW.gold.withValues(alpha: 0.35),
-                        blurRadius: 34,
-                        spreadRadius: 4,
-                      ),
-                    ],
-                  ),
-                  child: const ClipOval(
-                    child: Image(
-                      image: AssetImage('assets/logo.png'),
-                      width: 128,
-                      height: 128,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+        backgroundColor: HW.background,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: const Image(
+                  image: AssetImage('assets/logo.png'),
+                  width: 120,
+                  height: 120,
+                  fit: BoxFit.cover,
                 ),
-                const SizedBox(height: 18),
-                const Text(
-                  'HilalWake',
-                  style: TextStyle(
-                    fontSize: 34,
-                    fontWeight: FontWeight.bold,
-                    color: HW.cream,
-                  ),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'HilalWake',
+                style: TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w800,
+                  color: HW.ink,
                 ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Quran, Azan & Ramadan',
-                  style: TextStyle(color: HW.gold, fontSize: 15),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Quran, Azan & Ramadan',
+                style: TextStyle(color: HW.muted, fontSize: 15),
+              ),
+            ],
           ),
         ),
       ),

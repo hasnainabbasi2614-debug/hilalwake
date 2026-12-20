@@ -28,9 +28,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.28"
-                android:text="☾ HILALWAKE"
-                android:textColor="#D9A441"
+                android:text="HILALWAKE"
+                android:textColor="#D9B96A"
                 android:textSize="10sp"
                 android:textStyle="bold" />
 
@@ -47,7 +46,7 @@
                     android:format12Hour="h:mm"
                     android:format24Hour="HH:mm"
                     android:includeFontPadding="false"
-                    android:textColor="#F7F1E3"
+                    android:textColor="#FFFFFF"
                     android:textSize="46sp"
                     android:textStyle="bold" />
 
@@ -60,7 +59,7 @@
                     android:format12Hour="a"
                     android:format24Hour=""
                     android:includeFontPadding="false"
-                    android:textColor="#FF6B5E"
+                    android:textColor="#D9B96A"
                     android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -71,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:format12Hour="EEE, d MMM yyyy"
                 android:format24Hour="EEE, d MMM yyyy"
-                android:textColor="#C9D6E8"
+                android:textColor="#C7D2C9"
                 android:textSize="12.5sp" />
         </LinearLayout>
 
@@ -89,7 +88,7 @@
                 android:gravity="end"
                 android:maxLines="2"
                 android:text="HilalWake"
-                android:textColor="#F2CE84"
+                android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -101,17 +100,18 @@
                 android:ellipsize="end"
                 android:gravity="end"
                 android:maxLines="1"
-                android:textColor="#7FD4E8"
+                android:textColor="#A9BCAE"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <View
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="9dp"
         android:layout_marginBottom="9dp"
-        android:background="@drawable/widget_divider" />
+        android:background="@drawable/widget_divider"
+        android:orientation="horizontal" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -134,10 +134,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:letterSpacing="0.12"
                 android:maxLines="1"
                 android:text="NEXT PRAYER"
-                android:textColor="#FFB3A7"
+                android:textColor="#4A5D52"
                 android:textSize="9.5sp"
                 android:textStyle="bold" />
 
@@ -147,14 +146,16 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FFFFFF"
+                android:text="—"
+                android:textColor="#1D2A24"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <Space
+        <LinearLayout
             android:layout_width="8dp"
-            android:layout_height="1dp" />
+            android:layout_height="1dp"
+            android:orientation="horizontal" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -172,10 +173,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:letterSpacing="0.12"
                 android:maxLines="1"
                 android:text="SEHRI ENDS"
-                android:textColor="#A8E2F2"
+                android:textColor="#4A5D52"
                 android:textSize="9.5sp"
                 android:textStyle="bold" />
 
@@ -185,14 +185,16 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FFFFFF"
+                android:text="—"
+                android:textColor="#1D2A24"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <Space
+        <LinearLayout
             android:layout_width="8dp"
-            android:layout_height="1dp" />
+            android:layout_height="1dp"
+            android:orientation="horizontal" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -210,10 +212,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:letterSpacing="0.12"
                 android:maxLines="1"
                 android:text="IFTAR"
-                android:textColor="#FFD9A8"
+                android:textColor="#A97B24"
                 android:textSize="9.5sp"
                 android:textStyle="bold" />
 
@@ -223,7 +224,8 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#FFFFFF"
+                android:text="—"
+                android:textColor="#1D2A24"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
         </LinearLayout>

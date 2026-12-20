@@ -12,9 +12,10 @@ import 'store.dart';
 
 /// Quran section: home/index, mushaf page reader, surah reader,
 /// bookmarks, translation picker and reading options.
-/// Design stays HilalWake's own (deep teal/indigo/gold/coral, glass
-/// cards, parchment mushaf) — layout is inspired by familiar Quran-app
-/// patterns (continue reading, juzz/surah index, goto page, bookmarks).
+/// Saaf professional design: ivory background, safed cards, deep green
+/// primary, brass sirf chhota accent. Quran home ki tartib hamesha:
+/// Continue Reading, phir index (juzz/surah/goto/bookmarks ek grouped
+/// card mein), phir translation — har section ka apna header.
 typedef Translate = String Function(String key);
 
 Future<void> _openMushaf(
@@ -51,26 +52,116 @@ void _openSurah(
   );
 }
 
-Widget _errorRetry(Translate t, VoidCallback onRetry) {
+// Dark reading mode ke rang (kala background, halka text) — baqi app
+// ke light palette se alag, sirf reader ke andar istemal hote hain.
+const _darkText = Color(0xFFF2EFE6);
+const _darkMuted = Color(0xFFB8C0B9);
+const _darkAccent = Color(0xFFD8B36A);
+const _darkSurface = Color(0xFF141414);
+const _darkBorder = Color(0xFF2E2E2E);
+
+/// Primary green button, safed text, koi chamak/shadow nahi.
+ButtonStyle _primaryButtonStyle({EdgeInsetsGeometry? padding}) {
+  return FilledButton.styleFrom(
+    backgroundColor: HW.primary,
+    foregroundColor: Colors.white,
+    elevation: 0,
+    padding: padding,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  );
+}
+
+/// Search field: safed fill, halki border, focus par primary green.
+InputDecoration _searchDecoration(String hint, {bool icon = true}) {
+  OutlineInputBorder border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(color: color),
+  );
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(color: HW.muted),
+    prefixIcon: icon ? const Icon(Icons.search, color: HW.muted) : null,
+    filled: true,
+    fillColor: HW.surface,
+    enabledBorder: border(HW.border),
+    focusedBorder: border(HW.primary),
+  );
+}
+
+/// Number ke liye saada soft-sage circle (surah/juzz/ayah number).
+Widget _numberBadge(String label, {double size = 42, bool dark = false}) {
+  return Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    padding: EdgeInsets.all(size * 0.16),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: dark ? const Color(0xFF1E2A24) : HW.surfaceSoft,
+    ),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        label,
+        style: TextStyle(
+          color: dark ? _darkAccent : HW.primary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Section header: chhota brass nishan + saaf label, har section se pehle.
+Widget _sectionHeader(String label) {
+  return Row(
+    children: [
+      Container(
+        width: 3,
+        height: 16,
+        decoration: BoxDecoration(
+          color: HW.accent,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: HW.ink,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _errorRetry(Translate t, VoidCallback onRetry, {bool dark = false}) {
   return Center(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off, color: HW.coral, size: 44),
+          Icon(
+            Icons.cloud_off_outlined,
+            color: dark ? _darkMuted : HW.muted,
+            size: 44,
+          ),
           const SizedBox(height: 12),
           Text(
             t('loadError'),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: HW.cream, height: 1.45),
+            style: TextStyle(color: dark ? _darkText : HW.ink, height: 1.45),
           ),
           const SizedBox(height: 14),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: HW.coral,
-              foregroundColor: Colors.white,
-            ),
+            style: _primaryButtonStyle(),
             onPressed: onRetry,
             child: Text(t('retry')),
           ),
@@ -111,71 +202,44 @@ class _QuranHomePageState extends State<QuranHomePage> {
     final lastSurah = surahInfo(store.lastReadSurah);
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 122),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         children: [
-          FadeSlideIn(
-            child: ScreenTitle(
-              title: t('quran'),
-              icon: Icons.menu_book,
-              subtitle: '604 ${t('page')} • 30 ${t('juzz')} • 114',
-            ),
+          ScreenTitle(
+            title: t('quran'),
+            icon: Icons.menu_book_outlined,
+            subtitle: '604 ${t('page')} • 30 ${t('juzz')} • 114',
           ),
-          const SizedBox(height: 16),
-          // Continue reading card.
+          const SizedBox(height: 24),
+          // 1) Continue reading.
+          _sectionHeader(
+            store.hasLastRead ? t('continueReading') : t('startReading'),
+          ),
+          const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(HW.radius),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [HW.sehriDeep, HW.teal],
-              ),
-              border: Border.all(
-                color: HW.gold.withValues(alpha: 0.65),
-                width: 0.9,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: HW.moonBlue.withValues(alpha: 0.22),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              color: HW.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: HW.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const IconBadge(
-                      Icons.menu_book,
-                      size: 58,
-                      colors: [HW.tealBright, HW.sehriDeep],
-                    ),
-                    const SizedBox(width: 16),
+                    const IconBadge(Icons.menu_book_outlined, size: 52),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            store.hasLastRead
-                                ? t('continueReading')
-                                : t('startReading'),
-                            style: const TextStyle(
-                              color: HW.gold,
-                              fontSize: 12,
-                              letterSpacing: 1.6,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
                             '${lastSurah.arabicName} • ${lastSurah.englishName}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: HW.cream,
-                              fontSize: 19,
+                              color: HW.ink,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
                               height: 1.3,
                             ),
@@ -184,23 +248,27 @@ class _QuranHomePageState extends State<QuranHomePage> {
                           Text(
                             '${t('page')} ${store.lastReadPage} • '
                             '${t('juzz')} ${juzzForPage(store.lastReadPage)}',
-                            style: const TextStyle(color: HW.paleGold),
+                            style: const TextStyle(color: HW.muted),
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-                GoldProgressBar(value: store.lastReadPage / 604),
+                const SizedBox(height: 16),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: store.lastReadPage / 604,
+                    minHeight: 6,
+                    backgroundColor: HW.surfaceSoft,
+                    color: HW.primary,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: HW.coral,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    elevation: 6,
-                    shadowColor: HW.coral.withValues(alpha: 0.55),
+                  style: _primaryButtonStyle(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   icon: const Icon(Icons.play_arrow, size: 21),
                   label: Text(t('resume')),
@@ -219,115 +287,127 @@ class _QuranHomePageState extends State<QuranHomePage> {
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.15,
-            children: [
-              _indexTile(
-                icon: Icons.format_list_numbered_rtl,
-                label: t('juzzIndex'),
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => JuzzIndexPage(
-                        store: store,
-                        t: t,
-                        onChanged: widget.onChanged,
+          const SizedBox(height: 24),
+          // 2) Indexes — chaaron ek hi grouped card mein, bikhre tiles nahi.
+          _sectionHeader('${t('juzzIndex')} • ${t('surahIndex')}'),
+          const SizedBox(height: 10),
+          GlassCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _indexRow(
+                  icon: Icons.format_list_numbered_rtl,
+                  label: t('juzzIndex'),
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => JuzzIndexPage(
+                          store: store,
+                          t: t,
+                          onChanged: widget.onChanged,
+                        ),
                       ),
-                    ),
-                  );
-                  if (mounted) setState(() {});
-                },
-              ),
-              _indexTile(
-                icon: Icons.list_alt,
-                label: t('surahIndex'),
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => SurahIndexPage(
-                        store: store,
-                        t: t,
-                        onChanged: widget.onChanged,
+                    );
+                    if (mounted) setState(() {});
+                  },
+                ),
+                _rowDivider(),
+                _indexRow(
+                  icon: Icons.list_alt_outlined,
+                  label: t('surahIndex'),
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => SurahIndexPage(
+                          store: store,
+                          t: t,
+                          onChanged: widget.onChanged,
+                        ),
                       ),
-                    ),
-                  );
-                  if (mounted) setState(() {});
-                },
-              ),
-              _indexTile(
-                icon: Icons.find_in_page_outlined,
-                label: t('gotoPage'),
-                onTap: () => _gotoPageDialog(context),
-              ),
-              _indexTile(
-                icon: Icons.bookmarks_outlined,
-                label: t('bookmarks'),
-                badge: store.bookmarks.isEmpty
-                    ? null
-                    : '${store.bookmarks.length}',
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => BookmarksPage(
-                        store: store,
-                        t: t,
-                        onChanged: widget.onChanged,
+                    );
+                    if (mounted) setState(() {});
+                  },
+                ),
+                _rowDivider(),
+                _indexRow(
+                  icon: Icons.find_in_page_outlined,
+                  label: t('gotoPage'),
+                  onTap: () => _gotoPageDialog(context),
+                ),
+                _rowDivider(),
+                _indexRow(
+                  icon: Icons.bookmarks_outlined,
+                  label: t('bookmarks'),
+                  badge: store.bookmarks.isEmpty
+                      ? null
+                      : '${store.bookmarks.length}',
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => BookmarksPage(
+                          store: store,
+                          t: t,
+                          onChanged: widget.onChanged,
+                        ),
                       ),
-                    ),
-                  );
-                  if (mounted) setState(() {});
-                },
-              ),
-            ],
+                    );
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 18),
-          // Translation section.
+          const SizedBox(height: 24),
+          // 3) Translation settings.
+          _sectionHeader(t('sectionLanguage')),
+          const SizedBox(height: 10),
           GlassCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: const Icon(Icons.translate, color: HW.gold),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  secondary: const Icon(Icons.translate, color: HW.primary),
                   title: Text(
                     t('translation'),
-                    style: const TextStyle(color: HW.cream),
+                    style: const TextStyle(
+                      color: HW.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   subtitle: Text(
                     store.translationOn
                         ? store.translationEditionName
                         : t('translationOff'),
-                    style: const TextStyle(color: HW.gold),
+                    style: const TextStyle(color: HW.muted),
                   ),
                   value: store.translationOn,
-                  activeThumbColor: HW.gold,
+                  activeThumbColor: HW.primary,
+                  activeTrackColor: HW.surfaceSoft,
                   onChanged: (v) async {
                     store.translationOn = v;
                     await _refresh();
                   },
                 ),
-                const Divider(
-                  color: HW.gold,
-                  height: 1,
-                  indent: 20,
-                  endIndent: 20,
-                ),
+                _rowDivider(),
                 ListTile(
-                  leading: const Icon(Icons.language, color: HW.gold),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  leading: const Icon(
+                    Icons.language_outlined,
+                    color: HW.primary,
+                  ),
                   title: Text(
                     t('chooseTranslation'),
-                    style: const TextStyle(color: HW.cream),
+                    style: const TextStyle(
+                      color: HW.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   subtitle: Text(
                     store.translationEditionName,
-                    style: const TextStyle(color: HW.gold),
+                    style: const TextStyle(color: HW.muted),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.gold),
+                  trailing: const Icon(Icons.chevron_right, color: HW.muted),
                   onTap: () async {
                     await Navigator.of(context).push(
                       MaterialPageRoute(
@@ -349,62 +429,59 @@ class _QuranHomePageState extends State<QuranHomePage> {
     );
   }
 
-  Widget _indexTile({
+  Widget _rowDivider() {
+    return const Divider(
+      color: HW.border,
+      height: 1,
+      indent: 72,
+      endIndent: 16,
+    );
+  }
+
+  Widget _indexRow({
     required IconData icon,
     required String label,
     required VoidCallback onTap,
     String? badge,
   }) {
-    return GlassCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(16),
-      child: Stack(
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: IconBadge(icon, size: 42),
+      title: Text(
+        label,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: HW.ink,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconBadge(icon, size: 56),
-                const SizedBox(height: 11),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: HW.cream,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (badge != null)
-            Positioned(
-              top: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: HW.coral,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  badge,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
+          if (badge != null) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: HW.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                badge,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
+            const SizedBox(width: 6),
+          ],
+          const Icon(Icons.chevron_right, color: HW.muted),
         ],
       ),
+      onTap: onTap,
     );
   }
 
@@ -413,36 +490,25 @@ class _QuranHomePageState extends State<QuranHomePage> {
     final page = await showDialog<int>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: HW.deepTeal,
-        title: Text(t('gotoPage'), style: const TextStyle(color: HW.cream)),
+        backgroundColor: HW.surface,
+        title: Text(t('gotoPage'), style: const TextStyle(color: HW.ink)),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
           autofocus: true,
-          style: const TextStyle(color: HW.cream, fontSize: 20),
-          decoration: InputDecoration(
-            hintText: t('gotoPageHint'),
-            hintStyle: const TextStyle(color: HW.gold),
-            enabledBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: HW.gold),
-            ),
-            focusedBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: HW.coral),
-            ),
-          ),
+          style: const TextStyle(color: HW.ink, fontSize: 20),
+          decoration: _searchDecoration(t('gotoPageHint'), icon: false),
           onSubmitted: (v) =>
               Navigator.of(dialogContext).pop(int.tryParse(v.trim())),
         ),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: HW.primary),
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(t('close')),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: HW.coral,
-              foregroundColor: Colors.white,
-            ),
+            style: _primaryButtonStyle(),
             onPressed: () =>
                 Navigator.of(dialogContext)
                     .pop(int.tryParse(controller.text.trim())),
@@ -477,41 +543,46 @@ class JuzzIndexPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('juzzIndex'))),
-      body: SkyBackground(
-        child: ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          itemCount: ajza.length,
-          itemBuilder: (context, i) {
-            final j = ajza[i];
-            final s = surahInfo(j.startSurah);
-            return GlassCard(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-              padding: EdgeInsets.zero,
-              radius: HW.radiusSmall,
-              child: ListTile(
-                leading: StarBadge(label: '${j.number}'),
-                title: Text(
-                  '${t('juzz')} ${j.number}',
-                  style: const TextStyle(
-                    color: HW.cream,
-                    fontWeight: FontWeight.w600,
-                  ),
+      backgroundColor: HW.background,
+      appBar: AppBar(
+        backgroundColor: HW.background,
+        foregroundColor: HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(t('juzzIndex')),
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        itemCount: ajza.length,
+        itemBuilder: (context, i) {
+          final j = ajza[i];
+          final s = surahInfo(j.startSurah);
+          return GlassCard(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            padding: EdgeInsets.zero,
+            radius: HW.radiusSmall,
+            child: ListTile(
+              leading: _numberBadge('${j.number}'),
+              title: Text(
+                '${t('juzz')} ${j.number}',
+                style: const TextStyle(
+                  color: HW.ink,
+                  fontWeight: FontWeight.w600,
                 ),
-                subtitle: Text(
-                  '${s.englishName} • ${t('ayah')} ${j.startAyah}',
-                  style: const TextStyle(color: HW.gold),
-                ),
-                trailing: Text(
-                  '${t('page')} ${j.startPage}',
-                  style: const TextStyle(color: HW.paleGold),
-                ),
-                onTap: () =>
-                    _openMushaf(context, store, t, onChanged, j.startPage),
               ),
-            );
-          },
-        ),
+              subtitle: Text(
+                '${s.englishName} • ${t('ayah')} ${j.startAyah}',
+                style: const TextStyle(color: HW.muted),
+              ),
+              trailing: Text(
+                '${t('page')} ${j.startPage}',
+                style: const TextStyle(color: HW.muted),
+              ),
+              onTap: () =>
+                  _openMushaf(context, store, t, onChanged, j.startPage),
+            ),
+          );
+        },
       ),
     );
   }
@@ -550,81 +621,72 @@ class _SurahIndexPageState extends State<SurahIndexPage> {
         )
         .toList();
     return Scaffold(
-      appBar: AppBar(title: Text(t('surahIndex'))),
-      body: SkyBackground(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
-              child: TextField(
-                style: const TextStyle(color: HW.cream),
-                decoration: InputDecoration(
-                  hintText: t('searchSurah'),
-                  hintStyle: const TextStyle(color: HW.gold),
-                  prefixIcon: const Icon(Icons.search, color: HW.gold),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.08),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(HW.radiusSmall),
-                    borderSide: BorderSide(
-                      color: HW.gold.withValues(alpha: 0.5),
-                      width: 0.8,
+      backgroundColor: HW.background,
+      appBar: AppBar(
+        backgroundColor: HW.background,
+        foregroundColor: HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(t('surahIndex')),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: TextField(
+              style: const TextStyle(color: HW.ink),
+              decoration: _searchDecoration(t('searchSurah')),
+              onChanged: (v) => setState(() => _query = v.toLowerCase()),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.only(bottom: 12),
+              itemCount: list.length,
+              itemBuilder: (context, i) {
+                final s = list[i];
+                return GlassCard(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 5,
+                  ),
+                  padding: EdgeInsets.zero,
+                  radius: HW.radiusSmall,
+                  child: ListTile(
+                    leading: _numberBadge('${s.number}'),
+                    title: Text(
+                      s.englishName,
+                      style: const TextStyle(
+                        color: HW.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${s.ayahCount} ${t('ayahs')} • ${s.revelation} • '
+                      '${t('page')} ${s.startPage}',
+                      style: const TextStyle(color: HW.muted),
+                    ),
+                    trailing: Text(
+                      s.arabicName,
+                      style: const TextStyle(
+                        color: HW.primary,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onTap: () => _openSurah(
+                      context,
+                      widget.store,
+                      t,
+                      widget.onChanged,
+                      s,
                     ),
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(HW.radiusSmall),
-                    borderSide: const BorderSide(color: HW.coral),
-                  ),
-                ),
-                onChanged: (v) => setState(() => _query = v.toLowerCase()),
-              ),
+                );
+              },
             ),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 12),
-                itemCount: list.length,
-                itemBuilder: (context, i) {
-                  final s = list[i];
-                  return GlassCard(
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 5,
-                    ),
-                    padding: EdgeInsets.zero,
-                    radius: HW.radiusSmall,
-                    child: ListTile(
-                      leading: StarBadge(label: '${s.number}'),
-                      title: Text(
-                        s.englishName,
-                        style: const TextStyle(color: HW.cream),
-                      ),
-                      subtitle: Text(
-                        '${s.ayahCount} ${t('ayahs')} • ${s.revelation} • '
-                        '${t('page')} ${s.startPage}',
-                        style: const TextStyle(color: HW.gold),
-                      ),
-                      trailing: Text(
-                        s.arabicName,
-                        style: const TextStyle(
-                          color: HW.paleGold,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onTap: () => _openSurah(
-                        context,
-                        widget.store,
-                        t,
-                        widget.onChanged,
-                        s,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -653,75 +715,83 @@ class _BookmarksPageState extends State<BookmarksPage> {
     final t = widget.t;
     final store = widget.store;
     return Scaffold(
-      appBar: AppBar(title: Text(t('bookmarks'))),
-      body: SkyBackground(
-        child: store.bookmarks.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.bookmark_border,
-                        color: HW.gold,
-                        size: 52,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        t('noBookmarks'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: HW.cream, height: 1.5),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                itemCount: store.bookmarks.length,
-                itemBuilder: (context, i) {
-                  final b = store.bookmarks[i];
-                  final s = surahInfo(b.surah);
-                  return GlassCard(
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 5,
-                    ),
-                    padding: EdgeInsets.zero,
-                    radius: HW.radiusSmall,
-                    child: ListTile(
-                      leading: const Icon(Icons.bookmark, color: HW.coral),
-                      title: Text(
-                        '${s.englishName} • ${t('ayah')} ${b.ayah}',
-                        style: const TextStyle(color: HW.cream),
-                      ),
-                      subtitle: Text(
-                        '${s.arabicName} • ${t('page')} ${b.page} • '
-                        '${t('juzz')} ${juzzForPage(b.page)}',
-                        style: const TextStyle(color: HW.gold),
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline, color: HW.coral),
-                        tooltip: t('delete'),
-                        onPressed: () async {
-                          await store.removeBookmark(b);
-                          await widget.onChanged();
-                          if (mounted) setState(() {});
-                        },
-                      ),
-                      onTap: () => _openMushaf(
-                        context,
-                        store,
-                        t,
-                        widget.onChanged,
-                        b.page,
-                      ),
-                    ),
-                  );
-                },
-              ),
+      backgroundColor: HW.background,
+      appBar: AppBar(
+        backgroundColor: HW.background,
+        foregroundColor: HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(t('bookmarks')),
       ),
+      body: store.bookmarks.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.bookmark_border,
+                      color: HW.muted,
+                      size: 52,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      t('noBookmarks'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: HW.muted, height: 1.5),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              itemCount: store.bookmarks.length,
+              itemBuilder: (context, i) {
+                final b = store.bookmarks[i];
+                final s = surahInfo(b.surah);
+                return GlassCard(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 5,
+                  ),
+                  padding: EdgeInsets.zero,
+                  radius: HW.radiusSmall,
+                  child: ListTile(
+                    leading: const Icon(Icons.bookmark, color: HW.primary),
+                    title: Text(
+                      '${s.englishName} • ${t('ayah')} ${b.ayah}',
+                      style: const TextStyle(
+                        color: HW.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${s.arabicName} • ${t('page')} ${b.page} • '
+                      '${t('juzz')} ${juzzForPage(b.page)}',
+                      style: const TextStyle(color: HW.muted),
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline, color: HW.muted),
+                      tooltip: t('delete'),
+                      onPressed: () async {
+                        await store.removeBookmark(b);
+                        await widget.onChanged();
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                    onTap: () => _openMushaf(
+                      context,
+                      store,
+                      t,
+                      widget.onChanged,
+                      b.page,
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }
@@ -758,142 +828,146 @@ class _TranslationPickerPageState extends State<TranslationPickerPage> {
     final t = widget.t;
     final store = widget.store;
     return Scaffold(
-      appBar: AppBar(title: Text(t('chooseTranslation'))),
-      body: SkyBackground(
-        child: Column(
-          children: [
-            GlassCard(
-              margin: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-              padding: EdgeInsets.zero,
-              child: SwitchListTile(
-                secondary: const Icon(Icons.translate, color: HW.gold),
-                title: Text(
-                  t('translation'),
-                  style: const TextStyle(color: HW.cream),
+      backgroundColor: HW.background,
+      appBar: AppBar(
+        backgroundColor: HW.background,
+        foregroundColor: HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(t('chooseTranslation')),
+      ),
+      body: Column(
+        children: [
+          // Upar: on/off switch, phir search, phir list — ek hi tartib.
+          GlassCard(
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: EdgeInsets.zero,
+            child: SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              secondary: const Icon(Icons.translate, color: HW.primary),
+              title: Text(
+                t('translation'),
+                style: const TextStyle(
+                  color: HW.ink,
+                  fontWeight: FontWeight.w600,
                 ),
-                subtitle: Text(
-                  store.translationOn
-                      ? store.translationEditionName
-                      : t('translationOff'),
-                  style: const TextStyle(color: HW.gold),
-                ),
-                value: store.translationOn,
-                activeThumbColor: HW.gold,
-                onChanged: (v) async {
-                  store.translationOn = v;
-                  await widget.onChanged();
-                  if (mounted) setState(() {});
-                },
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
-              child: TextField(
-                style: const TextStyle(color: HW.cream),
-                decoration: InputDecoration(
-                  hintText: t('searchTranslation'),
-                  hintStyle: const TextStyle(color: HW.gold),
-                  prefixIcon: const Icon(Icons.search, color: HW.gold),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.08),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(HW.radiusSmall),
-                    borderSide: BorderSide(
-                      color: HW.gold.withValues(alpha: 0.5),
-                      width: 0.8,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(HW.radiusSmall),
-                    borderSide: const BorderSide(color: HW.coral),
-                  ),
-                ),
-                onChanged: (v) => setState(() => _query = v.toLowerCase()),
+              subtitle: Text(
+                store.translationOn
+                    ? store.translationEditionName
+                    : t('translationOff'),
+                style: const TextStyle(color: HW.muted),
               ),
+              value: store.translationOn,
+              activeThumbColor: HW.primary,
+              activeTrackColor: HW.surfaceSoft,
+              onChanged: (v) async {
+                store.translationOn = v;
+                await widget.onChanged();
+                if (mounted) setState(() {});
+              },
             ),
-            Expanded(
-              child: FutureBuilder<List<TranslationEdition>>(
-                future: _future,
-                builder: (context, snap) {
-                  if (snap.connectionState == ConnectionState.waiting) {
-                    return const LoadingState();
-                  }
-                  final editions = (snap.data ?? fallbackTranslationEditions)
-                      .where(
-                        (e) =>
-                            _query.isEmpty ||
-                            e.languageName.toLowerCase().contains(_query) ||
-                            e.englishName.toLowerCase().contains(_query) ||
-                            e.name.contains(_query),
-                      )
-                      .toList();
-                  return ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    itemCount: editions.length,
-                    itemBuilder: (context, i) {
-                      final e = editions[i];
-                      final selected = store.translationEdition == e.identifier;
-                      final showLanguageHeader =
-                          i == 0 ||
-                          editions[i - 1].languageName != e.languageName;
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (showLanguageHeader)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(22, 16, 22, 6),
-                              child: Text(
-                                e.languageName.toUpperCase(),
-                                style: const TextStyle(
-                                  color: HW.gold,
-                                  fontSize: 12,
-                                  letterSpacing: 1.8,
-                                  fontWeight: FontWeight.w700,
-                                ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: TextField(
+              style: const TextStyle(color: HW.ink),
+              decoration: _searchDecoration(t('searchTranslation')),
+              onChanged: (v) => setState(() => _query = v.toLowerCase()),
+            ),
+          ),
+          Expanded(
+            child: FutureBuilder<List<TranslationEdition>>(
+              future: _future,
+              builder: (context, snap) {
+                if (snap.connectionState == ConnectionState.waiting) {
+                  return const LoadingState();
+                }
+                final editions = (snap.data ?? fallbackTranslationEditions)
+                    .where(
+                      (e) =>
+                          _query.isEmpty ||
+                          e.languageName.toLowerCase().contains(_query) ||
+                          e.englishName.toLowerCase().contains(_query) ||
+                          e.name.contains(_query),
+                    )
+                    .toList();
+                return ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  itemCount: editions.length,
+                  itemBuilder: (context, i) {
+                    final e = editions[i];
+                    final selected = store.translationEdition == e.identifier;
+                    final showLanguageHeader =
+                        i == 0 ||
+                        editions[i - 1].languageName != e.languageName;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (showLanguageHeader)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+                            child: Text(
+                              e.languageName.toUpperCase(),
+                              style: const TextStyle(
+                                color: HW.muted,
+                                fontSize: 12,
+                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.w700,
                               ),
-                            ),
-                          GlassCard(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 4,
-                            ),
-                            padding: EdgeInsets.zero,
-                            radius: HW.radiusSmall,
-                            borderAlpha: selected ? 0.95 : 0.4,
-                            child: ListTile(
-                              leading: Icon(
-                                selected
-                                    ? Icons.radio_button_checked
-                                    : Icons.radio_button_unchecked,
-                                color: selected ? HW.coral : HW.gold,
-                              ),
-                              title: Text(
-                                e.englishName,
-                                style: const TextStyle(color: HW.cream),
-                              ),
-                              subtitle: Text(
-                                e.name,
-                                style: const TextStyle(color: HW.gold),
-                              ),
-                              onTap: () async {
-                                store
-                                  ..translationEdition = e.identifier
-                                  ..translationEditionName = e.displayName
-                                  ..translationOn = true;
-                                await widget.onChanged();
-                                if (mounted) setState(() {});
-                              },
                             ),
                           ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              ),
+                        GlassCard(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
+                          ),
+                          padding: EdgeInsets.zero,
+                          radius: HW.radiusSmall,
+                          child: ListTile(
+                            tileColor: selected ? HW.surfaceSoft : null,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                HW.radiusSmall,
+                              ),
+                            ),
+                            leading: Icon(
+                              selected
+                                  ? Icons.check_circle
+                                  : Icons.radio_button_unchecked,
+                              color: selected ? HW.primary : HW.muted,
+                            ),
+                            title: Text(
+                              e.englishName,
+                              style: TextStyle(
+                                color: HW.ink,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                            subtitle: Text(
+                              e.name,
+                              style: const TextStyle(color: HW.muted),
+                            ),
+                            onTap: () async {
+                              store
+                                ..translationEdition = e.identifier
+                                ..translationEditionName = e.displayName
+                                ..translationOn = true;
+                              await widget.onChanged();
+                              if (mounted) setState(() {});
+                            },
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -931,7 +1005,7 @@ Future<void> showReadingOptions(
 }) {
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: HW.deepTeal,
+    backgroundColor: HW.surface,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -979,11 +1053,16 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
     required ValueChanged<bool> onChanged,
   }) {
     return SwitchListTile(
-      secondary: Icon(icon, color: HW.gold),
-      title: Text(title, style: const TextStyle(color: HW.cream)),
-      subtitle: Text(subtitle, style: const TextStyle(color: HW.gold)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      secondary: Icon(icon, color: HW.primary),
+      title: Text(
+        title,
+        style: const TextStyle(color: HW.ink, fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(subtitle, style: const TextStyle(color: HW.muted)),
       value: value,
-      activeThumbColor: HW.gold,
+      activeThumbColor: HW.primary,
+      activeTrackColor: HW.surfaceSoft,
       onChanged: onChanged,
     );
   }
@@ -992,16 +1071,16 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(12, 18, 12, 24),
+        padding: const EdgeInsets.fromLTRB(8, 18, 8, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 t('readingOptions'),
                 style: const TextStyle(
-                  color: HW.cream,
+                  color: HW.ink,
                   fontSize: 21,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1033,13 +1112,14 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
                   children: [
-                    const Icon(Icons.brightness_low, color: HW.gold, size: 20),
+                    const Icon(Icons.brightness_low, color: HW.muted, size: 20),
                     Expanded(
                       child: Slider(
                         value: store.quranBrightness,
                         min: 0.05,
                         max: 1,
-                        activeColor: HW.gold,
+                        activeColor: HW.primary,
+                        inactiveColor: HW.border,
                         onChanged: (v) {
                           store.quranBrightness = v;
                           widget.onApply();
@@ -1048,7 +1128,11 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                         onChangeEnd: (_) => _save(),
                       ),
                     ),
-                    const Icon(Icons.brightness_high, color: HW.gold, size: 20),
+                    const Icon(
+                      Icons.brightness_high,
+                      color: HW.muted,
+                      size: 20,
+                    ),
                   ],
                 ),
               ),
@@ -1099,7 +1183,7 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                   children: [
                     Text(
                       t('autoScrollSpeed'),
-                      style: const TextStyle(color: HW.gold),
+                      style: const TextStyle(color: HW.muted),
                     ),
                     Expanded(
                       child: Slider(
@@ -1107,7 +1191,8 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                         min: 1,
                         max: 5,
                         divisions: 4,
-                        activeColor: HW.gold,
+                        activeColor: HW.primary,
+                        inactiveColor: HW.border,
                         onChanged: (v) {
                           store.quranAutoScrollSpeed = v;
                           setState(() {});
@@ -1117,7 +1202,7 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                     ),
                     Text(
                       '${store.quranAutoScrollSpeed.round()}',
-                      style: const TextStyle(color: HW.cream),
+                      style: const TextStyle(color: HW.ink),
                     ),
                   ],
                 ),
@@ -1279,16 +1364,21 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   Widget build(BuildContext context) {
     final dark = store.quranDarkMode;
     return Scaffold(
-      backgroundColor: dark ? Colors.black : HW.indigo,
+      backgroundColor: dark ? Colors.black : HW.background,
       appBar: AppBar(
-        backgroundColor: dark ? Colors.black : Colors.transparent,
+        backgroundColor: dark ? Colors.black : HW.background,
+        foregroundColor: dark ? _darkText : HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text('${t('page')} $_page • ${t('juzz')} ${juzzForPage(_page)}'),
         actions: [
           if (store.translationOn)
             IconButton(
               icon: Icon(
                 Icons.translate,
-                color: _showTranslation ? HW.coral : HW.paleGold,
+                color: _showTranslation
+                    ? (dark ? _darkAccent : HW.primary)
+                    : (dark ? _darkMuted : HW.muted),
               ),
               tooltip: _showTranslation
                   ? t('hideTranslation')
@@ -1297,7 +1387,10 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                   setState(() => _showTranslation = !_showTranslation),
             ),
           IconButton(
-            icon: const Icon(Icons.settings_outlined, color: HW.paleGold),
+            icon: Icon(
+              Icons.settings_outlined,
+              color: dark ? _darkMuted : HW.muted,
+            ),
             tooltip: t('readingOptions'),
             onPressed: () => showReadingOptions(
               context,
@@ -1309,10 +1402,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
           ),
         ],
       ),
-      body: Container(
-        decoration: dark ? const BoxDecoration(color: Colors.black) : null,
-        child: dark ? _readerBody() : SkyBackground(child: _readerBody()),
-      ),
+      body: _readerBody(),
     );
   }
 
@@ -1378,7 +1468,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
         if (snap.hasError || snap.data == null) {
           return _errorRetry(t, () {
             setState(() => _pageFutures.remove(page));
-          });
+          }, dark: store.quranDarkMode);
         }
         return _MushafPageView(
           data: snap.data!,
@@ -1399,8 +1489,8 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     return Container(
       height: 230,
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF141414) : HW.deepTeal,
-        border: const Border(top: BorderSide(color: HW.gold, width: 0.8)),
+        color: dark ? _darkSurface : HW.surface,
+        border: Border(top: BorderSide(color: dark ? _darkBorder : HW.border)),
       ),
       child: FutureBuilder<MushafPage>(
         future: _pageFuture(_page),
@@ -1422,7 +1512,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                       '$_page:${store.translationEdition}',
                     ),
                   );
-                });
+                }, dark: dark);
               }
               final translations = snap.data!;
               return ListView.builder(
@@ -1441,8 +1531,8 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                         Text(
                           '${surahInfo(v.surah).englishName} • '
                           '${t('ayah')} ${v.ayah}',
-                          style: const TextStyle(
-                            color: HW.gold,
+                          style: TextStyle(
+                            color: dark ? _darkAccent : HW.accent,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1455,7 +1545,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
                               ? ui.TextDirection.rtl
                               : ui.TextDirection.ltr,
                           style: TextStyle(
-                            color: HW.cream,
+                            color: dark ? _darkText : HW.ink,
                             fontSize: rtl ? 18 : 15,
                             height: 1.65,
                           ),
@@ -1490,7 +1580,7 @@ class _MushafPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = dark ? HW.cream : HW.ink;
+    final ink = dark ? _darkText : HW.ink;
     final surahNames = <int>{for (final v in data.verses) v.surah}
         .map((n) => surahInfo(n).arabicName)
         .join(' • ');
@@ -1502,7 +1592,7 @@ class _MushafPageView extends StatelessWidget {
           Text(
             '${t('juzz')} ${data.juzz}',
             style: TextStyle(
-              color: dark ? HW.paleGold : HW.englishInk,
+              color: dark ? _darkMuted : HW.muted,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -1511,14 +1601,14 @@ class _MushafPageView extends StatelessWidget {
           Text(
             surahNames,
             style: TextStyle(
-              color: dark ? HW.paleGold : HW.urduInk,
+              color: dark ? _darkText : HW.primary,
               fontSize: 17,
               fontWeight: FontWeight.bold,
             ),
           ),
         ],
       ),
-      const Divider(color: HW.gold, height: 18),
+      Divider(color: dark ? _darkBorder : HW.border, height: 18),
     ];
     for (final line in data.lines) {
       for (final surah in starting) {
@@ -1552,13 +1642,13 @@ class _MushafPageView extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
           decoration: BoxDecoration(
-            border: Border.all(color: HW.gold.withValues(alpha: 0.8)),
+            border: Border.all(color: dark ? _darkBorder : HW.border),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Text(
             '${data.page}',
             style: TextStyle(
-              color: dark ? HW.paleGold : HW.englishInk,
+              color: dark ? _darkMuted : HW.muted,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -1570,29 +1660,19 @@ class _MushafPageView extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 6, 12, 12),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(HW.radius),
-        color: dark ? Colors.black : null,
-        gradient: dark
-            ? null
-            : const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [HW.parchment, HW.parchmentDeep],
-              ),
-        border: Border.all(
-          color: HW.gold.withValues(alpha: dark ? 0.55 : 0.75),
-          width: 0.9,
-        ),
+        borderRadius: BorderRadius.circular(12),
+        color: dark ? Colors.black : HW.parchment,
+        border: Border.all(color: dark ? _darkBorder : HW.border),
       ),
       // The whole printed page scales to fit the screen, like holding
       // one mushaf page — all 15 lines always visible, never clipped.
-      // Andar wali doosri sunehri kinari asal Mushaf ke frame jaisi hai.
+      // Andar wali halki kinari asal Mushaf ke frame jaisi hai.
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(HW.radius - 6),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: HW.gold.withValues(alpha: dark ? 0.4 : 0.65),
+            color: dark ? _darkBorder : HW.accent.withValues(alpha: 0.45),
             width: 0.8,
           ),
         ),
@@ -1617,41 +1697,18 @@ class _MushafPageView extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(HW.radiusSmall),
-        gradient: LinearGradient(
-          colors: dark
-              ? [HW.violet, HW.teal]
-              : [
-                  HW.gold.withValues(alpha: 0.55),
-                  HW.sunset.withValues(alpha: 0.45),
-                  HW.gold.withValues(alpha: 0.55),
-                ],
+        borderRadius: BorderRadius.circular(10),
+        color: dark ? const Color(0xFF1A2420) : HW.surfaceSoft,
+        border: Border.all(
+          color: (dark ? _darkAccent : HW.accent).withValues(alpha: 0.6),
         ),
-        border: Border.all(color: HW.gold, width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: HW.gold.withValues(alpha: 0.30),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.star, color: HW.gold, size: 16),
-          const SizedBox(width: 10),
-          Text(
-            '${info.arabicName} • ${info.englishName}',
-            style: TextStyle(
-              color: ink,
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(width: 10),
-          const Icon(Icons.star, color: HW.gold, size: 16),
-        ],
+      child: Text(
+        '${info.arabicName} • ${info.englishName}',
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: ink, fontSize: 19, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -1674,8 +1731,8 @@ class _MushafPageView extends StatelessWidget {
                     style: TextStyle(
                       color: word.isEndMarker
                           ? (isBookmarked(word.surah, word.ayah)
-                                ? HW.coral
-                                : HW.gold)
+                                ? (dark ? const Color(0xFF9FD8BC) : HW.primary)
+                                : (dark ? _darkAccent : HW.accent))
                           : ink,
                       fontSize: 27,
                       fontWeight: FontWeight.w600,
@@ -1764,15 +1821,20 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
       store.translationEdition.split('.').first,
     );
     return Scaffold(
-      backgroundColor: dark ? Colors.black : HW.indigo,
+      backgroundColor: dark ? Colors.black : HW.background,
       appBar: AppBar(
-        backgroundColor: dark ? Colors.black : Colors.transparent,
+        backgroundColor: dark ? Colors.black : HW.background,
+        foregroundColor: dark ? _darkText : HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: Text('${widget.meta.number}. ${widget.meta.englishName}'),
         actions: [
           IconButton(
             icon: Icon(
               Icons.translate,
-              color: store.translationOn ? HW.coral : HW.paleGold,
+              color: store.translationOn
+                  ? (dark ? _darkAccent : HW.primary)
+                  : (dark ? _darkMuted : HW.muted),
             ),
             tooltip: t('translation'),
             onPressed: () async {
@@ -1783,7 +1845,10 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.settings_outlined, color: HW.paleGold),
+            icon: Icon(
+              Icons.settings_outlined,
+              color: dark ? _darkMuted : HW.muted,
+            ),
             tooltip: t('readingOptions'),
             onPressed: () => showReadingOptions(
               context,
@@ -1798,52 +1863,89 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
           ),
         ],
       ),
-      body: Container(
-        decoration: dark ? const BoxDecoration(color: Colors.black) : null,
-        child: dark ? _body(dark, rtl) : SkyBackground(child: _body(dark, rtl)),
-      ),
+      body: _body(dark, rtl),
     );
   }
 
   Widget _body(bool dark, bool rtl) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-          child: MihrabHeader(
-            arabicName: widget.meta.arabicName,
-            englishName: '${widget.meta.number}. ${widget.meta.englishName}',
-            subtitle:
-                '${widget.meta.ayahCount} ${t('ayahs')} • '
-                '${widget.meta.revelation} • ${t('page')} ${widget.meta.startPage}',
+        // Surah header aur translation/mushaf row ek hi card mein —
+        // alag alag bikhri cheezein nahi.
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+          decoration: BoxDecoration(
+            color: dark ? _darkSurface : HW.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: dark ? _darkBorder : HW.border),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  store.translationOn
-                      ? store.translationEditionName
-                      : t('translationOff'),
-                  style: const TextStyle(color: HW.gold),
+              Text(
+                widget.meta.arabicName,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: dark ? _darkText : HW.primary,
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  height: 1.4,
                 ),
               ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: HW.paleGold,
-                  side: const BorderSide(color: HW.gold),
+              const SizedBox(height: 2),
+              Text(
+                '${widget.meta.number}. ${widget.meta.englishName}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: dark ? _darkText : HW.ink,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
                 ),
-                icon: const Icon(Icons.menu_book_outlined, size: 18),
-                label: Text(t('openMushaf')),
-                onPressed: () => _openMushaf(
-                  context,
-                  store,
-                  t,
-                  widget.onChanged,
-                  widget.meta.startPage,
-                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${widget.meta.ayahCount} ${t('ayahs')} • '
+                '${widget.meta.revelation} • ${t('page')} '
+                '${widget.meta.startPage}',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: dark ? _darkMuted : HW.muted),
+              ),
+              const SizedBox(height: 12),
+              Divider(color: dark ? _darkBorder : HW.border, height: 1),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      store.translationOn
+                          ? store.translationEditionName
+                          : t('translationOff'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: dark ? _darkMuted : HW.muted),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: dark ? _darkText : HW.primary,
+                      side: BorderSide(color: dark ? _darkBorder : HW.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: const Icon(Icons.menu_book_outlined, size: 18),
+                    label: Text(t('openMushaf')),
+                    onPressed: () => _openMushaf(
+                      context,
+                      store,
+                      t,
+                      widget.onChanged,
+                      widget.meta.startPage,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -1856,25 +1958,15 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                 return const LoadingState();
               }
               if (snap.hasError || snap.data == null) {
-                return _errorRetry(t, () => setState(_load));
+                return _errorRetry(t, () => setState(_load), dark: dark);
               }
               final ayahs = snap.data!;
               return Container(
-                margin: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                margin: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(HW.radius),
-                  color: dark ? Colors.black : null,
-                  gradient: dark
-                      ? null
-                      : const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [HW.parchment, HW.parchmentDeep],
-                        ),
-                  border: Border.all(
-                    color: HW.gold.withValues(alpha: 0.7),
-                    width: 0.9,
-                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  color: dark ? Colors.black : HW.parchment,
+                  border: Border.all(color: dark ? _darkBorder : HW.border),
                 ),
                 child: ListView.builder(
                   padding: const EdgeInsets.all(14),
@@ -1890,14 +1982,12 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                       child: Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
-                          color: dark
-                              ? Colors.white.withValues(alpha: 0.06)
-                              : HW.cream.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(HW.radiusSmall),
+                          color: dark ? _darkSurface : HW.surface,
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: bookmarked
-                                ? HW.coral
-                                : HW.gold.withValues(alpha: 0.55),
+                                ? (dark ? const Color(0xFF9FD8BC) : HW.primary)
+                                : (dark ? _darkBorder : HW.border),
                             width: bookmarked ? 1.2 : 0.8,
                           ),
                         ),
@@ -1908,9 +1998,10 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                             children: [
                               Row(
                                 children: [
-                                  StarBadge(
-                                    label: '${a.numberInSurah}',
+                                  _numberBadge(
+                                    '${a.numberInSurah}',
                                     size: 34,
+                                    dark: dark,
                                   ),
                                   const Spacer(),
                                   IconButton(
@@ -1919,10 +2010,10 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                                           ? Icons.bookmark
                                           : Icons.bookmark_border,
                                       color: bookmarked
-                                          ? HW.coral
-                                          : (dark
-                                                ? HW.paleGold
-                                                : HW.englishInk),
+                                          ? (dark
+                                                ? const Color(0xFF9FD8BC)
+                                                : HW.primary)
+                                          : (dark ? _darkMuted : HW.muted),
                                     ),
                                     tooltip: t('bookmarks'),
                                     onPressed: () => _toggleBookmark(a),
@@ -1935,7 +2026,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                                 textAlign: TextAlign.right,
                                 textDirection: ui.TextDirection.rtl,
                                 style: TextStyle(
-                                  color: dark ? HW.cream : HW.ink,
+                                  color: dark ? _darkText : HW.ink,
                                   fontSize: 29,
                                   fontWeight: FontWeight.w600,
                                   height: 2.0,
@@ -1953,9 +2044,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                                       ? ui.TextDirection.rtl
                                       : ui.TextDirection.ltr,
                                   style: TextStyle(
-                                    color: dark
-                                        ? HW.paleGold
-                                        : (rtl ? HW.urduInk : HW.englishInk),
+                                    color: dark ? _darkMuted : HW.ink,
                                     fontSize: rtl ? 19 : 16,
                                     height: rtl ? 1.8 : 1.55,
                                   ),
