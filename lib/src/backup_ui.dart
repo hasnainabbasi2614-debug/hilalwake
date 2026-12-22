@@ -8,11 +8,12 @@ import 'store.dart';
 
 /// Backup export/import UI for Settings (Marhala 1).
 ///
-/// No new packages: export is copy-to-clipboard or the Android
-/// share sheet (platform channel), import is paste-the-text with a
-/// preview summary and a merge/replace choice before anything is
-/// applied. After a successful import [onChanged] refreshes alarms
-/// and the home-screen widget.
+/// No new packages: the main route is a real backup FILE — save it
+/// with the Android file picker, import by picking the file again
+/// (platform channel, no storage permission). Copy/share/paste text
+/// stays as a fallback. Import always shows a preview summary and a
+/// merge/replace choice before anything is applied. After a
+/// successful import [onChanged] refreshes alarms and the widget.
 class BackupSection extends StatefulWidget {
   const BackupSection({
     super.key,
@@ -37,6 +38,44 @@ class _BackupSectionState extends State<BackupSection> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Ek tap: backup asal file mein save karo (jagah user chunta hai).
+  Future<void> _exportFile() async {
+    final text = exportBackupJson(store);
+    final fileName = backupFileName(DateTime.now());
+    final status = await DeviceService().saveBackupFile(text, fileName);
+    if (!mounted || status == 'cancelled') return;
+    _snack(
+      status == 'saved'
+          ? _l(
+              'Backup file saved: $fileName',
+              'Backup file save ho gayi: $fileName',
+            )
+          : _l(
+              'The file could not be saved. Try the text option below.',
+              'File save nahi ho saki. Neeche wala text option try karein.',
+            ),
+    );
+  }
+
+  /// Ek tap: backup file chuno, phir wahi check + merge/replace.
+  Future<void> _importFile() async {
+    final picked = await DeviceService().openBackupFile();
+    if (!mounted || picked.status == 'cancelled') return;
+    final text = picked.text?.trim() ?? '';
+    if (picked.status != 'ok' || text.isEmpty) {
+      _snack(
+        _l(
+          'That file could not be read. Pick your HilalWake backup '
+              'file (hilalwake-backup-….json).',
+          'Woh file parhi nahi ja saki. Apni HilalWake backup file '
+              'chunein (hilalwake-backup-….json).',
+        ),
+      );
+      return;
+    }
+    await _confirmImport(text);
   }
 
   Future<void> _export() async {
@@ -198,7 +237,13 @@ class _BackupSectionState extends State<BackupSection> {
       ),
     );
     if (pasted == null || pasted.isEmpty || !mounted) return;
+    await _confirmImport(pasted);
+  }
 
+  /// Validate [pasted], show the summary, ask merge/replace, apply.
+  /// Shared by file import and paste import — galat file/text par
+  /// saaf mana, maujooda data ko haath nahi lagta.
+  Future<void> _confirmImport(String pasted) async {
     final BackupSummary summary;
     try {
       summary = inspectBackupJson(pasted);
@@ -318,42 +363,76 @@ class _BackupSectionState extends State<BackupSection> {
 
   @override
   Widget build(BuildContext context) {
+    Widget tile({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap,
+    }) {
+      return ListTile(
+        leading: Icon(icon, color: HW.primary),
+        title: Text(title, style: const TextStyle(color: HW.ink)),
+        subtitle: Text(subtitle, style: const TextStyle(color: HW.muted)),
+        trailing: const Icon(Icons.chevron_right, color: HW.primary),
+        onTap: onTap,
+      );
+    }
+
+    const divider = Divider(
+      color: HW.border,
+      height: 1,
+      indent: 20,
+      endIndent: 20,
+    );
+
     return GlassCard(
       padding: EdgeInsets.zero,
       margin: const EdgeInsets.only(bottom: 10),
       child: Column(
         children: [
-          ListTile(
-            leading: const Icon(Icons.backup_outlined, color: HW.primary),
-            title: Text(
-              _l('Export backup', 'Backup export karein'),
-              style: const TextStyle(color: HW.ink),
+          tile(
+            icon: Icons.save_outlined,
+            title: _l('Save backup file', 'Backup file save karein'),
+            subtitle: _l(
+              'One tap: settings, bookmarks and trackers in one file',
+              'Ek tap: settings, bookmarks aur trackers ek file mein',
             ),
-            subtitle: Text(
-              _l(
-                'Settings, bookmarks and trackers as one text',
-                'Settings, bookmarks aur trackers ek hi text mein',
-              ),
-              style: const TextStyle(color: HW.muted),
+            onTap: _exportFile,
+          ),
+          divider,
+          tile(
+            icon: Icons.folder_open_outlined,
+            title: _l(
+              'Import from backup file',
+              'Backup file se import karein',
             ),
-            trailing: const Icon(Icons.chevron_right, color: HW.primary),
+            subtitle: _l(
+              'Pick the file, check it, then merge or replace',
+              'File chunein, check karein, phir merge ya replace',
+            ),
+            onTap: _importFile,
+          ),
+          divider,
+          tile(
+            icon: Icons.backup_outlined,
+            title: _l(
+              'Export backup as text',
+              'Backup text mein export karein',
+            ),
+            subtitle: _l(
+              'Copy or share the backup as text instead',
+              'Backup ko text ki shakl mein copy ya share karein',
+            ),
             onTap: _export,
           ),
-          const Divider(color: HW.border, height: 1, indent: 20, endIndent: 20),
-          ListTile(
-            leading: const Icon(Icons.restore_outlined, color: HW.primary),
-            title: Text(
-              _l('Import backup', 'Backup import karein'),
-              style: const TextStyle(color: HW.ink),
+          divider,
+          tile(
+            icon: Icons.restore_outlined,
+            title: _l('Import backup text', 'Backup text import karein'),
+            subtitle: _l(
+              'Paste a backup, check it, then merge or replace',
+              'Backup paste karein, check karein, phir merge ya replace',
             ),
-            subtitle: Text(
-              _l(
-                'Paste a backup, check it, then merge or replace',
-                'Backup paste karein, check karein, phir merge ya replace',
-              ),
-              style: const TextStyle(color: HW.muted),
-            ),
-            trailing: const Icon(Icons.chevron_right, color: HW.primary),
             onTap: _import,
           ),
         ],

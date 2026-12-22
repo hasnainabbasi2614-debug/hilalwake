@@ -24,6 +24,62 @@ class DeviceService {
     }
   }
 
+  /// Save [text] into a real file the user picks (Android file
+  /// picker). Returns 'saved', 'cancelled' or 'error'.
+  Future<String> saveBackupFile(String text, String fileName) async {
+    try {
+      return await _channel.invokeMethod<String>('saveBackupFile', {
+            'text': text,
+            'fileName': fileName,
+          }) ??
+          'error';
+    } catch (_) {
+      return 'error';
+    }
+  }
+
+  /// Let the user pick a backup file and read its text. Status is
+  /// 'ok' (text present), 'cancelled' or 'error' (unreadable / too
+  /// large) — the UI validates the text itself before importing.
+  Future<({String status, String? text})> openBackupFile() async {
+    try {
+      final result = await _channel.invokeMapMethod<String, dynamic>(
+        'openBackupFile',
+      );
+      if (result == null) return (status: 'error', text: null);
+      return (
+        status: result['status'] as String? ?? 'error',
+        text: result['text'] as String?,
+      );
+    } catch (_) {
+      return (status: 'error', text: null);
+    }
+  }
+
+  /// True when Android battery optimization is off for this app
+  /// (azan alarms are safe from the battery saver), false when it is
+  /// on, null when the state could not be read.
+  Future<bool?> isIgnoringBatteryOptimizations() async {
+    try {
+      return await _channel.invokeMethod<bool>(
+        'isIgnoringBatteryOptimizations',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Open the phone's battery-optimization settings so the user can
+  /// set HilalWake to unrestricted. False when no settings page
+  /// could be opened.
+  Future<bool> openBatterySettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openBatterySettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Compass heading in degrees (0 = north, clockwise), from the
   /// phone's rotation-vector / accelerometer+magnetometer sensors,
   /// with the sensor accuracy (Android SensorManager status:

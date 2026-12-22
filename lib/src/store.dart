@@ -228,35 +228,69 @@ class AppStore {
   /// disappears for good once the permission is granted.
   int exactAlarmBannerDismissedAtMillis = 0;
 
-  // --- Tasbih counter ---
-  /// Count in the current round (0..[tasbihTarget]).
-  int tasbihCount = 0;
+  // --- Battery-optimization guidance card (Home) ---
+  /// User closed the battery guidance card on Home; Settings keeps
+  /// the same guidance so it is never lost.
+  bool batteryGuideDismissed = false;
 
-  /// Round target: 33 or 99.
+  // --- Tasbih counter (har zikr ki ginti alag) ---
+  /// Dhikr choices, in display order. Ids are stored, labels live
+  /// in the UI.
+  static const tasbihDhikrIds = [
+    'subhanallah',
+    'alhamdulillah',
+    'allahu_akbar',
+    'astaghfirullah',
+    'la_ilaha_illallah',
+    'durood',
+  ];
+
+  /// Currently selected dhikr id.
+  String tasbihDhikr = 'subhanallah';
+
+  /// Round count per dhikr id (0..[tasbihTarget]).
+  Map<String, int> tasbihCountsByDhikr = {};
+
+  /// Total taps today per dhikr id, reset when the date changes.
+  Map<String, int> tasbihTotalsByDhikr = {};
+
+  /// Round target: 33 or 99 (shared by every dhikr).
   int tasbihTarget = 33;
 
-  /// City-local date key (yyyy-MM-dd) the saved count belongs to.
+  /// City-local date key (yyyy-MM-dd) the saved counts belong to.
   String tasbihDateKey = '';
 
-  /// Total taps today (all rounds), reset when the date changes.
-  int tasbihTodayTotal = 0;
+  /// Count in the current round for the selected dhikr.
+  int get tasbihCount => tasbihCountsByDhikr[tasbihDhikr] ?? 0;
+  set tasbihCount(int value) => tasbihCountsByDhikr[tasbihDhikr] = value;
+
+  /// Total taps today for the selected dhikr.
+  int get tasbihTodayTotal => tasbihTotalsByDhikr[tasbihDhikr] ?? 0;
+  set tasbihTodayTotal(int value) => tasbihTotalsByDhikr[tasbihDhikr] = value;
+
+  /// Total taps today across every dhikr.
+  int get tasbihTodayGrandTotal =>
+      tasbihTotalsByDhikr.values.fold(0, (a, b) => a + b);
+
+  int tasbihTotalFor(String dhikr) => tasbihTotalsByDhikr[dhikr] ?? 0;
 
   /// Start a fresh tasbih day when [todayKey] differs from the saved
-  /// date, so yesterday's count never leaks into today.
+  /// date, so yesterday's counts never leak into today. The selected
+  /// dhikr and target stay as the user left them.
   void ensureTasbihDay(String todayKey) {
     if (tasbihDateKey != todayKey) {
       tasbihDateKey = todayKey;
-      tasbihCount = 0;
-      tasbihTodayTotal = 0;
+      tasbihCountsByDhikr = {};
+      tasbihTotalsByDhikr = {};
     }
   }
 
-  /// One tap. Returns true when this tap completed the round target
-  /// (the UI vibrates and the count rolls back to 0 for the next
-  /// round, keeping [tasbihTodayTotal] going).
+  /// One tap on the selected dhikr. Returns true when this tap
+  /// completed the round target (the UI vibrates and the count
+  /// rolls back to 0 for the next round, keeping the totals going).
   bool incrementTasbih() {
-    tasbihTodayTotal++;
-    tasbihCount++;
+    tasbihTodayTotal = tasbihTodayTotal + 1;
+    tasbihCount = tasbihCount + 1;
     if (tasbihCount >= tasbihTarget) {
       tasbihCount = 0;
       return true;
@@ -264,9 +298,10 @@ class AppStore {
     return false;
   }
 
+  /// Reset only the selected dhikr's counts (the UI asks first).
   void resetTasbih() {
-    tasbihCount = 0;
-    tasbihTodayTotal = 0;
+    tasbihCountsByDhikr.remove(tasbihDhikr);
+    tasbihTotalsByDhikr.remove(tasbihDhikr);
   }
 
   // --- Quran reading options ---
@@ -377,12 +412,33 @@ class AppStore {
     widgetInviteDismissed = _prefs.getBool('widgetInviteDismissed') ?? false;
     exactAlarmBannerDismissedAtMillis =
         _prefs.getInt('exactAlarmBannerDismissedAtMillis') ?? 0;
-    tasbihCount = _prefs.getInt('tasbihCount') ?? 0;
+    batteryGuideDismissed = _prefs.getBool('batteryGuideDismissed') ?? false;
     tasbihTarget = (_prefs.getInt('tasbihTarget') ?? 33) == 99 ? 99 : 33;
     tasbihDateKey = _prefs.getString('tasbihDateKey') ?? '';
-    tasbihTodayTotal = _prefs.getInt('tasbihTodayTotal') ?? 0;
-    if (tasbihCount < 0 || tasbihCount >= tasbihTarget) tasbihCount = 0;
-    if (tasbihTodayTotal < 0) tasbihTodayTotal = 0;
+    final savedDhikr = _prefs.getString('tasbihDhikr');
+    tasbihDhikr = tasbihDhikrIds.contains(savedDhikr)
+        ? savedDhikr!
+        : 'subhanallah';
+    tasbihCountsByDhikr = _decodeCountMap(
+      _prefs.getString('tasbihCountsByDhikr'),
+    );
+    tasbihTotalsByDhikr = _decodeCountMap(
+      _prefs.getString('tasbihTotalsByDhikr'),
+    );
+    if (tasbihCountsByDhikr.isEmpty && tasbihTotalsByDhikr.isEmpty) {
+      // Migration: purani ek-ginti wali tasbih SubhanAllah mein rakho.
+      final oldCount = _prefs.getInt('tasbihCount') ?? 0;
+      final oldTotal = _prefs.getInt('tasbihTodayTotal') ?? 0;
+      if (oldCount > 0) tasbihCountsByDhikr['subhanallah'] = oldCount;
+      if (oldTotal > 0) tasbihTotalsByDhikr['subhanallah'] = oldTotal;
+    }
+    tasbihCountsByDhikr.removeWhere(
+      (id, count) =>
+          !tasbihDhikrIds.contains(id) || count < 0 || count >= tasbihTarget,
+    );
+    tasbihTotalsByDhikr.removeWhere(
+      (id, total) => !tasbihDhikrIds.contains(id) || total < 0,
+    );
   }
 
   City get city {
@@ -470,11 +526,33 @@ class AppStore {
         'exactAlarmBannerDismissedAtMillis',
         exactAlarmBannerDismissedAtMillis,
       ),
-      _prefs.setInt('tasbihCount', tasbihCount),
+      _prefs.setBool('batteryGuideDismissed', batteryGuideDismissed),
+      _prefs.setInt('tasbihCount', tasbihCountsByDhikr['subhanallah'] ?? 0),
       _prefs.setInt('tasbihTarget', tasbihTarget),
       _prefs.setString('tasbihDateKey', tasbihDateKey),
-      _prefs.setInt('tasbihTodayTotal', tasbihTodayTotal),
+      _prefs.setInt(
+        'tasbihTodayTotal',
+        tasbihTotalsByDhikr['subhanallah'] ?? 0,
+      ),
+      _prefs.setString('tasbihDhikr', tasbihDhikr),
+      _prefs.setString('tasbihCountsByDhikr', jsonEncode(tasbihCountsByDhikr)),
+      _prefs.setString('tasbihTotalsByDhikr', jsonEncode(tasbihTotalsByDhikr)),
     ]);
+  }
+
+  static Map<String, int> _decodeCountMap(String? raw) {
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return {};
+      return {
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is num)
+            entry.key as String: (entry.value as num).round(),
+      };
+    } catch (_) {
+      return {};
+    }
   }
 
   static Map<String, int> _decodePrayerAdjustments(String? raw) {

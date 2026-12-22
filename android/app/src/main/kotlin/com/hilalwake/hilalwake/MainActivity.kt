@@ -19,7 +19,10 @@ import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.net.Uri
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
@@ -38,6 +41,8 @@ import java.util.TimeZone
 class MainActivity : FlutterActivity() {
     private var azanPlayer: MediaPlayer? = null
     private var pendingResult: MethodChannel.Result? = null
+    private var pendingFileResult: MethodChannel.Result? = null
+    private var pendingSaveText: String? = null
     private var locationListener: LocationListener? = null
     private val handler = Handler(Looper.getMainLooper())
     private var timeoutRunnable: Runnable? = null
@@ -78,12 +83,170 @@ class MainActivity : FlutterActivity() {
                             call.argument<String>("subject")
                         )
                     )
+                    "saveBackupFile" -> saveBackupFile(
+                        call.argument<String>("text"),
+                        call.argument<String>("fileName"),
+                        result
+                    )
+                    "openBackupFile" -> openBackupFile(result)
+                    "isIgnoringBatteryOptimizations" ->
+                        result.success(isIgnoringBatteryOptimizations())
+                    "openBatterySettings" -> result.success(openBatterySettings())
                     else -> result.notImplemented()
                 }
             }
         // Qibla compass heading stream (degrees from north).
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "hilalwake/compass")
             .setStreamHandler(CompassStreamHandler(this))
+    }
+
+
+    /// Battery optimization haalat: true = app exempt hai, azan/alarm
+    /// battery saver se rukne ka khatra kam hai.
+    private fun isIgnoringBatteryOptimizations(): Boolean {
+        return try {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            pm.isIgnoringBatteryOptimizations(packageName)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /// Battery optimization ki system setting kholo taake user
+    /// HilalWake ko "Don't optimize / Unrestricted" kar sake. Pehle
+    /// seedhi battery list, na khule to app ki apni settings page.
+    private fun openBatterySettings(): Boolean {
+        val intents = listOf(
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:$packageName")
+            )
+        )
+        for (intent in intents) {
+            try {
+                startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                // agli koshish
+            }
+        }
+        return false
+    }
+
+    /// Backup ko asal file mein save karo (Android file picker,
+    /// ACTION_CREATE_DOCUMENT): user jagah aur naam khud chunta hai,
+    /// koi storage permission nahi chahiye. Result: "saved" /
+    /// "cancelled" / "error".
+    private fun saveBackupFile(
+        text: String?,
+        fileName: String?,
+        result: MethodChannel.Result
+    ) {
+        if (text.isNullOrEmpty() || pendingFileResult != null) {
+            result.success("error")
+            return
+        }
+        pendingFileResult = result
+        pendingSaveText = text
+        try {
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/json"
+                putExtra(
+                    Intent.EXTRA_TITLE,
+                    if (fileName.isNullOrEmpty()) "hilalwake-backup.json" else fileName
+                )
+            }
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, 4201)
+        } catch (e: Exception) {
+            completeFileResult("error")
+        }
+    }
+
+    /// Backup file chun kar parho (ACTION_OPEN_DOCUMENT). Result map:
+    /// {status: "ok"|"cancelled"|"error", text: String?}.
+    private fun openBackupFile(result: MethodChannel.Result) {
+        if (pendingFileResult != null) {
+            result.success(mapOf("status" to "error", "text" to null))
+            return
+        }
+        pendingFileResult = result
+        try {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+                putExtra(
+                    Intent.EXTRA_MIME_TYPES,
+                    arrayOf("application/json", "text/plain")
+                )
+            }
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, 4202)
+        } catch (e: Exception) {
+            completeFileResult(mapOf("status" to "error", "text" to null))
+        }
+    }
+
+    private fun completeFileResult(value: Any?) {
+        val result = pendingFileResult
+        pendingFileResult = null
+        pendingSaveText = null
+        result?.success(value)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        when (requestCode) {
+            4201 -> {
+                if (resultCode != RESULT_OK || uri == null) {
+                    completeFileResult("cancelled")
+                    return
+                }
+                val text = pendingSaveText
+                try {
+                    contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write((text ?: "").toByteArray(Charsets.UTF_8))
+                    } ?: throw IllegalStateException("no output stream")
+                    completeFileResult("saved")
+                } catch (e: Exception) {
+                    completeFileResult("error")
+                }
+            }
+            4202 -> {
+                if (resultCode != RESULT_OK || uri == null) {
+                    completeFileResult(mapOf("status" to "cancelled", "text" to null))
+                    return
+                }
+                try {
+                    val bytes = contentResolver.openInputStream(uri)?.use { input ->
+                        // Backup chhota hota hai; 5 MB se bari file ghalat hai.
+                        val buffer = ByteArray(5 * 1024 * 1024 + 1)
+                        var total = 0
+                        while (true) {
+                            val read = input.read(buffer, total, buffer.size - total)
+                            if (read < 0) break
+                            total += read
+                            if (total > 5 * 1024 * 1024) {
+                                throw IllegalStateException("file too large")
+                            }
+                        }
+                        buffer.copyOf(total)
+                    } ?: throw IllegalStateException("no input stream")
+                    completeFileResult(
+                        mapOf(
+                            "status" to "ok",
+                            "text" to String(bytes, Charsets.UTF_8)
+                        )
+                    )
+                } catch (e: Exception) {
+                    completeFileResult(mapOf("status" to "error", "text" to null))
+                }
+            }
+        }
     }
 
     /// Open the Android share sheet with plain text (backup export).
@@ -286,6 +449,7 @@ class MainActivity : FlutterActivity() {
         stopAzan()
         // Never leave the Dart side hanging if the activity goes away.
         if (pendingResult != null) completePending(null)
+        if (pendingFileResult != null) completeFileResult("cancelled")
         super.onDestroy()
     }
 }

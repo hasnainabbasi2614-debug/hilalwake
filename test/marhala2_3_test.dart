@@ -68,6 +68,29 @@ void main() {
       expect(store.tasbihTodayTotal, 0);
     });
 
+    test(
+      'har zikr ki ginti alag save hoti hai, reset sirf chuna zikr',
+      () async {
+        final store = await freshStore();
+        store.ensureTasbihDay('2026-12-22');
+        store.incrementTasbih();
+        store.incrementTasbih();
+        store.tasbihDhikr = 'alhamdulillah';
+        store.incrementTasbih();
+        expect(store.tasbihCount, 1);
+        expect(store.tasbihTotalFor('subhanallah'), 2);
+        expect(store.tasbihTodayGrandTotal, 3);
+        store.resetTasbih();
+        expect(store.tasbihTodayTotal, 0);
+        expect(store.tasbihTotalFor('subhanallah'), 2);
+        await store.save();
+        final reloaded = AppStore();
+        await reloaded.load();
+        expect(reloaded.tasbihDhikr, 'alhamdulillah');
+        expect(reloaded.tasbihTotalFor('subhanallah'), 2);
+      },
+    );
+
     test('tasbih/widget/banner flags save-load hote hain', () async {
       final store = await freshStore();
       store
@@ -344,6 +367,10 @@ void main() {
       tester,
       TasbihPage(store: store, onSave: () async => saves++),
     );
+    expect(find.text('SubhanAllah'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('0'), 200);
+    await tester.ensureVisible(find.text('0'));
+    await tester.pump();
     await tester.tap(find.text('0'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -370,7 +397,11 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Backup export karein'));
+    await tester.scrollUntilVisible(
+      find.text('Backup text mein export karein'),
+      200,
+    );
+    await tester.tap(find.text('Backup text mein export karein'));
     await tester.pumpAndSettle();
     expect(find.text('Backup tayyar hai'), findsOneWidget);
     expect(find.text('Copy karein'), findsOneWidget);
@@ -384,7 +415,11 @@ void main() {
       const Bookmark(surah: 36, ayah: 1, page: 440, createdAt: 1),
     ];
     final backupText = exportBackupJson(other);
-    await tester.tap(find.text('Backup import karein'));
+    await tester.scrollUntilVisible(
+      find.text('Backup text import karein'),
+      200,
+    );
+    await tester.tap(find.text('Backup text import karein'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), backupText);
     await tester.tap(find.text('Backup check karein'));
@@ -541,8 +576,8 @@ void _extraTests() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.textContaining('master switch hai'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Backup export karein'), 300);
-    expect(find.text('Backup import karein'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Backup file save karein'), 300);
+    expect(find.text('Backup file se import karein'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

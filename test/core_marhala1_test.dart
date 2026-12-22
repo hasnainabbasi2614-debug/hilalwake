@@ -472,7 +472,7 @@ void main() {
   group('hadith data and rotation', () {
     test('at least 40 year-round + Ramadan pool, all sourced', () {
       expect(yearRoundHadith.length, greaterThanOrEqualTo(40));
-      expect(ramadanHadith.length, 10);
+      expect(ramadanHadith.length, greaterThanOrEqualTo(30));
       expect(ramadanHadith.every((h) => h.isRamadan), isTrue);
       expect(yearRoundHadith.every((h) => !h.isRamadan), isTrue);
       final ids = allHadith.map((h) => h.id).toSet();

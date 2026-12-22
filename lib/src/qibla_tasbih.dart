@@ -464,6 +464,19 @@ class _QiblaPageState extends State<QiblaPage> {
 
 // ---------------------------------------------------------------- Tasbih
 
+/// Dhikr labels for [AppStore.tasbihDhikrIds]: (Arabic, Roman).
+const tasbihDhikrLabels = <String, (String, String)>{
+  'subhanallah': ('سُبْحَانَ ٱللَّٰهِ', 'SubhanAllah'),
+  'alhamdulillah': ('ٱلْحَمْدُ لِلَّٰهِ', 'Alhamdulillah'),
+  'allahu_akbar': ('ٱللَّٰهُ أَكْبَرُ', 'Allahu Akbar'),
+  'astaghfirullah': ('أَسْتَغْفِرُ ٱللَّٰهَ', 'Astaghfirullah'),
+  'la_ilaha_illallah': ('لَا إِلَٰهَ إِلَّا ٱللَّٰهُ', 'La ilaha illallah'),
+  'durood': (
+    'ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ',
+    'Allahumma salli ala Muhammad',
+  ),
+};
+
 class TasbihPage extends StatefulWidget {
   const TasbihPage({super.key, required this.store, required this.onSave});
 
@@ -503,6 +516,41 @@ class _TasbihPageState extends State<TasbihPage> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _confirmReset() async {
+    if (store.tasbihCount == 0 && store.tasbihTodayTotal == 0) return;
+    final label = tasbihDhikrLabels[store.tasbihDhikr]?.$2 ?? '';
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(_l(store, 'Reset count?', 'Ginti reset karein?')),
+        content: Text(
+          _l(
+            store,
+            'Pakka? Today\'s $label count '
+                '(${store.tasbihTodayTotal}) will be cleared. '
+                'Other dhikr counts stay.',
+            'Pakka? Aaj ki $label ginti (${store.tasbihTodayTotal}) '
+                'mit jayegi. Baqi zikr ki ginti waisi hi rahegi.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(_l(store, 'No, keep it', 'Nahi, rehne dein')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(_l(store, 'Yes, reset', 'Haan, reset karein')),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    store.resetTasbih();
+    await widget.onSave();
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final progress = store.tasbihTarget == 0
@@ -535,7 +583,49 @@ class _TasbihPageState extends State<TasbihPage> {
                 height: 1.45,
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final id in AppStore.tasbihDhikrIds)
+                  ChoiceChip(
+                    label: Text(
+                      store.tasbihTotalFor(id) > 0
+                          ? '${tasbihDhikrLabels[id]!.$2} '
+                                '(${store.tasbihTotalFor(id)})'
+                          : tasbihDhikrLabels[id]!.$2,
+                    ),
+                    selected: store.tasbihDhikr == id,
+                    selectedColor: HW.primary,
+                    backgroundColor: HW.surface,
+                    side: const BorderSide(color: HW.border),
+                    labelStyle: TextStyle(
+                      color: store.tasbihDhikr == id ? Colors.white : HW.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    onSelected: (_) async {
+                      store.tasbihDhikr = id;
+                      await widget.onSave();
+                      if (mounted) setState(() {});
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Center(
+              child: Text(
+                tasbihDhikrLabels[store.tasbihDhikr]!.$1,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  color: HW.primaryDark,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
+                  height: 1.4,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
             Center(
               child: Semantics(
                 button: true,
@@ -600,8 +690,12 @@ class _TasbihPageState extends State<TasbihPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${_l(store, 'Today total', 'Aaj ki kul ginti')}: '
-                    '${store.tasbihTodayTotal}',
+                    '${_l(store, 'Today', 'Aaj')} '
+                    '${tasbihDhikrLabels[store.tasbihDhikr]!.$2}: '
+                    '${store.tasbihTodayTotal}'
+                    '  •  '
+                    '${_l(store, 'All dhikr', 'Kul zikr')}: '
+                    '${store.tasbihTodayGrandTotal}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: HW.ink,
@@ -653,11 +747,7 @@ class _TasbihPageState extends State<TasbihPage> {
                     label: Text(
                       _l(store, 'Reset count', 'Ginti dobara shuru karein'),
                     ),
-                    onPressed: () async {
-                      store.resetTasbih();
-                      await widget.onSave();
-                      if (mounted) setState(() {});
-                    },
+                    onPressed: _confirmReset,
                   ),
                 ],
               ),

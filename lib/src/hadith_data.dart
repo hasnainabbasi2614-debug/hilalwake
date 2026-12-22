@@ -7,9 +7,9 @@
 /// show English with a note (handled by the UI).
 ///
 /// Two pools:
-///  * [yearRoundHadith] — 50 ahadith for the whole year.
-///  * [ramadanHadith] — the Ramadan/fasting ahadith (isRamadan: true),
-///    shown first during Ramadan.
+///  * [yearRoundHadith] — 60 ahadith for the whole year.
+///  * [ramadanHadith] — 30 Ramadan/fasting ahadith (isRamadan: true),
+///    shown first during Ramadan, one for each day of the month.
 /// [ramadanAyat] is a Quranic verse, clearly flagged isQuranVerse so
 /// it is never presented as a hadith.
 class HadithEntry {
@@ -79,7 +79,7 @@ HadithEntry hadithOfTheDay(DateTime date, {bool isRamadan = false}) =>
 /// All ahadith (year-round + Ramadan), excluding the Quranic verse.
 List<HadithEntry> get allHadith => [...yearRoundHadith, ...ramadanHadith];
 
-/// 50 authentic ahadith for the whole year — Sahih al-Bukhari /
+/// 60 authentic ahadith for the whole year — Sahih al-Bukhari /
 /// Sahih Muslim only, famous short wordings with references.
 const yearRoundHadith = <HadithEntry>[
   HadithEntry(
@@ -899,10 +899,246 @@ const yearRoundHadith = <HadithEntry>[
     narratorEn: 'Narrated by Abu Hurairah (RA)',
     narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
   ),
+  HadithEntry(
+    id: 'halal_haram_clear',
+    titleEn: 'The lawful and unlawful are clear',
+    titleUr: 'Halal wazeh hai aur haram bhi wazeh',
+    arabic:
+        'إِنَّ الْحَلَالَ بَيِّنٌ وَإِنَّ الْحَرَامَ بَيِّنٌ وَبَيْنَهُمَا '
+        'مُشْتَبِهَاتٌ لَا يَعْلَمُهُنَّ كَثِيرٌ مِنَ النَّاسِ فَمَنِ اتَّقَى '
+        'الشُّبُهَاتِ فَقَدِ اسْتَبْرَأَ لِدِينِهِ وَعِرْضِهِ... أَلَا وَإِنَّ '
+        'فِي الْجَسَدِ مُضْغَةً إِذَا صَلَحَتْ صَلَحَ الْجَسَدُ كُلُّهُ '
+        'وَإِذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ أَلَا وَهِيَ الْقَلْبُ',
+    en:
+        'The lawful is clear and the unlawful is clear, and between '
+        'them are doubtful matters that many people do not know. '
+        'Whoever avoids the doubtful matters has protected his '
+        'religion and his honour... Truly, in the body there is a '
+        'piece of flesh: if it is sound, the whole body is sound, '
+        'and if it is corrupt, the whole body is corrupt. Truly, it '
+        'is the heart.',
+    ur:
+        'Halal wazeh hai aur haram bhi wazeh hai, aur in dono ke '
+        'darmiyan kuch mushtabah (shak wali) cheezein hain jinhein '
+        'aksar log nahi jante. Jo shak wali cheezon se bacha, us ne '
+        'apne deen aur apni izzat ko bacha liya... Khabardar! Jism '
+        'mein gosht ka ek tukda hai: agar woh durust ho to saara '
+        'jism durust ho jata hai, aur agar woh bigad jaye to saara '
+        'jism bigad jata hai. Khabardar! Woh dil hai.',
+    reference: 'Sahih al-Bukhari 52 • Sahih Muslim 1599',
+    narratorEn: 'Narrated by an-Nu\'man ibn Bashir (RA)',
+    narratorUr: 'Ravi: Hazrat Numan bin Bashir (RA)',
+  ),
+  HadithEntry(
+    id: 'no_shame',
+    titleEn: 'If you feel no shame, do as you wish',
+    titleUr: 'Jab haya na rahe to jo chaho karo',
+    arabic:
+        'إِنَّ مِمَّا أَدْرَكَ النَّاسُ مِنْ كَلَامِ النُّبُوَّةِ الْأُولَى '
+        'إِذَا لَمْ تَسْتَحِي فَاصْنَعْ مَا شِئْتَ',
+    en:
+        'Among the words of the earliest prophethood that people '
+        'have preserved is: "If you feel no shame, then do as you '
+        'wish."',
+    ur:
+        'Pehli nabuwwat ke kalam mein se jo baat logon tak pohanchi '
+        'hai, un mein se ek yeh hai: "Jab tumhein haya na rahe to '
+        'jo chaho karo."',
+    reference: 'Sahih al-Bukhari 6120',
+    narratorEn: 'Narrated by Abu Masud (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Masood (RA)',
+  ),
+  HadithEntry(
+    id: 'cheerful_face',
+    titleEn: 'Do not belittle any good deed',
+    titleUr: 'Kisi neki ko haqeer na samjho',
+    arabic:
+        'لَا تَحْقِرَنَّ مِنَ الْمَعْرُوفِ شَيْئًا وَلَوْ أَنْ تَلْقَى '
+        'أَخَاكَ بِوَجْهٍ طَلْقٍ',
+    en:
+        'Do not belittle any good deed, even meeting your brother '
+        'with a cheerful face.',
+    ur:
+        'Kisi bhi neki ko haqeer na samjho, chahe woh apne bhai se '
+        'khule aur muskurate chehre ke saath milna hi kyun na ho.',
+    reference: 'Sahih Muslim 2626',
+    narratorEn: 'Narrated by Abu Dharr (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Zar (RA)',
+  ),
+  HadithEntry(
+    id: 'righteousness_character',
+    titleEn: 'Righteousness is good character',
+    titleUr: 'Neki ache akhlaq ka naam hai',
+    arabic:
+        'الْبِرُّ حُسْنُ الْخُلُقِ، وَالْإِثْمُ مَا حَاكَ فِي صَدْرِكَ '
+        'وَكَرِهْتَ أَنْ يَطَّلِعَ عَلَيْهِ النَّاسُ',
+    en:
+        'Righteousness is good character, and sin is what wavers '
+        'in your chest and you dislike people finding out about it.',
+    ur:
+        'Neki ache akhlaq ka naam hai, aur gunah woh hai jo '
+        'tumhare seene mein khatke aur tumhein napasand ho ke log '
+        'us par muttala hon.',
+    reference: 'Sahih Muslim 2553',
+    narratorEn: 'Narrated by an-Nawwas ibn Sam\'an (RA)',
+    narratorUr: 'Ravi: Hazrat Nawwas bin Saman (RA)',
+  ),
+  HadithEntry(
+    id: 'understanding_religion',
+    titleEn: 'Understanding of the religion',
+    titleUr: 'Deen ki samajh Allah ki bhalai hai',
+    arabic: 'مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ',
+    en:
+        'Whoever Allah wishes good for, He grants him understanding '
+        'of the religion.',
+    ur:
+        'Allah jis ke saath bhalai ka irada farmata hai, use deen '
+        'ki samajh ata farma deta hai.',
+    reference: 'Sahih al-Bukhari 71 • Sahih Muslim 1037',
+    narratorEn: 'Narrated by Muawiya ibn Abi Sufyan (RA)',
+    narratorUr: 'Ravi: Hazrat Muawiya bin Abi Sufyan (RA)',
+  ),
+  HadithEntry(
+    id: 'spread_salam',
+    titleEn: 'Spread salam among yourselves',
+    titleUr: 'Aapas mein salam aam karo',
+    arabic:
+        'لَا تَدْخُلُونَ الْجَنَّةَ حَتَّى تُؤْمِنُوا، وَلَا تُؤْمِنُوا '
+        'حَتَّى تَحَابُّوا، أَوَلَا أَدُلُّكُمْ عَلَى شَيْءٍ إِذَا '
+        'فَعَلْتُمُوهُ تَحَابَبْتُمْ؟ أَفْشُوا السَّلَامَ بَيْنَكُمْ',
+    en:
+        'You will not enter Paradise until you believe, and you '
+        'will not (truly) believe until you love one another. Shall '
+        'I not tell you of something which, if you do it, you will '
+        'love one another? Spread salam among yourselves.',
+    ur:
+        'Tum Jannat mein dakhil nahi hoge jab tak iman na lao, aur '
+        'tum (kamil) momin nahi hoge jab tak aapas mein mohabbat na '
+        'karo. Kya main tumhein woh cheez na bataon jis par amal '
+        'karne se tum aapas mein mohabbat karne lago ge? Aapas mein '
+        'salam aam karo.',
+    reference: 'Sahih Muslim 54',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'orphan_sponsor',
+    titleEn: 'The one who cares for an orphan',
+    titleUr: 'Yateem ki kafalat karne wala',
+    arabic: 'أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا',
+    en:
+        '"I and the one who cares for an orphan will be in Paradise '
+        'like this," and he ﷺ joined his index and middle fingers '
+        'together.',
+    ur:
+        '"Main aur yateem ki kafalat karne wala Jannat mein is '
+        'tarah honge," aur Aap ﷺ ne shahadat wali aur darmiyani '
+        'ungli ko mila kar ishara farmaya.',
+    reference: 'Sahih al-Bukhari 6005',
+    narratorEn: 'Narrated by Sahl ibn Sa\'d (RA)',
+    narratorUr: 'Ravi: Hazrat Sahl bin Sa\'d (RA)',
+  ),
+  HadithEntry(
+    id: 'believers_one_body',
+    titleEn: 'Believers are like one body',
+    titleUr: 'Momin ek jism ki tarah hain',
+    arabic:
+        'تَرَى الْمُؤْمِنِينَ فِي تَرَاحُمِهِمْ وَتَوَادِّهِمْ '
+        'وَتَعَاطُفِهِمْ كَمَثَلِ الْجَسَدِ إِذَا اشْتَكَى عُضْوًا '
+        'تَدَاعَى لَهُ سَائِرُ جَسَدِهِ بِالسَّهَرِ وَالْحُمَّى',
+    en:
+        'You see the believers in their mutual mercy, love and '
+        'compassion like one body: when one limb suffers, the '
+        'whole body responds with sleeplessness and fever.',
+    ur:
+        'Tum mominon ko aapas ki rehmat, mohabbat aur hamdardi '
+        'mein ek jism ki tarah dekho ge: jab jism ka ek hissa '
+        'takleef mein hota hai to saara jism be-khwabi aur bukhar '
+        'ke saath us ka saath deta hai.',
+    reference: 'Sahih al-Bukhari 6011 • Sahih Muslim 2586',
+    narratorEn: 'Narrated by an-Nu\'man ibn Bashir (RA)',
+    narratorUr: 'Ravi: Hazrat Numan bin Bashir (RA)',
+  ),
+  HadithEntry(
+    id: 'salawat_ten',
+    titleEn: 'One salawat, ten blessings',
+    titleUr: 'Ek durood par das rehmatein',
+    arabic: 'مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا',
+    en:
+        'Whoever sends blessings upon me once, Allah sends '
+        'blessings upon him ten times.',
+    ur:
+        'Jo shakhs mujh par ek baar durood bhejta hai, Allah us '
+        'par das baar rehmat bhejta hai.',
+    reference: 'Sahih Muslim 408',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'sayyid_istighfar',
+    titleEn: 'Sayyidul Istighfar, the best seeking of forgiveness',
+    titleUr: 'Sayyidul Istighfar: maghfirat ki behtareen dua',
+    arabic:
+        'سَيِّدُ الِاسْتِغْفَارِ أَنْ تَقُولَ: اللَّهُمَّ أَنْتَ رَبِّي '
+        'لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا '
+        'عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ '
+        'مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ لَكَ '
+        'بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا '
+        'أَنْتَ',
+    en:
+        'The best way of seeking forgiveness is to say: "O Allah, '
+        'You are my Lord, there is no god but You. You created me '
+        'and I am Your servant, and I keep Your covenant and '
+        'promise as much as I can. I seek refuge in You from the '
+        'evil of what I have done. I acknowledge Your blessing upon '
+        'me and I acknowledge my sin, so forgive me, for none '
+        'forgives sins but You." Whoever says it in the day with '
+        'certainty and dies before evening is among the people of '
+        'Paradise, and likewise whoever says it at night and dies '
+        'before morning.',
+    ur:
+        'Maghfirat maangne ka sab se behtar tareeqa yeh kehna hai: '
+        '"Aye Allah! Tu mera Rab hai, tere siwa koi mabood nahi. '
+        'Tu ne mujhe paida kiya aur main tera banda hoon, aur main '
+        'apni taaqat bhar tere ahd aur waade par qaim hoon. Main '
+        'apne kiye hue (gunahon) ke shar se teri panah maangta '
+        'hoon. Main mujh par teri nemat ka iqrar karta hoon aur '
+        'apne gunah ka bhi iqrar karta hoon, pas mujhe bakhsh de, '
+        'kyunke tere siwa koi gunahon ko nahi bakhshta." Jo shakhs '
+        'din mein yaqeen ke saath yeh kahe aur shaam se pehle mar '
+        'jaye, woh Jannat walon mein se hoga; aur jo raat mein '
+        'kahe aur subah se pehle mar jaye, woh bhi Jannat walon '
+        'mein se hoga.',
+    reference: 'Sahih al-Bukhari 6306',
+    narratorEn: 'Narrated by Shaddad ibn Aws (RA)',
+    narratorUr: 'Ravi: Hazrat Shaddad bin Aws (RA)',
+  ),
+  HadithEntry(
+    id: 'convey_one_verse',
+    titleEn: 'Convey from me, even one verse',
+    titleUr: 'Meri taraf se pohanchao, ek ayat hi sahi',
+    arabic:
+        'بَلِّغُوا عَنِّي وَلَوْ آيَةً، وَحَدِّثُوا عَنْ بَنِي '
+        'إِسْرَائِيلَ وَلَا حَرَجَ، وَمَنْ كَذَبَ عَلَيَّ مُتَعَمِّدًا '
+        'فَلْيَتَبَوَّأْ مَقْعَدَهُ مِنَ النَّارِ',
+    en:
+        'Convey from me, even if only one verse; and narrate from '
+        'Bani Israel, there is no harm in that. And whoever '
+        'deliberately lies about me, let him take his seat in the '
+        'Fire.',
+    ur:
+        'Meri taraf se (deen ki baat) pohanchao, chahe ek ayat hi '
+        'ho; aur Bani Israel ki baatein bayan karne mein koi harj '
+        'nahi. Aur jo shakhs jaan boojh kar mujh par jhoot bandhe, '
+        'woh apna thikana Aag mein bana le.',
+    reference: 'Sahih al-Bukhari 3461',
+    narratorEn: 'Narrated by Abdullah ibn Amr (RA)',
+    narratorUr: 'Ravi: Hazrat Abdullah bin Amr (RA)',
+  ),
 ];
 
-/// Ramadan/fasting ahadith (moved from the Ramadan page) — shown
-/// first during Ramadan; each is flagged isRamadan.
+/// 30 Ramadan/fasting ahadith — shown first during Ramadan, one
+/// for each day of the month; each is flagged isRamadan.
 const ramadanHadith = <HadithEntry>[
   HadithEntry(
     id: 'ramadan_faith',
@@ -1067,6 +1303,372 @@ const ramadanHadith = <HadithEntry>[
         'siwaye roze ke; roza mere liye hai aur main khud is ka '
         'badla dunga."',
     reference: 'Sahih al-Bukhari 1904 (also 7492) • Sahih Muslim 1151',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_qiyam',
+    isRamadan: true,
+    titleEn: 'Standing in prayer in Ramadan nights',
+    titleUr: 'Ramadan ki raaton mein qiyam',
+    arabic: 'مَنْ قَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ',
+    en:
+        'Whoever stands in prayer during the nights of Ramadan out '
+        'of faith and hoping for reward, his previous sins will be '
+        'forgiven.',
+    ur:
+        'Jo Ramadan ki raaton mein iman aur ihtisab (sawab ki '
+        'umeed) ke saath qiyam kare, us ke pichhle gunah maaf kar '
+        'diye jate hain.',
+    reference: 'Sahih al-Bukhari 37 • Sahih Muslim 759',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_qiyam_laylatul_qadr',
+    isRamadan: true,
+    titleEn: 'Standing on Laylatul Qadr',
+    titleUr: 'Laylatul Qadr mein qiyam',
+    arabic: 'مَنْ قَامَ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ',
+    en:
+        'Whoever stands in prayer on Laylatul Qadr out of faith '
+        'and hoping for reward, his previous sins will be forgiven.',
+    ur:
+        'Jo Laylatul Qadr mein iman aur ihtisab (sawab ki umeed) '
+        'ke saath qiyam kare, us ke pichhle gunah maaf kar diye '
+        'jate hain.',
+    reference: 'Sahih al-Bukhari 35 • Sahih Muslim 760',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_rayyan',
+    isRamadan: true,
+    titleEn: 'Ar-Rayyan, the gate for those who fast',
+    titleUr: 'Rayyan: roze-daaron ka darwaza',
+    arabic: 'إِنَّ فِي الْجَنَّةِ بَابًا يُقَالُ لَهُ الرَّيَّانُ يَدْخُلُ مِنْهُ الصَّائِمُونَ يَوْمَ الْقِيَامَةِ لَا يَدْخُلُ مِنْهُ أَحَدٌ غَيْرُهُمْ',
+    en:
+        'In Paradise there is a gate called Ar-Rayyan, through '
+        'which those who fast will enter on the Day of '
+        'Resurrection; no one else will enter through it.',
+    ur:
+        'Jannat mein ek darwaza hai jis ka naam Rayyan hai, Qayamat '
+        'ke din us se roze-daar dakhil honge; un ke siwa koi us se '
+        'dakhil nahi hoga.',
+    reference: 'Sahih al-Bukhari 1896 • Sahih Muslim 1152',
+    narratorEn: 'Narrated by Sahl ibn Sa\'d (RA)',
+    narratorUr: 'Ravi: Hazrat Sahl bin Sa\'d (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_sight_crescent',
+    isRamadan: true,
+    titleEn: 'Fast on sighting the crescent',
+    titleUr: 'Chand dekh kar roza rakho',
+    arabic: 'صُومُوا لِرُؤْيَتِهِ وَأَفْطِرُوا لِرُؤْيَتِهِ فَإِنْ غُبِّيَ عَلَيْكُمْ فَأَكْمِلُوا عِدَّةَ شَعْبَانَ ثَلَاثِينَ',
+    en:
+        'Fast on sighting it (the crescent of Ramadan) and break '
+        'the fast on sighting it (the crescent of Shawwal); if it '
+        'is obscured from you, complete thirty days of Sha\'ban.',
+    ur:
+        'Chand dekh kar roza rakho aur chand dekh kar hi iftar '
+        '(Eid) karo; agar chand tum par poshida rahe (nazar na '
+        'aaye) to Sha\'ban ke tees din poore karo.',
+    reference: 'Sahih al-Bukhari 1909 • Sahih Muslim 1081',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_do_not_precede',
+    isRamadan: true,
+    titleEn: 'Do not fast a day or two before Ramadan',
+    titleUr: 'Ramadan se ek do din pehle roza na rakho',
+    arabic: 'لَا تَقَدَّمُوا رَمَضَانَ بِصَوْمِ يَوْمٍ وَلَا يَوْمَيْنِ إِلَّا رَجُلٌ كَانَ يَصُومُ صَوْمًا فَلْيَصُمْهُ',
+    en:
+        'Do not precede Ramadan by fasting one or two days before '
+        'it, unless a man has a regular fast he keeps; then let '
+        'him fast that day.',
+    ur:
+        'Ramadan se pehle ek ya do din ka roza rakh kar us se aage '
+        'na badho, siwaye us shakhs ke jo aam taur par us din roza '
+        'rakhta ho; woh us din roza rakh le.',
+    reference: 'Sahih al-Bukhari 1914 • Sahih Muslim 1082',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_forgetful_eating',
+    isRamadan: true,
+    titleEn: 'Eating forgetfully while fasting',
+    titleUr: 'Bhool kar kha pee lena',
+    arabic: 'مَنْ نَسِيَ وَهُوَ صَائِمٌ فَأَكَلَ أَوْ شَرِبَ فَلْيُتِمَّ صَوْمَهُ فَإِنَّمَا أَطْعَمَهُ اللَّهُ وَسَقَاهُ',
+    en:
+        'Whoever forgets that he is fasting and eats or drinks, '
+        'let him complete his fast, for it was Allah who fed him '
+        'and gave him drink.',
+    ur:
+        'Jo bhool jaye ke woh roze se hai aur kha pee le, woh apna '
+        'roza poora kare, kyunke use Allah ne khilaya aur pilaya '
+        'hai.',
+    reference: 'Sahih al-Bukhari 1933 • Sahih Muslim 1155',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_sehri_difference',
+    isRamadan: true,
+    titleEn: 'Sehri distinguishes our fast',
+    titleUr: 'Sehri hamare roze ki pehchan hai',
+    arabic: 'فَصْلُ مَا بَيْنَ صِيَامِنَا وَصِيَامِ أَهْلِ الْكِتَابِ أَكْلَةُ السَّحَرِ',
+    en:
+        'The difference between our fasting and the fasting of the '
+        'People of the Book is the pre-dawn meal (Sehri).',
+    ur:
+        'Hamare roze aur Ahl-e-Kitab ke roze ke darmiyan farq '
+        'sehri ka khana hai.',
+    reference: 'Sahih Muslim 1096',
+    narratorEn: 'Narrated by Amr ibn al-As (RA)',
+    narratorUr: 'Ravi: Hazrat Amr bin Aas (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_iftar_sunset',
+    isRamadan: true,
+    titleEn: 'Iftar is at sunset',
+    titleUr: 'Sooraj ghuroob hote hi iftar ka waqt',
+    arabic: 'إِذَا أَقْبَلَ اللَّيْلُ مِنْ هَا هُنَا وَأَدْبَرَ النَّهَارُ مِنْ هَا هُنَا وَغَرَبَتِ الشَّمْسُ فَقَدْ أَفْطَرَ الصَّائِمُ',
+    en:
+        'When night approaches from this side, day departs from '
+        'that side and the sun sets, the fasting person has '
+        'reached the time to break his fast.',
+    ur:
+        'Jab raat is taraf se aa jaye, din us taraf se chala jaye '
+        'aur sooraj ghuroob ho jaye, to roze-daar ke iftar ka waqt '
+        'aa gaya.',
+    reference: 'Sahih al-Bukhari 1954 • Sahih Muslim 1100',
+    narratorEn: 'Narrated by Umar ibn al-Khattab (RA)',
+    narratorUr: 'Ravi: Hazrat Umar bin Khattab (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_bilal_adhan',
+    isRamadan: true,
+    titleEn: 'The adhan of Bilal and Sehri',
+    titleUr: 'Hazrat Bilal ki azan aur sehri',
+    arabic: 'لَا يَمْنَعَنَّ أَحَدَكُمْ أَذَانُ بِلَالٍ مِنْ سَحُورِهِ فَإِنَّهُ يُؤَذِّنُ بِلَيْلٍ لِيَرْجِعَ قَائِمَكُمْ وَلِيُنَبِّهَ نَائِمَكُمْ',
+    en:
+        'Let not the adhan of Bilal stop any of you from his '
+        'Sehri, for he calls the adhan at night so that the one '
+        'praying may return (to eat) and the one sleeping may wake.',
+    ur:
+        'Bilal ki azan tum mein se kisi ko sehri se na roke, '
+        'kyunke woh raat mein azan dete hain taake namaz padhne '
+        'wala (sehri ke liye) wapas aa jaye aur sone wala jaag '
+        'jaye.',
+    reference: 'Sahih al-Bukhari 621 • Sahih Muslim 1093',
+    narratorEn: 'Narrated by Abdullah ibn Masud (RA)',
+    narratorUr: 'Ravi: Hazrat Abdullah bin Masood (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_itikaf',
+    isRamadan: true,
+    titleEn: 'Itikaf in the last ten days',
+    titleUr: 'Aakhri das dinon mein itikaf',
+    arabic: 'كَانَ النَّبِيُّ يَعْتَكِفُ الْعَشْرَ الْأَوَاخِرَ مِنْ رَمَضَانَ حَتَّى تَوَفَّاهُ اللَّهُ ثُمَّ اعْتَكَفَ أَزْوَاجُهُ مِنْ بَعْدِهِ',
+    en:
+        'The Prophet ﷺ used to observe itikaf in the last ten days '
+        'of Ramadan until Allah took him; then his wives observed '
+        'itikaf after him.',
+    ur:
+        'Nabi ﷺ Ramadan ke aakhri das dinon mein itikaf farmate '
+        'rahe yahan tak ke Allah ne Aap ko wafat di; phir Aap ki '
+        'azwaj-e-mutahharat Aap ke baad itikaf karti raheen.',
+    reference: 'Sahih al-Bukhari 2026 • Sahih Muslim 1172',
+    narratorEn: 'Narrated by Aisha (RA)',
+    narratorUr: 'Ravi: Hazrat Aisha (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_last_ten',
+    isRamadan: true,
+    titleEn: 'The last ten nights',
+    titleUr: 'Aakhri das raatein',
+    arabic: 'كَانَ النَّبِيُّ إِذَا دَخَلَ الْعَشْرُ شَدَّ مِئْزَرَهُ وَأَحْيَا لَيْلَهُ وَأَيْقَظَ أَهْلَهُ',
+    en:
+        'When the last ten (nights of Ramadan) began, the Prophet '
+        'ﷺ would tighten his waist-wrapper (strive hard in '
+        'worship), spend the night in worship and wake his family.',
+    ur:
+        'Jab (Ramadan ke) aakhri das din shuru hote to Nabi ﷺ '
+        'kamar kas lete (ibadat mein khoob mehnat farmate), raat '
+        'ibadat mein guzarte aur apne ghar walon ko jagate.',
+    reference: 'Sahih al-Bukhari 2024 • Sahih Muslim 1174',
+    narratorEn: 'Narrated by Aisha (RA)',
+    narratorUr: 'Ravi: Hazrat Aisha (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_six_shawwal',
+    isRamadan: true,
+    titleEn: 'Six fasts of Shawwal',
+    titleUr: 'Shawwal ke chhe roze',
+    arabic: 'مَنْ صَامَ رَمَضَانَ ثُمَّ أَتْبَعَهُ سِتًّا مِنْ شَوَّالٍ كَانَ كَصِيَامِ الدَّهْرِ',
+    en:
+        'Whoever fasts Ramadan and then follows it with six days '
+        'of Shawwal, it is as if he fasted the whole year.',
+    ur:
+        'Jo Ramadan ke roze rakhe, phir us ke baad Shawwal ke chhe '
+        'roze rakhe, woh aisa hai jaise us ne saara saal roze '
+        'rakhe.',
+    reference: 'Sahih Muslim 1164',
+    narratorEn: 'Narrated by Abu Ayyub al-Ansari (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Ayyub Ansari (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_to_ramadan',
+    isRamadan: true,
+    titleEn: 'Ramadan to Ramadan is an expiation',
+    titleUr: 'Ramadan se Ramadan tak kaffara hai',
+    arabic: 'الصَّلَوَاتُ الْخَمْسُ وَالْجُمُعَةُ إِلَى الْجُمُعَةِ وَرَمَضَانُ إِلَى رَمَضَانَ مُكَفِّرَاتٌ مَا بَيْنَهُنَّ إِذَا اجْتَنَبَ الْكَبَائِرَ',
+    en:
+        'The five prayers, one Friday to the next Friday, and one '
+        'Ramadan to the next Ramadan are expiations for what is '
+        'between them, so long as major sins are avoided.',
+    ur:
+        'Paanch namazein, ek Jumma se doosre Jumma tak aur ek '
+        'Ramadan se doosre Ramadan tak, darmiyan ke gunahon ka '
+        'kaffara hain, jab kabeera gunahon se bacha jaye.',
+    reference: 'Sahih Muslim 233',
+    narratorEn: 'Narrated by Abu Hurairah (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_generosity',
+    isRamadan: true,
+    titleEn: 'The Prophet\'s generosity in Ramadan',
+    titleUr: 'Ramadan mein Nabi ﷺ ki sakhawat',
+    arabic: 'كَانَ النَّبِيُّ أَجْوَدَ النَّاسِ بِالْخَيْرِ وَكَانَ أَجْوَدُ مَا يَكُونُ فِي رَمَضَانَ حِينَ يَلْقَاهُ جِبْرِيلُ وَكَانَ جِبْرِيلُ يَلْقَاهُ كُلَّ لَيْلَةٍ فِي رَمَضَانَ حَتَّى يَنْسَلِخَ يَعْرِضُ عَلَيْهِ النَّبِيُّ الْقُرْآنَ فَإِذَا لَقِيَهُ جِبْرِيلُ كَانَ أَجْوَدَ بِالْخَيْرِ مِنَ الرِّيحِ الْمُرْسَلَةِ',
+    en:
+        'The Prophet ﷺ was the most generous of people in doing '
+        'good, and he was most generous in Ramadan when Jibreel '
+        'met him. Jibreel met him every night of Ramadan until it '
+        'ended, and the Prophet ﷺ recited the Quran to him; when '
+        'Jibreel met him, he was more generous in doing good than '
+        'the blowing wind.',
+    ur:
+        'Nabi ﷺ bhalai mein sab logon se zyada sakhi thay, aur '
+        'Ramadan mein sab se zyada sakhawat farmate jab Hazrat '
+        'Jibreel (AS) Aap se milte. Hazrat Jibreel (AS) Ramadan ki '
+        'har raat Aap se milte yahan tak ke Ramadan khatam ho '
+        'jata, aur Nabi ﷺ unhein Quran sunate; jab Hazrat Jibreel '
+        '(AS) Aap se milte to Aap bhalai mein tez hawa se bhi '
+        'zyada sakhi ho jate.',
+    reference: 'Sahih al-Bukhari 1902 • Sahih Muslim 2308',
+    narratorEn: 'Narrated by Ibn Abbas (RA)',
+    narratorUr: 'Ravi: Hazrat Ibn Abbas (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_taraweeh_congregation',
+    isRamadan: true,
+    titleEn: 'Taraweeh in congregation',
+    titleUr: 'Jamaat ke saath Taraweeh',
+    arabic: 'أَمَّا بَعْدُ فَإِنَّهُ لَمْ يَخْفَ عَلَيَّ مَكَانُكُمْ وَلَكِنِّي خَشِيتُ أَنْ تُفْرَضَ عَلَيْكُمْ فَتَعْجِزُوا عَنْهَا',
+    en:
+        'In Ramadan the Prophet ﷺ prayed in the mosque at night '
+        'and people prayed behind him; on the fourth night he did '
+        'not come out, and in the morning he said: "Your presence '
+        'was not hidden from me, but I feared that it (this night '
+        'prayer) might be made obligatory upon you and you would '
+        'be unable to do it."',
+    ur:
+        'Ramadan mein Nabi ﷺ ne raat ko masjid mein namaz padhi '
+        'aur logon ne Aap ke peeche namaz padhi; chauthi raat Aap '
+        'bahar na aaye, aur subah farmaya: "Tumhari maujoodgi mujh '
+        'se poshida nahi thi, lekin mujhe andesha hua ke yeh '
+        '(raat ki namaz) tum par farz kar di jayegi aur tum use '
+        'ada na kar sako ge."',
+    reference: 'Sahih al-Bukhari 2012 • Sahih Muslim 761',
+    narratorEn: 'Narrated by Aisha (RA)',
+    narratorUr: 'Ravi: Hazrat Aisha (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_two_eid_months',
+    isRamadan: true,
+    titleEn: 'The two months of Eid do not decrease',
+    titleUr: 'Eid ke do mahine kam nahi hote',
+    arabic:
+        'شَهْرَانِ لَا يَنْقُصَانِ شَهْرَا عِيدٍ رَمَضَانُ وَذُو الْحِجَّةِ',
+    en:
+        'Two months do not decrease (in reward): the two months '
+        'of Eid, Ramadan and Dhul-Hijjah.',
+    ur:
+        'Do mahine (sawab mein) kam nahi hote: Eid ke do mahine, '
+        'Ramadan aur Zul-Hajj.',
+    reference: 'Sahih al-Bukhari 1912 • Sahih Muslim 1089',
+    narratorEn: 'Narrated by Abu Bakra (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Bakra (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_deceased_fast',
+    isRamadan: true,
+    titleEn: 'Fasts owed by one who died',
+    titleUr: 'Marne wale ke zimme roze',
+    arabic: 'مَنْ مَاتَ وَعَلَيْهِ صِيَامٌ صَامَ عَنْهُ وَلِيُّهُ',
+    en:
+        'Whoever dies while fasts are still owed by him, his '
+        'guardian (heir) should fast on his behalf.',
+    ur:
+        'Jo shakhs is haal mein mar jaye ke us ke zimme roze hon, '
+        'us ka wali (waris) us ki taraf se roze rakhe.',
+    reference: 'Sahih al-Bukhari 1952 • Sahih Muslim 1147',
+    narratorEn: 'Narrated by Aisha (RA)',
+    narratorUr: 'Ravi: Hazrat Aisha (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_fast_for_allah',
+    isRamadan: true,
+    titleEn: 'One day of fasting for Allah',
+    titleUr: 'Allah ke liye ek din ka roza',
+    arabic: 'مَنْ صَامَ يَوْمًا فِي سَبِيلِ اللَّهِ بَعَّدَ اللَّهُ وَجْهَهُ عَنِ النَّارِ سَبْعِينَ خَرِيفًا',
+    en:
+        'Whoever fasts one day in the path of Allah, Allah will '
+        'distance his face from the Fire by seventy years.',
+    ur:
+        'Jo shakhs Allah ki raah mein ek din roza rakhe, Allah us '
+        'ke chehre ko Aag se sattar saal ki doori par kar dega.',
+    reference: 'Sahih al-Bukhari 2840 • Sahih Muslim 1153',
+    narratorEn: 'Narrated by Abu Sa\'id al-Khudri (RA)',
+    narratorUr: 'Ravi: Hazrat Abu Saeed Khudri (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_only_complete_month',
+    isRamadan: true,
+    titleEn: 'A complete month only in Ramadan; most in Sha\'ban',
+    titleUr: 'Poora mahina sirf Ramadan; Sha\'ban mein sab se zyada roze',
+    arabic: 'فَمَا رَأَيْتُ رَسُولَ اللَّهِ اسْتَكْمَلَ صِيَامَ شَهْرٍ إِلَّا رَمَضَانَ وَمَا رَأَيْتُهُ أَكْثَرَ صِيَامًا مِنْهُ فِي شَعْبَانَ',
+    en:
+        'I never saw the Messenger of Allah ﷺ complete the '
+        'fasting of a whole month except Ramadan, and I never saw '
+        'him fast more in any month than in Sha\'ban.',
+    ur:
+        'Main ne Rasool Allah ﷺ ko kabhi kisi mahine ke roze '
+        'poore karte nahi dekha siwaye Ramadan ke, aur main ne '
+        'Aap ko kisi mahine mein Sha\'ban se zyada roze rakhte '
+        'nahi dekha.',
+    reference: 'Sahih al-Bukhari 1969 • Sahih Muslim 1156',
+    narratorEn: 'Narrated by Aisha (RA)',
+    narratorUr: 'Ravi: Hazrat Aisha (RA)',
+  ),
+  HadithEntry(
+    id: 'ramadan_best_fast_muharram',
+    isRamadan: true,
+    titleEn: 'Best fasting after Ramadan: Muharram',
+    titleUr: 'Ramadan ke baad behtareen roze Muharram mein',
+    arabic: 'أَفْضَلُ الصِّيَامِ بَعْدَ رَمَضَانَ شَهْرُ اللَّهِ الْمُحَرَّمُ وَأَفْضَلُ الصَّلَاةِ بَعْدَ الْفَرِيضَةِ صَلَاةُ اللَّيْلِ',
+    en:
+        'The best fasting after Ramadan is in Allah\'s month '
+        'al-Muharram, and the best prayer after the obligatory '
+        'prayer is the night prayer.',
+    ur:
+        'Ramadan ke baad sab se behtar roze Allah ke mahine '
+        'Muharram mein hain, aur farz namaz ke baad sab se behtar '
+        'namaz raat ki namaz hai.',
+    reference: 'Sahih Muslim 1163',
     narratorEn: 'Narrated by Abu Hurairah (RA)',
     narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
   ),

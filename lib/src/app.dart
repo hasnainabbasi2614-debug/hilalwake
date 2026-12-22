@@ -386,6 +386,17 @@ const _strings = <String, Map<String, String>>{
         'Without this permission Android may ring the azan a few '
         'minutes late.',
     'exactAlarmAllow': 'Allow',
+    'batteryTitle': 'Keep azan safe from battery saver',
+    'batterySub':
+        'Some phones stop apps in the background to save battery, '
+        'and the azan can be missed. Open battery settings and set '
+        'HilalWake to "Unrestricted" / "Don\'t optimize".',
+    'batteryOpen': 'Open battery settings',
+    'batteryDone': 'Battery setting is already unrestricted. Azan is safe.',
+    'batterySetting': 'Battery setting for azan',
+    'batterySettingSub':
+        'Set HilalWake to unrestricted so the battery saver never '
+        'stops the azan',
     'welcomeStart': 'Get started',
     'welcomeFeaturesTitle': 'What HilalWake does for you',
     'featQuranTitle': 'Complete Quran Pak',
@@ -809,6 +820,19 @@ const _strings = <String, Map<String, String>>{
         'Is ijazat ke baghair Android azan chand minute dair se '
         'baja sakta hai.',
     'exactAlarmAllow': 'Ijazat dein',
+    'batteryTitle': 'Azan ko battery saver se mehfooz rakhein',
+    'batterySub':
+        'Kuch phone battery bachane ke liye app ko peeche band kar '
+        'dete hain, aur azan miss ho sakti hai. Battery setting '
+        'khol kar HilalWake ko "Unrestricted" / "Don\'t optimize" '
+        'par kar dein.',
+    'batteryOpen': 'Battery setting kholein',
+    'batteryDone':
+        'Battery setting pehle se unrestricted hai. Azan mehfooz hai.',
+    'batterySetting': 'Azan ke liye battery setting',
+    'batterySettingSub':
+        'HilalWake ko unrestricted kar dein taake battery saver '
+        'azan kabhi na roke',
     'welcomeStart': 'Shuru karein',
     'welcomeFeaturesTitle': 'HilalWake aap ke liye kya karta hai',
     'featQuranTitle': 'Mukammal Quran Pak',
@@ -991,13 +1015,16 @@ class _HilalWakeAppState extends State<HilalWakeApp>
 
   Future<void> _refreshAlarms() async {
     await store.save();
+    // Widget pehle, foran: sheher/waqt/tareekh badalte hi home
+    // screen par naya data dikhe, 30 din ke alarm schedule honay ka
+    // intezaar na karna pare.
+    await _updateWidget();
     try {
       await widget.notifications.scheduleAll(store);
     } catch (_) {
       // Alarm scheduling fail ho jaye to bhi UI band na ho; agli
       // app open/resume par dobara koshish hogi.
     }
-    await _updateWidget();
     if (mounted) setState(() {});
   }
 
@@ -1672,6 +1699,11 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
   Timer? _timer;
   AlarmPermissionStatus? _alarmStatus;
 
+  /// True = battery optimization off (azan safe), false = on,
+  /// null = abhi check nahi hua / maloom nahi.
+  bool? _batteryUnrestricted;
+  final _device = DeviceService();
+
   @override
   void initState() {
     super.initState();
@@ -1703,7 +1735,14 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
     } catch (_) {
       // Permission haalat na mile to banner mat dikhao.
     }
+    final battery = await _device.isIgnoringBatteryOptimizations();
+    if (mounted && battery != null) {
+      setState(() => _batteryUnrestricted = battery);
+    }
   }
+
+  bool get _showBatteryCard =>
+      _batteryUnrestricted == false && !widget.store.batteryGuideDismissed;
 
   bool get _showExactAlarmBanner {
     final status = _alarmStatus;
@@ -1884,6 +1923,10 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
             const SizedBox(height: 14),
             _exactAlarmBanner(t),
           ],
+          if (_showBatteryCard) ...[
+            const SizedBox(height: 14),
+            _batteryCard(t),
+          ],
           const SizedBox(height: 14),
           FadeSlideIn(
             index: 3,
@@ -2062,6 +2105,80 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
             onPressed: () async {
               widget.store.exactAlarmBannerDismissedAtMillis =
                   DateTime.now().millisecondsSinceEpoch;
+              await widget.store.save();
+              if (mounted) setState(() {});
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Battery hidayat card: wajah asaan alfaaz mein, seedha setting
+  /// kholne ka button, X se band (Settings mein hamesha maujood).
+  /// Battery unrestricted ho jaye to khud gayab.
+  Widget _batteryCard(String Function(String) t) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+      decoration: BoxDecoration(
+        color: HW.surface,
+        borderRadius: BorderRadius.circular(HW.radius),
+        border: Border.all(color: HW.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.battery_saver_outlined, color: HW.primary, size: 24),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  t('batteryTitle'),
+                  style: const TextStyle(
+                    color: HW.ink,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  t('batterySub'),
+                  style: const TextStyle(
+                    color: HW.muted,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: HW.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                    ),
+                    onPressed: () async {
+                      await _device.openBatterySettings();
+                    },
+                    child: Text(t('batteryOpen')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: t('close'),
+            icon: const Icon(Icons.close, size: 20, color: HW.muted),
+            onPressed: () async {
+              widget.store.batteryGuideDismissed = true;
               await widget.store.save();
               if (mounted) setState(() {});
             },
@@ -2415,6 +2532,7 @@ class _SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<_SettingsPage> {
   bool _azanPlaying = false;
+  bool? _batteryUnrestricted;
 
   AppStore get store => widget.store;
   String Function(String) get t => widget.t;
@@ -2426,6 +2544,11 @@ class _SettingsPageState extends State<_SettingsPage> {
     super.initState();
     device.isAzanPlaying().then((playing) {
       if (mounted) setState(() => _azanPlaying = playing);
+    });
+    device.isIgnoringBatteryOptimizations().then((unrestricted) {
+      if (mounted && unrestricted != null) {
+        setState(() => _batteryUnrestricted = unrestricted);
+      }
     });
   }
 
@@ -2794,6 +2917,32 @@ class _SettingsPageState extends State<_SettingsPage> {
                   onTap: () async {
                     await widget.notifications.requestExactAlarmPermission();
                     await onChanged();
+                  },
+                ),
+                const Divider(
+                  color: HW.border,
+                  height: 1,
+                  indent: 20,
+                  endIndent: 20,
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.battery_saver_outlined,
+                    color: HW.primary,
+                  ),
+                  title: Text(
+                    t('batterySetting'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    _batteryUnrestricted == true
+                        ? t('batteryDone')
+                        : t('batterySettingSub'),
+                    style: const TextStyle(color: HW.muted, fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                  onTap: () async {
+                    await device.openBatterySettings();
                   },
                 ),
               ],
