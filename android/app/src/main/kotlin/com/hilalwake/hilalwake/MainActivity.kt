@@ -5,7 +5,12 @@ import android.annotation.SuppressLint
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -19,6 +24,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import java.util.TimeZone
 
@@ -66,9 +72,34 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "requestPinWidget" -> result.success(requestPinWidget())
+                    "shareText" -> result.success(
+                        shareText(
+                            call.argument<String>("text"),
+                            call.argument<String>("subject")
+                        )
+                    )
                     else -> result.notImplemented()
                 }
             }
+        // Qibla compass heading stream (degrees from north).
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "hilalwake/compass")
+            .setStreamHandler(CompassStreamHandler(this))
+    }
+
+    /// Open the Android share sheet with plain text (backup export).
+    private fun shareText(text: String?, subject: String?): Boolean {
+        if (text.isNullOrEmpty()) return false
+        return try {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+                if (!subject.isNullOrEmpty()) putExtra(Intent.EXTRA_SUBJECT, subject)
+            }
+            startActivity(Intent.createChooser(intent, subject))
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun hasLocationPermission(): Boolean {
@@ -256,5 +287,108 @@ class MainActivity : FlutterActivity() {
         // Never leave the Dart side hanging if the activity goes away.
         if (pendingResult != null) completePending(null)
         super.onDestroy()
+    }
+}
+
+/// Compass heading for the Qibla page, streamed to Dart.
+///
+/// Prefers the rotation-vector sensor (fused, steadier); falls back
+/// to accelerometer + magnetometer. Sends a map
+/// {heading: degrees 0..360 from north, accuracy: SensorManager
+/// status 0..3}, or null once when the phone has no compass sensor
+/// at all, so the UI can show its static fallback. Listeners are
+/// registered only while Dart is listening (Qibla page open).
+private class CompassStreamHandler(private val context: Context) :
+    EventChannel.StreamHandler, SensorEventListener {
+
+    private var sink: EventChannel.EventSink? = null
+    private var sensorManager: SensorManager? = null
+    private var accuracy: Int = SensorManager.SENSOR_STATUS_ACCURACY_HIGH
+    private var lastSentHeading: Double = Double.NaN
+    private val gravity = FloatArray(3)
+    private val geomagnetic = FloatArray(3)
+    private var hasGravity = false
+    private var hasGeomagnetic = false
+
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+        sink = events
+        lastSentHeading = Double.NaN
+        hasGravity = false
+        hasGeomagnetic = false
+        val manager =
+            context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        sensorManager = manager
+        if (manager == null) {
+            events?.success(null)
+            return
+        }
+        val rotationVector = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        if (rotationVector != null) {
+            manager.registerListener(this, rotationVector, SensorManager.SENSOR_DELAY_UI)
+            return
+        }
+        val accelerometer = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        val magnetometer = manager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+        if (accelerometer == null || magnetometer == null) {
+            // No compass on this phone: tell Dart once, UI goes static.
+            events?.success(null)
+            return
+        }
+        manager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI)
+        manager.registerListener(this, magnetometer, SensorManager.SENSOR_DELAY_UI)
+    }
+
+    override fun onCancel(arguments: Any?) {
+        sensorManager?.unregisterListener(this)
+        sensorManager = null
+        sink = null
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+        // Only the magnetic side matters for calibration warnings.
+        if (sensor?.type == Sensor.TYPE_MAGNETIC_FIELD ||
+            sensor?.type == Sensor.TYPE_ROTATION_VECTOR
+        ) {
+            this.accuracy = accuracy
+        }
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (event == null || sink == null) return
+        val rotation = FloatArray(9)
+        val ok = when (event.sensor.type) {
+            Sensor.TYPE_ROTATION_VECTOR -> {
+                SensorManager.getRotationMatrixFromVector(rotation, event.values)
+                true
+            }
+            Sensor.TYPE_ACCELEROMETER -> {
+                System.arraycopy(event.values, 0, gravity, 0, 3)
+                hasGravity = true
+                hasGeomagnetic && SensorManager.getRotationMatrix(
+                    rotation, null, gravity, geomagnetic
+                )
+            }
+            Sensor.TYPE_MAGNETIC_FIELD -> {
+                System.arraycopy(event.values, 0, geomagnetic, 0, 3)
+                hasGeomagnetic = true
+                hasGravity && SensorManager.getRotationMatrix(
+                    rotation, null, gravity, geomagnetic
+                )
+            }
+            else -> false
+        }
+        if (!ok) return
+        val orientation = FloatArray(3)
+        SensorManager.getOrientation(rotation, orientation)
+        var heading = Math.toDegrees(orientation[0].toDouble())
+        if (heading < 0) heading += 360.0
+        // Throttle: only send when the needle would visibly move.
+        if (!lastSentHeading.isNaN()) {
+            var diff = Math.abs(heading - lastSentHeading)
+            if (diff > 180.0) diff = 360.0 - diff
+            if (diff < 0.5) return
+        }
+        lastSentHeading = heading
+        sink?.success(mapOf("heading" to heading, "accuracy" to accuracy))
     }
 }

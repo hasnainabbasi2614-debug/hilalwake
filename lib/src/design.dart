@@ -283,7 +283,10 @@ class GlassCard extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      // Material ancestor: warna andar walay ListTile debug mein
+      // "background color or ink splashes may be invisible"
+      // assertion dete hain aur splash bhi nahi dikhta.
+      child: Material(color: Colors.transparent, child: child),
     );
     if (onTap == null) return card;
     return Material(
@@ -328,7 +331,12 @@ class CrescentArc extends StatelessWidget {
     required this.centerTitle,
     required this.centerBottom,
     this.progress,
+    this.onDark = false,
   });
+
+  /// True inside the deep-green Home header: light labels, brass
+  /// progress, white centre text. Same plain arc, no glow/glass.
+  final bool onDark;
 
   final List<ArcPrayer> prayers;
   final String centerTop;
@@ -364,6 +372,7 @@ class CrescentArc extends StatelessWidget {
                     prayers: prayers,
                     pointFor: pointFor,
                     progress: progress,
+                    onDark: onDark,
                   ),
                 ),
               ),
@@ -380,7 +389,13 @@ class CrescentArc extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: p.state == 1
+                          color: onDark
+                              ? (p.state == 1
+                                    ? Colors.white
+                                    : Colors.white.withValues(
+                                        alpha: p.state == 0 ? 0.45 : 0.8,
+                                      ))
+                              : p.state == 1
                               ? HW.primary
                               : p.state == 0
                               ? HW.muted.withValues(alpha: 0.7)
@@ -398,7 +413,11 @@ class CrescentArc extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: p.state == 0
+                          color: onDark
+                              ? Colors.white.withValues(
+                                  alpha: p.state == 0 ? 0.4 : 0.65,
+                                )
+                              : p.state == 0
                               ? HW.muted.withValues(alpha: 0.7)
                               : HW.muted,
                           fontSize: 11.5,
@@ -421,8 +440,10 @@ class CrescentArc extends StatelessWidget {
                         Text(
                           centerTop.toUpperCase(),
                           maxLines: 1,
-                          style: const TextStyle(
-                            color: HW.muted,
+                          style: TextStyle(
+                            color: onDark
+                                ? Colors.white.withValues(alpha: 0.7)
+                                : HW.muted,
                             fontSize: 12,
                             letterSpacing: 2.2,
                             fontWeight: FontWeight.w700,
@@ -432,8 +453,8 @@ class CrescentArc extends StatelessWidget {
                         Text(
                           centerTitle,
                           maxLines: 1,
-                          style: const TextStyle(
-                            color: HW.primaryDark,
+                          style: TextStyle(
+                            color: onDark ? Colors.white : HW.primaryDark,
                             fontSize: 46,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
@@ -447,14 +468,16 @@ class CrescentArc extends StatelessWidget {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: HW.surfaceSoft,
+                            color: onDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : HW.surfaceSoft,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             centerBottom,
                             maxLines: 1,
-                            style: const TextStyle(
-                              color: HW.primary,
+                            style: TextStyle(
+                              color: onDark ? Colors.white : HW.primary,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               fontFeatures: [FontFeature.tabularFigures()],
@@ -479,10 +502,12 @@ class _ArcPainter extends CustomPainter {
     required this.prayers,
     required this.pointFor,
     this.progress,
+    this.onDark = false,
   });
   final List<ArcPrayer> prayers;
   final Offset Function(double) pointFor;
   final double? progress;
+  final bool onDark;
 
   Path _arcPath(double upto) {
     final path = Path();
@@ -504,7 +529,7 @@ class _ArcPainter extends CustomPainter {
     canvas.drawPath(
       _arcPath(1),
       Paint()
-        ..color = HW.primarySoft
+        ..color = onDark ? Colors.white.withValues(alpha: 0.25) : HW.primarySoft
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round,
@@ -515,7 +540,7 @@ class _ArcPainter extends CustomPainter {
       canvas.drawPath(
         _arcPath(prog),
         Paint()
-          ..color = HW.primary
+          ..color = onDark ? const Color(0xFFD9B45B) : HW.primary
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3
           ..strokeCap = StrokeCap.round,
@@ -525,21 +550,36 @@ class _ArcPainter extends CustomPainter {
     for (final p in prayers) {
       final c = pointFor(p.fraction);
       if (p.state == 1) {
-        canvas.drawCircle(c, 8, Paint()..color = HW.primary);
-        canvas.drawCircle(c, 3, Paint()..color = Colors.white);
+        canvas.drawCircle(
+          c,
+          8,
+          Paint()..color = onDark ? const Color(0xFFD9B45B) : HW.primary,
+        );
+        canvas.drawCircle(
+          c,
+          3,
+          Paint()..color = onDark ? HW.primaryDark : Colors.white,
+        );
       } else if (p.state == 0) {
         canvas.drawCircle(
           c,
           4,
-          Paint()..color = HW.muted.withValues(alpha: 0.55),
+          Paint()
+            ..color = onDark
+                ? Colors.white.withValues(alpha: 0.4)
+                : HW.muted.withValues(alpha: 0.55),
         );
       } else {
-        canvas.drawCircle(c, 5, Paint()..color = HW.surface);
+        canvas.drawCircle(
+          c,
+          5,
+          Paint()..color = onDark ? HW.primaryDark : HW.surface,
+        );
         canvas.drawCircle(
           c,
           5,
           Paint()
-            ..color = HW.primary
+            ..color = onDark ? Colors.white.withValues(alpha: 0.85) : HW.primary
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.6,
         );
@@ -549,7 +589,9 @@ class _ArcPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ArcPainter old) =>
-      old.prayers != prayers || old.progress != progress;
+      old.prayers != prayers ||
+      old.progress != progress ||
+      old.onDark != onDark;
 }
 
 /// Gol badge number ke liye (surah / ayah number).
@@ -840,6 +882,8 @@ class GoldProgressBar extends StatelessWidget {
 }
 
 /// Dua/Hadith card: safed satah, bayein sabz kinari, parhne mein asaan.
+/// (IntrinsicHeight nahi: andar ExpansionTile khulne par woh
+/// overflow deta tha.)
 class DuaCard extends StatelessWidget {
   const DuaCard({super.key, required this.child, this.accent = HW.primary});
   final Widget child;
@@ -860,24 +904,22 @@ class DuaCard extends StatelessWidget {
           ),
         ],
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(HW.radius),
+        child: Stack(
           children: [
-            Container(
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
               width: 4,
-              decoration: BoxDecoration(
+              child: ColoredBox(
                 color: accent == HW.accent ? HW.accent : HW.primary,
-                borderRadius: const BorderRadius.horizontal(
-                  left: Radius.circular(HW.radius),
-                ),
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 18, 18),
-                child: child,
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 18, 18),
+              child: Material(color: Colors.transparent, child: child),
             ),
           ],
         ),

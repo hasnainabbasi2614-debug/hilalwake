@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'design.dart';
+import 'hadith_data.dart';
 import 'device.dart';
 import 'languages.dart';
 import 'nafl_page.dart';
@@ -29,13 +30,7 @@ class SehriAlarmControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final city = store.city;
-    final today = prayersFor(
-      city,
-      DateTime.now().toUtc(),
-      store.method,
-      store.madhab,
-    );
+    final today = store.prayersForInstant(DateTime.now().toUtc());
     final fmt = DateFormat.jm();
     final alarmAt = today.sehriWakeAlarmAt(
       clampSehriWakeMinutes(store.sehriWakeMinutes),
@@ -147,6 +142,23 @@ class _RamadanPageState extends State<RamadanPage> {
   AppStore get store => widget.store;
   Translate get t => widget.t;
 
+  // Shortcut chips ke liye section keys (scroll kar ke wahan le jate hain).
+  final _alarmKey = GlobalKey();
+  final _duasKey = GlobalKey();
+  final _hadithKey = GlobalKey();
+  final _trackerKey = GlobalKey();
+
+  Future<void> _scrollTo(GlobalKey key) async {
+    final context = key.currentContext;
+    if (context == null) return;
+    await Scrollable.ensureVisible(
+      context,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeInOut,
+      alignment: 0.02,
+    );
+  }
+
   /// Local bilingual helper for new section headers (app.dart strings
   /// untouched): Roman Urdu when Urdu is chosen, English otherwise.
   String _l(String en, String ur) => store.language == 'ur' ? ur : en;
@@ -162,18 +174,17 @@ class _RamadanPageState extends State<RamadanPage> {
     final now = DateTime.now().toUtc();
     final location = tz.getLocation(city.timeZone);
     final localNow = tz.TZDateTime.from(now, location);
-    final hijri = hijriFromGregorian(
+    final hijri = store.hijriDateFor(
       localNow.year,
       localNow.month,
       localNow.day,
     );
-    final ramadanActive = isRamadanDay(
-      store.ramadanMode,
+    final ramadanActive = store.isRamadanOn(
       localNow.year,
       localNow.month,
       localNow.day,
     );
-    final today = prayersFor(city, now, store.method, store.madhab);
+    final today = store.prayersForInstant(now);
     final fmt = DateFormat.jm();
     final daysLeft = daysUntilRamadan(hijri);
     final dayNumber = ramadanDayNumber(hijri);
@@ -182,385 +193,614 @@ class _RamadanPageState extends State<RamadanPage> {
       '${localNow.year}-${localNow.month}-${localNow.day}',
     );
 
-    // 30-day Sehri/Iftar list: from today in Ramadan, otherwise from
-    // the estimated 1 Ramadan.
-    final listStart = ramadanActive || dayNumber != null
-        ? now
-        : now.add(Duration(days: daysLeft));
-
     return SafeArea(
-      child: ListView(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-        children: [
-          FadeSlideIn(
-            child: ScreenTitle(
-              title: t('ramadanTab'),
-              icon: Icons.nightlight_round,
-              subtitle: store.language == 'ur' ? hijri.labelUrdu : hijri.label,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FadeSlideIn(
+              child: ScreenTitle(
+                title: t('ramadanTab'),
+                icon: Icons.nightlight_round,
+                subtitle: store.language == 'ur'
+                    ? hijri.labelUrdu
+                    : hijri.label,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          // 1) Ramadan status / countdown + aaj ki Sehri/Iftar
-          SectionHeader(
-            _l('Ramadan status', 'Ramadan ki halat'),
-            icon: Icons.nightlight_round,
-          ),
-          // Countdown / current day
-          GlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 14),
+            // Shortcut chips: tap karne par scroll kar ke section par.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  dayNumber != null
-                      ? '${t('ramadanDay')} $dayNumber / 30'
-                      : '$daysLeft ${t('daysUntilRamadan')}',
-                  style: const TextStyle(
-                    color: HW.ink,
-                    fontSize: 23,
-                    fontWeight: FontWeight.w800,
-                  ),
+                _shortcutChip(
+                  Icons.alarm,
+                  _l('Alarm', 'Alarm'),
+                  () => _scrollTo(_alarmKey),
                 ),
-                const SizedBox(height: 10),
-                GoldProgressBar(
-                  value: dayNumber != null
-                      ? dayNumber / 30
-                      : (1 - daysLeft / 354).clamp(0.0, 1.0),
+                _shortcutChip(
+                  Icons.volunteer_activism_outlined,
+                  _l('Duas', 'Duayein'),
+                  () => _scrollTo(_duasKey),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  t('moonSightingNote'),
-                  style: const TextStyle(color: HW.muted, fontSize: 12),
+                _shortcutChip(
+                  Icons.menu_book_outlined,
+                  _l('Hadith', 'Hadith'),
+                  () => _scrollTo(_hadithKey),
                 ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 18,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      '${t('sehriEnd')}: ${fmt.format(today.sehriEnd)}',
-                      style: const TextStyle(
-                        color: HW.ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      '${t('iftar')}: ${fmt.format(today.iftar)}',
-                      style: const TextStyle(
-                        color: HW.ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                _shortcutChip(
+                  Icons.check_circle_outline,
+                  _l('Tracker', 'Tracker'),
+                  () => _scrollTo(_trackerKey),
                 ),
               ],
             ),
-          ),
-          // 2) Sehri Alarm + Iftar Azan settings
-          SectionHeader(t('sectionAlarms'), icon: Icons.alarm),
-          // Sehri alarm FIRST, big and obvious.
-          GlassCard(
-            padding: EdgeInsets.zero,
-            child: SehriAlarmControl(store: store, t: t, onChanged: _changed),
-          ),
-          const SizedBox(height: 12),
-          GlassCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.wb_twilight, color: HW.accent),
-                  title: Text(
-                    t('iftarAzan'),
-                    style: const TextStyle(color: HW.ink),
+            // 1) Ramadan status / countdown + aaj ki Sehri/Iftar
+            SectionHeader(
+              _l('Ramadan status', 'Ramadan ki halat'),
+              icon: Icons.nightlight_round,
+            ),
+            // Countdown / current day
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    dayNumber != null
+                        ? '${t('ramadanDay')} $dayNumber / 30'
+                        : '$daysLeft ${t('daysUntilRamadan')}',
+                    style: const TextStyle(
+                      color: HW.ink,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  subtitle: Text(
-                    '${t('iftar')}: ${fmt.format(today.iftar)}',
-                    style: const TextStyle(color: HW.muted),
+                  const SizedBox(height: 10),
+                  GoldProgressBar(
+                    value: dayNumber != null
+                        ? dayNumber / 30
+                        : (1 - daysLeft / 354).clamp(0.0, 1.0),
                   ),
-                  value: store.iftarAzanEnabled,
-                  activeThumbColor: HW.primary,
-                  activeTrackColor: HW.surfaceSoft,
-                  onChanged: (v) async {
-                    store.iftarAzanEnabled = v;
-                    await _changed();
-                  },
-                ),
-                const Divider(
-                  color: HW.border,
-                  height: 1,
-                  indent: 20,
-                  endIndent: 20,
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-                  child: Row(
+                  const SizedBox(height: 4),
+                  Text(
+                    t('moonSightingNote'),
+                    style: const TextStyle(color: HW.muted, fontSize: 12),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 18,
+                    runSpacing: 4,
                     children: [
-                      const Icon(Icons.calendar_month, color: HW.primary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          '${t('ramadanMode')}: '
-                          '${ramadanActive ? t('on') : t('off')}',
-                          style: const TextStyle(color: HW.ink),
+                      Text(
+                        '${t('sehriEnd')}: ${fmt.format(today.sehriEnd)}',
+                        style: const TextStyle(
+                          color: HW.ink,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        '${t('iftar')}: ${fmt.format(today.iftar)}',
+                        style: const TextStyle(
+                          color: HW.ink,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-                  child: SegmentedButton<String>(
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(
-                      backgroundColor: HW.surface,
-                      foregroundColor: HW.ink,
-                      selectedBackgroundColor: HW.primary,
-                      selectedForegroundColor: Colors.white,
-                      side: const BorderSide(color: HW.border),
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                ],
+              ),
+            ),
+            // 2) Sehri Alarm + Iftar Azan settings
+            SectionHeader(
+              t('sectionAlarms'),
+              icon: Icons.alarm,
+              key: _alarmKey,
+            ),
+            // Sehri alarm FIRST, big and obvious.
+            GlassCard(
+              padding: EdgeInsets.zero,
+              child: SehriAlarmControl(store: store, t: t, onChanged: _changed),
+            ),
+            const SizedBox(height: 12),
+            GlassCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.wb_twilight, color: HW.accent),
+                    title: Text(
+                      t('iftarAzan'),
+                      style: const TextStyle(color: HW.ink),
                     ),
-                    segments: [
-                      ButtonSegment(value: 'auto', label: Text(t('auto'))),
-                      ButtonSegment(value: 'on', label: Text(t('on'))),
-                      ButtonSegment(value: 'off', label: Text(t('off'))),
-                    ],
-                    selected: {store.ramadanMode},
-                    onSelectionChanged: (s) async {
-                      store.ramadanMode = s.first;
+                    subtitle: Text(
+                      '${t('iftar')}: ${fmt.format(today.iftar)}',
+                      style: const TextStyle(color: HW.muted),
+                    ),
+                    value: store.iftarAzanEnabled,
+                    activeThumbColor: HW.primary,
+                    activeTrackColor: HW.surfaceSoft,
+                    onChanged: (v) async {
+                      store.iftarAzanEnabled = v;
                       await _changed();
                     },
                   ),
-                ),
-              ],
-            ),
-          ),
-          // Taraweeh + Laylatul Qadr reminders (alarms ke sath ek jagah)
-          const SizedBox(height: 12),
-          GlassCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.mosque, color: HW.primary),
-                  title: Text(
-                    t('taraweehReminder'),
-                    style: const TextStyle(color: HW.ink),
+                  const Divider(
+                    color: HW.border,
+                    height: 1,
+                    indent: 20,
+                    endIndent: 20,
                   ),
-                  subtitle: Text(
-                    '${store.taraweehDelayMinutes} ${t('minutesAfterIsha')}',
-                    style: const TextStyle(color: HW.muted),
-                  ),
-                  value: store.taraweehEnabled,
-                  activeThumbColor: HW.primary,
-                  activeTrackColor: HW.surfaceSoft,
-                  onChanged: (v) async {
-                    store.taraweehEnabled = v;
-                    await _changed();
-                  },
-                ),
-                if (store.taraweehEnabled)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                    child: Wrap(
-                      spacing: 8,
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                    child: Row(
                       children: [
-                        for (final minutes in const [0, 15, 30, 45, 60, 90])
-                          ChoiceChip(
-                            label: Text('$minutes min'),
-                            selected: store.taraweehDelayMinutes == minutes,
-                            selectedColor: HW.primary,
-                            backgroundColor: HW.surface,
-                            side: const BorderSide(color: HW.border),
-                            labelStyle: TextStyle(
-                              color: store.taraweehDelayMinutes == minutes
-                                  ? Colors.white
-                                  : HW.ink,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            onSelected: (_) async {
-                              store.taraweehDelayMinutes = minutes;
-                              await _changed();
-                            },
+                        const Icon(Icons.calendar_month, color: HW.primary),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            '${t('ramadanMode')}: '
+                            '${ramadanActive ? t('on') : t('off')}',
+                            style: const TextStyle(color: HW.ink),
                           ),
+                        ),
                       ],
                     ),
                   ),
-                const Divider(
-                  color: HW.border,
-                  height: 1,
-                  indent: 20,
-                  endIndent: 20,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      style: SegmentedButton.styleFrom(
+                        backgroundColor: HW.surface,
+                        foregroundColor: HW.ink,
+                        selectedBackgroundColor: HW.primary,
+                        selectedForegroundColor: Colors.white,
+                        side: const BorderSide(color: HW.border),
+                        textStyle: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      segments: [
+                        ButtonSegment(value: 'auto', label: Text(t('auto'))),
+                        ButtonSegment(value: 'on', label: Text(t('on'))),
+                        ButtonSegment(value: 'off', label: Text(t('off'))),
+                      ],
+                      selected: {store.ramadanMode},
+                      onSelectionChanged: (s) async {
+                        store.ramadanMode = s.first;
+                        await _changed();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Taraweeh + Laylatul Qadr: apna alag header.
+            SectionHeader(
+              _l('Taraweeh & Laylatul Qadr', 'Taraweeh aur Laylatul Qadr'),
+              icon: Icons.mosque_outlined,
+            ),
+            GlassCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.mosque, color: HW.primary),
+                    title: Text(
+                      t('taraweehReminder'),
+                      style: const TextStyle(color: HW.ink),
+                    ),
+                    subtitle: Text(
+                      '${store.taraweehDelayMinutes} ${t('minutesAfterIsha')}',
+                      style: const TextStyle(color: HW.muted),
+                    ),
+                    value: store.taraweehEnabled,
+                    activeThumbColor: HW.primary,
+                    activeTrackColor: HW.surfaceSoft,
+                    onChanged: (v) async {
+                      store.taraweehEnabled = v;
+                      await _changed();
+                    },
+                  ),
+                  if (store.taraweehEnabled)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                      child: Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final minutes in const [0, 15, 30, 45, 60, 90])
+                            ChoiceChip(
+                              label: Text('$minutes min'),
+                              selected: store.taraweehDelayMinutes == minutes,
+                              selectedColor: HW.primary,
+                              backgroundColor: HW.surface,
+                              side: const BorderSide(color: HW.border),
+                              labelStyle: TextStyle(
+                                color: store.taraweehDelayMinutes == minutes
+                                    ? Colors.white
+                                    : HW.ink,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onSelected: (_) async {
+                                store.taraweehDelayMinutes = minutes;
+                                await _changed();
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  const Divider(
+                    color: HW.border,
+                    height: 1,
+                    indent: 20,
+                    endIndent: 20,
+                  ),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.star, color: HW.accent),
+                    title: Text(
+                      t('laylatulQadr'),
+                      style: const TextStyle(color: HW.ink),
+                    ),
+                    subtitle: Text(
+                      t('laylatulQadrSub'),
+                      style: const TextStyle(color: HW.muted, fontSize: 12),
+                    ),
+                    value: store.laylatulQadrReminder,
+                    activeThumbColor: HW.primary,
+                    activeTrackColor: HW.surfaceSoft,
+                    onChanged: (v) async {
+                      store.laylatulQadrReminder = v;
+                      await _changed();
+                    },
+                  ),
+                ],
+              ),
+            ),
+            // 3) Sehri ki Dua (niyyat)
+            SectionHeader(
+              t('sehriDuaTitle'),
+              icon: Icons.wb_twilight,
+              key: _duasKey,
+            ),
+            _SehriDuaCard(t: t),
+            // 4) Iftar ki Dua (har fiqh ki, madhab picker ke sath)
+            SectionHeader(
+              t('iftarDuaTitle'),
+              icon: Icons.volunteer_activism_outlined,
+            ),
+            _IftarDuasCard(store: store, t: t),
+            // 5) Hadith — roz ek + mustanad ahadith ki list
+            SectionHeader(
+              _l('Hadith of the day', 'Aaj ki hadith'),
+              icon: Icons.menu_book_outlined,
+              key: _hadithKey,
+            ),
+            _HadithSection(
+              store: store,
+              localNow: localNow,
+              isRamadan: ramadanActive,
+            ),
+            // 6) Roza tracker
+            SectionHeader(
+              t('rozaTracker'),
+              icon: Icons.check_circle_outline,
+              key: _trackerKey,
+            ),
+            _rozaTrackerCard(
+              trackerYear: trackerYear,
+              hijri: hijri,
+              localNow: localNow,
+              daysLeft: daysLeft,
+            ),
+            // 7) Nafli Roze: Ramadan page par sirf wazeh card/button,
+            // poori tafseel alag page par.
+            SectionHeader(t('naflTitle'), icon: Icons.wb_sunny_outlined),
+            GlassCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.wb_sunny_outlined, color: HW.primary),
+                title: Text(
+                  t('naflTitle'),
+                  style: const TextStyle(
+                    color: HW.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                SwitchListTile(
-                  secondary: const Icon(Icons.star, color: HW.accent),
-                  title: Text(
-                    t('laylatulQadr'),
-                    style: const TextStyle(color: HW.ink),
+                subtitle: Text(
+                  t('naflSub'),
+                  style: const TextStyle(color: HW.muted),
+                ),
+                trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          NaflPage(store: store, t: t, onChanged: _changed),
+                    ),
+                  );
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
+            // 8) 30 din ki Sehri/Iftar list: alag page, button se.
+            SectionHeader(t('thirtyDays'), icon: Icons.calendar_month),
+            GlassCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.calendar_month, color: HW.primary),
+                title: Text(
+                  t('thirtyDays'),
+                  style: const TextStyle(
+                    color: HW.ink,
+                    fontWeight: FontWeight.w700,
                   ),
-                  subtitle: Text(
-                    t('laylatulQadrSub'),
-                    style: const TextStyle(color: HW.muted, fontSize: 12),
+                ),
+                subtitle: Text(
+                  _l(
+                    'Sehri and Iftar times for all 30 days',
+                    'Poore 30 din ke Sehri aur Iftar ke waqt',
                   ),
-                  value: store.laylatulQadrReminder,
-                  activeThumbColor: HW.primary,
-                  activeTrackColor: HW.surfaceSoft,
-                  onChanged: (v) async {
-                    store.laylatulQadrReminder = v;
-                    await _changed();
+                  style: const TextStyle(color: HW.muted),
+                ),
+                trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ThirtyDaysPage(store: store, t: t),
+                  ),
+                ),
+              ),
+            ),
+            // 9) Quran daily goal
+            SectionHeader(t('quranGoal'), icon: Icons.auto_stories_outlined),
+            // Daily Quran goal
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${store.quranPagesReadToday} / '
+                    '${store.quranDailyGoalPages} ${t('pagesToday')}',
+                    style: const TextStyle(
+                      color: HW.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: store.quranDailyGoalPages == 0
+                        ? 0
+                        : (store.quranPagesReadToday /
+                                  store.quranDailyGoalPages)
+                              .clamp(0.0, 1.0),
+                    color: HW.primary,
+                    backgroundColor: HW.surfaceSoft,
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final pages in const [1, 2, 5, 10, 20])
+                        ChoiceChip(
+                          label: Text('$pages'),
+                          selected: store.quranDailyGoalPages == pages,
+                          selectedColor: HW.primary,
+                          backgroundColor: HW.surface,
+                          side: const BorderSide(color: HW.border),
+                          labelStyle: TextStyle(
+                            color: store.quranDailyGoalPages == pages
+                                ? Colors.white
+                                : HW.ink,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onSelected: (_) async {
+                            store.quranDailyGoalPages = pages;
+                            await _changed();
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _shortcutChip(IconData icon, String label, VoidCallback onTap) {
+    return ActionChip(
+      avatar: Icon(icon, size: 17, color: HW.primary),
+      label: Text(label),
+      backgroundColor: HW.surface,
+      side: const BorderSide(color: HW.border),
+      labelStyle: const TextStyle(color: HW.ink, fontWeight: FontWeight.w700),
+      onPressed: onTap,
+    );
+  }
+
+  /// Roza tracker tareekhon ke sath. Aanay walay din (jo abhi aaye
+  /// hi nahi) mark nahi ho sakte — woh halke rang mein band hain.
+  Widget _rozaTrackerCard({
+    required int trackerYear,
+    required HijriDate hijri,
+    required DateTime localNow,
+    required int daysLeft,
+  }) {
+    final today = DateTime(localNow.year, localNow.month, localNow.day);
+    // 1 Ramadan ki Gregorian tareekh (andaza, chaand par munhasir):
+    // Ramadan mein hon to peeche gin kar, warna aagay ke din jod kar.
+    final ramadanStart = hijri.month == 9
+        ? today.subtract(Duration(days: hijri.day - 1))
+        : today.add(Duration(days: daysLeft));
+    final dateFmt = DateFormat.MMMd();
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${t('rozaTracker')} — '
+            '${store.rozaCount(trackerYear)} / 30',
+            style: const TextStyle(
+              color: HW.ink,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            t('rozaTrackerSub'),
+            style: const TextStyle(color: HW.muted, fontSize: 12),
+          ),
+          if (hijri.month != 9) ...[
+            const SizedBox(height: 4),
+            Text(
+              _l(
+                'Ramadan has not started yet, so days cannot be '
+                    'marked in advance.',
+                'Ramadan abhi shuru nahi hua, is liye din pehle se '
+                    'mark nahi ho sakte.',
+              ),
+              style: const TextStyle(color: HW.muted, fontSize: 12),
+            ),
+          ],
+          const SizedBox(height: 10),
+          GoldProgressBar(value: store.rozaCount(trackerYear) / 30),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var day = 1; day <= 30; day++)
+                Builder(
+                  builder: (context) {
+                    final date = ramadanStart.add(Duration(days: day - 1));
+                    final isFuture = date.isAfter(today);
+                    final marked = store.rozaMarked(trackerYear, day);
+                    return FilterChip(
+                      label: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$day',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              height: 1.15,
+                            ),
+                          ),
+                          Text(
+                            dateFmt.format(date),
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              height: 1.15,
+                            ),
+                          ),
+                        ],
+                      ),
+                      selected: marked,
+                      selectedColor: HW.primary,
+                      backgroundColor: HW.surface,
+                      disabledColor: HW.surfaceSoft,
+                      checkmarkColor: Colors.white,
+                      side: const BorderSide(color: HW.border),
+                      labelStyle: TextStyle(
+                        color: marked
+                            ? Colors.white
+                            : isFuture
+                            ? HW.muted.withValues(alpha: 0.55)
+                            : HW.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      // Aanay wala din mark nahi hota.
+                      onSelected: isFuture
+                          ? null
+                          : (_) async {
+                              await store.toggleRoza(trackerYear, day);
+                              await _changed();
+                            },
+                    );
                   },
                 ),
-              ],
-            ),
-          ),
-          // 3) Sehri ki Dua (niyyat)
-          SectionHeader(t('sehriDuaTitle'), icon: Icons.wb_twilight),
-          _SehriDuaCard(t: t),
-          // 4) Iftar ki Dua (har fiqh ki, madhab picker ke sath)
-          SectionHeader(
-            t('iftarDuaTitle'),
-            icon: Icons.volunteer_activism_outlined,
-          ),
-          _IftarDuasCard(store: store, t: t),
-          // 5) Hadith — roz ek + mustanad ahadith ki list
-          SectionHeader(
-            _l('Hadith of the day', 'Aaj ki hadith'),
-            icon: Icons.menu_book_outlined,
-          ),
-          _HadithSection(store: store, localNow: localNow),
-          // 6) Roza tracker
-          SectionHeader(t('rozaTracker'), icon: Icons.check_circle_outline),
-          // Roza tracker
-          GlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${t('rozaTracker')} — '
-                  '${store.rozaCount(trackerYear)} / 30',
-                  style: const TextStyle(
-                    color: HW.ink,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  t('rozaTrackerSub'),
-                  style: const TextStyle(color: HW.muted, fontSize: 12),
-                ),
-                const SizedBox(height: 10),
-                GoldProgressBar(value: store.rozaCount(trackerYear) / 30),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (var day = 1; day <= 30; day++)
-                      FilterChip(
-                        label: Text('$day'),
-                        selected: store.rozaMarked(trackerYear, day),
-                        selectedColor: HW.primary,
-                        backgroundColor: HW.surface,
-                        checkmarkColor: Colors.white,
-                        side: const BorderSide(color: HW.border),
-                        labelStyle: TextStyle(
-                          color: store.rozaMarked(trackerYear, day)
-                              ? Colors.white
-                              : HW.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        onSelected: (_) async {
-                          await store.toggleRoza(trackerYear, day);
-                          await _changed();
-                        },
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          // 7) Nafli Roze (+ Premium)
-          SectionHeader(t('naflTitle'), icon: Icons.wb_sunny_outlined),
-          // Nafli Roze: free list/virtues, premium tracker etc.
-          NaflSection(store: store, t: t, onChanged: _changed),
-          // 8) 30 din ki Sehri/Iftar list
-          SectionHeader(t('thirtyDays'), icon: Icons.calendar_month),
-          // 30-day Sehri/Iftar list
-          GlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < 30; i++)
-                  _dayRow(listStart.add(Duration(days: i)), fmt, location),
-              ],
-            ),
-          ),
-          // 9) Quran daily goal
-          SectionHeader(t('quranGoal'), icon: Icons.auto_stories_outlined),
-          // Daily Quran goal
-          GlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${store.quranPagesReadToday} / '
-                  '${store.quranDailyGoalPages} ${t('pagesToday')}',
-                  style: const TextStyle(
-                    color: HW.ink,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: store.quranDailyGoalPages == 0
-                      ? 0
-                      : (store.quranPagesReadToday / store.quranDailyGoalPages)
-                            .clamp(0.0, 1.0),
-                  color: HW.primary,
-                  backgroundColor: HW.surfaceSoft,
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final pages in const [1, 2, 5, 10, 20])
-                      ChoiceChip(
-                        label: Text('$pages'),
-                        selected: store.quranDailyGoalPages == pages,
-                        selectedColor: HW.primary,
-                        backgroundColor: HW.surface,
-                        side: const BorderSide(color: HW.border),
-                        labelStyle: TextStyle(
-                          color: store.quranDailyGoalPages == pages
-                              ? Colors.white
-                              : HW.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        onSelected: (_) async {
-                          store.quranDailyGoalPages = pages;
-                          await _changed();
-                        },
-                      ),
-                  ],
-                ),
-              ],
-            ),
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+/// 30 din ki Sehri/Iftar list — alag page (Ramadan page par sirf
+/// button hai, taake woh page lamba aur bikhra na lage).
+class ThirtyDaysPage extends StatelessWidget {
+  const ThirtyDaysPage({super.key, required this.store, required this.t});
+  final AppStore store;
+  final Translate t;
+
+  @override
+  Widget build(BuildContext context) {
+    final city = store.city;
+    final now = DateTime.now().toUtc();
+    final location = tz.getLocation(city.timeZone);
+    final localNow = tz.TZDateTime.from(now, location);
+    final hijri = store.hijriDateFor(
+      localNow.year,
+      localNow.month,
+      localNow.day,
+    );
+    final ramadanActive = store.isRamadanOn(
+      localNow.year,
+      localNow.month,
+      localNow.day,
+    );
+    final daysLeft = daysUntilRamadan(hijri);
+    // Ramadan mein aaj se, warna andazan 1 Ramadan se.
+    final listStart = ramadanActive || ramadanDayNumber(hijri) != null
+        ? now
+        : now.add(Duration(days: daysLeft));
+    final fmt = DateFormat.jm();
+    return Scaffold(
+      backgroundColor: HW.background,
+      appBar: AppBar(
+        backgroundColor: HW.background,
+        foregroundColor: HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(t('thirtyDays')),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          children: [
+            Text(
+              '${city.label} • ${t('moonSightingNote')}',
+              style: const TextStyle(color: HW.muted, fontSize: 12.5),
+            ),
+            const SizedBox(height: 14),
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < 30; i++)
+                    _dayRow(listStart.add(Duration(days: i)), fmt, location),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _dayRow(DateTime instant, DateFormat fmt, tz.Location location) {
-    final day = prayersFor(store.city, instant, store.method, store.madhab);
+    final day = store.prayersForInstant(instant);
     final local = tz.TZDateTime.from(instant.toUtc(), location);
-    final hijri = hijriFromGregorian(local.year, local.month, local.day);
+    final hijri = store.hijriDateFor(local.year, local.month, local.day);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -601,6 +841,50 @@ class _RamadanPageState extends State<RamadanPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Nafli Roze — alag page (Ramadan page se wazeh card/button se
+/// khulta hai; bottom nav wahi Home, Quran Pak, Ramadan, Settings).
+class NaflPage extends StatelessWidget {
+  const NaflPage({
+    super.key,
+    required this.store,
+    required this.t,
+    required this.onChanged,
+  });
+  final AppStore store;
+  final Translate t;
+  final Future<void> Function() onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: HW.background,
+      appBar: AppBar(
+        backgroundColor: HW.background,
+        foregroundColor: HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(t('naflTitle')),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                t('naflSub'),
+                style: const TextStyle(color: HW.muted, height: 1.45),
+              ),
+              const SizedBox(height: 16),
+              NaflSection(store: store, t: t, onChanged: onChanged),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -763,9 +1047,18 @@ class _LanguagePickerPageState extends State<LanguagePickerPage> {
 /// (text Expanded), button neeche full-width. Chhoti screen (320dp)
 /// aur baray font scale par bhi koi squeeze/overflow nahi.
 class WidgetInviteCard extends StatelessWidget {
-  const WidgetInviteCard({super.key, required this.t, required this.onChanged});
+  const WidgetInviteCard({
+    super.key,
+    required this.t,
+    required this.onChanged,
+    this.onDismiss,
+  });
   final Translate t;
   final Future<void> Function() onChanged;
+
+  /// Home par X dabane se card hamesha ke liye band (store flag).
+  /// Settings mein ye null hai, wahan card band nahi hota.
+  final Future<void> Function()? onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -796,6 +1089,13 @@ class WidgetInviteCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onDismiss != null)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: t('close'),
+                  icon: const Icon(Icons.close, size: 20, color: HW.muted),
+                  onPressed: () => onDismiss!(),
+                ),
             ],
           ),
           const SizedBox(height: 14),
@@ -952,223 +1252,32 @@ const _madhabDuas = <_MadhabDuas>[
   ),
 ];
 
-/// Ek mustanad hadith (ya ayat, alag label ke sath).
-/// Tarjuma sirf English + Roman Urdu mein hai; Arabic matn wohi
-/// mukhtasar hissa hai jis par yaqeen hai, hawala number ke sath.
-class _HadithText {
-  const _HadithText({
-    required this.titleEn,
-    required this.titleUr,
-    required this.arabic,
-    required this.en,
-    required this.ur,
-    required this.reference,
-    required this.narratorEn,
-    required this.narratorUr,
-  });
-  final String titleEn;
-  final String titleUr;
-  final String arabic;
-  final String en;
-  final String ur;
-  final String reference;
-  final String narratorEn;
-  final String narratorUr;
-}
-
-/// Mustanad ahadith — sab Sahih al-Bukhari / Sahih Muslim se,
-/// number web par verify kiye gaye (sunnah.com waghera, Dec 2026).
-const _ramadanHadith = <_HadithText>[
-  _HadithText(
-    titleEn: 'Fasting Ramadan with faith',
-    titleUr: 'Iman aur ihtisab se roze',
-    arabic: 'مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ',
-    en:
-        'Whoever fasts Ramadan out of sincere faith and hoping for '
-        'Allah\'s reward, his previous sins will be forgiven.',
-    ur:
-        'Jo Ramadan ke roze iman aur ihtisab (sawab ki umeed) se '
-        'rakhe, us ke pichhle gunah maaf kar diye jate hain.',
-    reference: 'Sahih al-Bukhari 38 • Sahih Muslim 760',
-    narratorEn: 'Narrated by Abu Hurairah (RA)',
-    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
-  ),
-  _HadithText(
-    titleEn: 'Fasting is a shield',
-    titleUr: 'Roza dhaal hai',
-    arabic: 'الصِّيَامُ جُنَّةٌ، فَلَا يَرْفُثْ وَلَا يَجْهَلْ، وَإِنِ امْرُؤٌ قَاتَلَهُ أَوْ شَاتَمَهُ فَلْيَقُلْ إِنِّي صَائِمٌ',
-    en:
-        'Fasting is a shield. So the fasting person should not speak '
-        'obscenely or act foolishly; and if someone fights or insults '
-        'him, let him say: "I am fasting."',
-    ur:
-        'Roza dhaal hai. Roze-daar na behuda baat kare na jahalat; '
-        'aur agar koi us se lade ya gaali de to keh de: "Main roze '
-        'se hoon."',
-    reference: 'Sahih al-Bukhari 1894 • Sahih Muslim 1151',
-    narratorEn: 'Narrated by Abu Hurairah (RA)',
-    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
-  ),
-  _HadithText(
-    titleEn: 'Blessing in Sehri',
-    titleUr: 'Sehri mein barkat',
-    arabic: 'تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً',
-    en:
-        'Take Sehri (the pre-dawn meal), for in Sehri there is '
-        'blessing.',
-    ur: 'Sehri khao, kyunke sehri mein barkat hai.',
-    reference: 'Sahih al-Bukhari 1923 • Sahih Muslim 1095',
-    narratorEn: 'Narrated by Anas ibn Malik (RA)',
-    narratorUr: 'Ravi: Hazrat Anas bin Malik (RA)',
-  ),
-  _HadithText(
-    titleEn: 'Hasten the Iftar',
-    titleUr: 'Iftar mein jaldi karo',
-    arabic: 'لَا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ',
-    en:
-        'People will remain upon goodness as long as they hasten to '
-        'break the fast (once the sun has set).',
-    ur:
-        'Log hamesha bhalai par rahenge jab tak iftar mein jaldi '
-        'karte rahenge (sooraj ghuroob hote hi).',
-    reference: 'Sahih al-Bukhari 1957 • Sahih Muslim 1098',
-    narratorEn: 'Narrated by Sahl ibn Sa\'d (RA)',
-    narratorUr: 'Ravi: Hazrat Sahl bin Sa\'d (RA)',
-  ),
-  _HadithText(
-    titleEn: 'Gates of Paradise opened',
-    titleUr: 'Jannat ke darwaze khul jate hain',
-    arabic: 'إِذَا جَاءَ رَمَضَانُ فُتِّحَتْ أَبْوَابُ الْجَنَّةِ، وَغُلِّقَتْ أَبْوَابُ النَّارِ، وَصُفِّدَتِ الشَّيَاطِينُ',
-    en:
-        'When Ramadan comes, the gates of Paradise are opened, the '
-        'gates of the Fire are closed, and the devils are chained.',
-    ur:
-        'Jab Ramadan aata hai to Jannat ke darwaze khol diye jate '
-        'hain, Jahannam ke darwaze band kar diye jate hain aur '
-        'shayateen jakad diye jate hain.',
-    reference: 'Sahih al-Bukhari 1899 • Sahih Muslim 1079',
-    narratorEn: 'Narrated by Abu Hurairah (RA)',
-    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
-  ),
-  _HadithText(
-    titleEn: 'Seek Laylatul Qadr',
-    titleUr: 'Laylatul Qadr talaash karo',
-    arabic: 'تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الْأَوَاخِرِ مِنْ رَمَضَانَ',
-    en:
-        'Seek Laylatul Qadr in the odd nights of the last ten nights '
-        'of Ramadan.',
-    ur:
-        'Laylatul Qadr ko Ramadan ke aakhri das dinon ki taaq '
-        'raaton mein talaash karo.',
-    reference: 'Sahih al-Bukhari 2017',
-    narratorEn: 'Narrated by Aisha (RA)',
-    narratorUr: 'Ravi: Hazrat Aisha (RA)',
-  ),
-  _HadithText(
-    titleEn: 'Umrah in Ramadan',
-    titleUr: 'Ramadan mein Umrah',
-    arabic: 'فَإِنَّ عُمْرَةً فِيهِ تَعْدِلُ حَجَّةً',
-    en:
-        '"When Ramadan comes, perform Umrah, for an Umrah in it is '
-        'equal to a Hajj" — equal in reward; it does not replace the '
-        'obligatory Hajj.',
-    ur:
-        '"Jab Ramadan aaye to Umrah karo, kyunke Ramadan mein Umrah '
-        'Hajj ke barabar hai" — sawab mein barabar; farz Hajj is se '
-        'ada nahi hota.',
-    reference: 'Sahih al-Bukhari 1782 • Sahih Muslim 1256',
-    narratorEn: 'Narrated by Ibn Abbas (RA)',
-    narratorUr: 'Ravi: Hazrat Ibn Abbas (RA)',
-  ),
-  _HadithText(
-    titleEn: 'Two joys of the fasting person',
-    titleUr: 'Roze-daar ki do khushiyan',
-    arabic: 'لِلصَّائِمِ فَرْحَتَانِ يَفْرَحُهُمَا: إِذَا أَفْطَرَ فَرِحَ، وَإِذَا لَقِيَ رَبَّهُ فَرِحَ بِصَوْمِهِ',
-    en:
-        'The fasting person has two joys: when he breaks his fast he '
-        'is happy, and when he meets his Lord he is happy because of '
-        'his fast.',
-    ur:
-        'Roze-daar ke liye do khushiyan hain: jab iftar karta hai '
-        'to khush hota hai, aur jab apne Rab se milega to apne roze '
-        'ki wajah se khush hoga.',
-    reference: 'Sahih al-Bukhari 1904 • Sahih Muslim 1151',
-    narratorEn: 'Narrated by Abu Hurairah (RA)',
-    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
-  ),
-  _HadithText(
-    titleEn: 'Leave false speech',
-    titleUr: 'Jhoot chhodo, warna roza bekaar',
-    arabic: 'مَنْ لَمْ يَدَعْ قَوْلَ الزُّورِ وَالْعَمَلَ بِهِ فَلَيْسَ لِلَّهِ حَاجَةٌ فِي أَنْ يَدَعَ طَعَامَهُ وَشَرَابَهُ',
-    en:
-        'Whoever does not give up false speech and acting upon it, '
-        'Allah has no need of him giving up his food and drink.',
-    ur:
-        'Jo jhoot bolna aur us par amal karna na chhode, Allah ko '
-        'us ke khana-peena chhodne ki koi hajat nahi.',
-    reference: 'Sahih al-Bukhari 1903',
-    narratorEn: 'Narrated by Abu Hurairah (RA)',
-    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
-  ),
-  _HadithText(
-    titleEn: '"Fasting is for Me" (Hadith Qudsi)',
-    titleUr: '"Roza mere liye hai" (Hadith-e-Qudsi)',
-    arabic: 'قَالَ اللَّهُ: كُلُّ عَمَلِ ابْنِ آدَمَ لَهُ إِلَّا الصِّيَامَ، فَإِنَّهُ لِي وَأَنَا أَجْزِي بِهِ',
-    en:
-        'Allah said: "Every deed of the son of Adam is for him '
-        'except fasting; it is for Me, and I Myself will reward it."',
-    ur:
-        'Allah farmata hai: "Insaan ka har amal us ke liye hai '
-        'siwaye roze ke; roza mere liye hai aur main khud is ka '
-        'badla dunga."',
-    reference: 'Sahih al-Bukhari 1904 (also 7492) • Sahih Muslim 1151',
-    narratorEn: 'Narrated by Abu Hurairah (RA)',
-    narratorUr: 'Ravi: Hazrat Abu Hurairah (RA)',
-  ),
-];
-
-/// Quran ki ayat — hadith NAHI, alag label ke sath dikhai jati hai.
-const _ramadanAyat = _HadithText(
-  titleEn: 'The month the Quran was revealed',
-  titleUr: 'Quran nazil hone ka mahina',
-  arabic: 'شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِلنَّاسِ وَبَيِّنَاتٍ مِنَ الْهُدَىٰ وَالْفُرْقَانِ',
-  en:
-      'The month of Ramadan in which the Quran was revealed, a '
-      'guidance for mankind and clear proofs of guidance and the '
-      'criterion (between right and wrong).',
-  ur:
-      'Ramadan woh mahina hai jis mein Quran nazil kiya gaya, jo '
-      'logon ke liye hidayat hai aur hidayat aur haq-o-batil mein '
-      'farq karne wali wazeh nishaniyan rakhta hai.',
-  reference: 'Quran — Surah Al-Baqarah 2:185',
-  narratorEn: 'Quranic verse (not a hadith)',
-  narratorUr: 'Quran ki ayat hai (hadith nahi)',
-);
-
 /// Hadith section (Ramadan tab section 5): roz ek hadith tareekh ke
 /// hisaab se rotate hoti hai, neeche tamam ahadith ki list aur
 /// alag label ke sath Quran ki ayat. Tarjuma sirf English/Roman
 /// Urdu mein hai — doosri language chuni ho to English dikhta hai
 /// aur note saaf likha hota hai.
 class _HadithSection extends StatelessWidget {
-  const _HadithSection({required this.store, required this.localNow});
+  const _HadithSection({
+    required this.store,
+    required this.localNow,
+    required this.isRamadan,
+  });
   final AppStore store;
   final DateTime localNow;
+
+  /// Ramadan ahadith come first during Ramadan; outside it the daily
+  /// hadith rotates through the year-round collection.
+  final bool isRamadan;
 
   bool get _urdu => store.language == 'ur';
   String _l(String en, String ur) => _urdu ? ur : en;
 
   @override
   Widget build(BuildContext context) {
-    // Rozana rotation: sheher ki local tareekh se din number.
-    final dayIndex =
-        DateTime.utc(
-          localNow.year,
-          localNow.month,
-          localNow.day,
-        ).difference(DateTime.utc(2024, 1, 1)).inDays %
-        _ramadanHadith.length;
-    final daily = _ramadanHadith[dayIndex];
+    // Rozana rotation: epoch days mod pool size (hadith_data.dart) —
+    // Ramadan mein Ramadan wali ahadith pehle, warna saal-bhar wali.
+    final daily = hadithOfTheDay(localNow, isRamadan: isRamadan);
     final otherLanguage = store.language != 'ur' && store.language != 'en';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1207,39 +1316,18 @@ class _HadithSection extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 12),
-        // Tamam ahadith ki list (expandable).
-        GlassCard(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 2),
-                child: Text(
-                  _l(
-                    'Authentic hadith about Ramadan & fasting',
-                    'Ramadan aur roze ki mustanad ahadith',
-                  ),
-                  style: HW.cardTitle,
-                ),
-              ),
-              for (final hadith in _ramadanHadith)
-                ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(bottom: 14),
-                  iconColor: HW.primary,
-                  collapsedIconColor: HW.muted,
-                  title: Text(
-                    _l(hadith.titleEn, hadith.titleUr),
-                    style: const TextStyle(
-                      color: HW.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(hadith.reference, style: HW.caption),
-                  children: [_hadithBody(hadith)],
-                ),
-            ],
+        // Baqi ahadith alag list page par, taake Ramadan page
+        // lamba na ho.
+        OutlinedButton.icon(
+          icon: const Icon(Icons.menu_book_outlined),
+          label: Text(_l('More hadith', 'Aur ahadith')),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: HW.primary,
+            side: const BorderSide(color: HW.primary),
+            padding: const EdgeInsets.symmetric(vertical: 13),
+          ),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => HadithListPage(store: store)),
           ),
         ),
         const SizedBox(height: 12),
@@ -1255,8 +1343,10 @@ class _HadithSection extends StatelessWidget {
                   Expanded(
                     child: Text(
                       _l(
-                        'From the Quran — ${_ramadanAyat.titleEn}',
-                        'Quran se — ${_ramadanAyat.titleUr}',
+                        'Ayat from the Quran (not a hadith) — '
+                            '${ramadanAyat.titleEn}',
+                        'Quran ki ayat (ye hadith nahi hai) — '
+                            '${ramadanAyat.titleUr}',
                       ),
                       style: HW.cardTitle,
                     ),
@@ -1264,7 +1354,7 @@ class _HadithSection extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              _hadithBody(_ramadanAyat),
+              _hadithBody(ramadanAyat),
             ],
           ),
         ),
@@ -1272,7 +1362,132 @@ class _HadithSection extends StatelessWidget {
     );
   }
 
-  Widget _hadithBody(_HadithText h) {
+  Widget _hadithBody(HadithEntry h) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(h.arabic, textAlign: TextAlign.right, style: HW.arabicDua),
+        const SizedBox(height: 8),
+        Text(_l(h.en, h.ur), style: HW.body),
+        const SizedBox(height: 6),
+        Text(
+          '${_l(h.narratorEn, h.narratorUr)} • ${h.reference}',
+          style: HW.caption,
+        ),
+      ],
+    );
+  }
+}
+
+/// Tamam ahadith ki list — alag page ("Aur ahadith" button se).
+/// Ramadan wali pehle, phir saal-bhar wali; aakhir mein Quran ki
+/// ayat alag wazeh label ke sath (hadith nahi hai).
+class HadithListPage extends StatelessWidget {
+  const HadithListPage({super.key, required this.store});
+  final AppStore store;
+
+  bool get _urdu => store.language == 'ur';
+  String _l(String en, String ur) => _urdu ? ur : en;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: HW.background,
+      appBar: AppBar(
+        backgroundColor: HW.background,
+        foregroundColor: HW.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(_l('Authentic hadith', 'Mustanad ahadith')),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          children: [
+            if (store.language != 'ur' && store.language != 'en') ...[
+              Text(
+                'Hadith translations are available in English and '
+                'Roman Urdu only, so English is shown here.',
+                style: HW.caption,
+              ),
+              const SizedBox(height: 12),
+            ],
+            _group(
+              _l('Ramadan & fasting hadith', 'Ramadan aur roze ki ahadith'),
+              ramadanHadith,
+            ),
+            const SizedBox(height: 18),
+            _group(
+              _l('Hadith for the whole year', 'Saal bhar ki ahadith'),
+              yearRoundHadith,
+            ),
+            const SizedBox(height: 18),
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.menu_book, color: HW.primary, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _l(
+                            'Ayat from the Quran (not a hadith) — '
+                                '${ramadanAyat.titleEn}',
+                            'Quran ki ayat (ye hadith nahi hai) — '
+                                '${ramadanAyat.titleUr}',
+                          ),
+                          style: HW.cardTitle,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _body(ramadanAyat),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _group(String title, List<HadithEntry> entries) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: HW.cardTitle),
+        const SizedBox(height: 10),
+        GlassCard(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+          child: Column(
+            children: [
+              for (final hadith in entries)
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(bottom: 14),
+                  iconColor: HW.primary,
+                  collapsedIconColor: HW.muted,
+                  title: Text(
+                    _l(hadith.titleEn, hadith.titleUr),
+                    style: const TextStyle(
+                      color: HW.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(hadith.reference, style: HW.caption),
+                  children: [_body(hadith)],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _body(HadithEntry h) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1351,13 +1566,13 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
     final t = widget.t;
     final chosen = _madhabDuas.firstWhere((m) => m.id == _selected);
     final others = _madhabDuas.where((m) => m.id != _selected).toList();
+    final urdu = widget.store.language == 'ur';
     return DuaCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // --- Iftar duayein fiqh ke hisaab se ---
-          Text(t('iftarDuaIntro'), style: HW.bodyMuted),
-          const SizedBox(height: 12),
+          // Pehle sirf chuni hui fiqh ki dua. Hawale, sehat notes
+          // aur baqi fiqh "Tafseel" dabane par khulte hain.
           Text(
             t('duaMadhabPick').toUpperCase(),
             style: const TextStyle(
@@ -1390,45 +1605,90 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
             ],
           ),
           const SizedBox(height: 16),
-          // Chuna hua madhab sab se upar, khula hua.
-          _madhabBody(chosen, highlighted: true),
-          const SizedBox(height: 8),
-          // Mushtarak riwayaton ki sehat ek jagah wazeh.
-          Text(
-            t('duaSharedTitle'),
-            style: const TextStyle(
-              color: HW.ink,
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
+          _madhabBody(chosen, highlighted: true, showSource: false),
+          const SizedBox(height: 6),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            iconColor: HW.primary,
+            collapsedIconColor: HW.primary,
+            leading: const Icon(Icons.menu_book_outlined, color: HW.primary),
+            title: Text(
+              urdu
+                  ? 'Tafseel — hawale aur baqi fiqh'
+                  : 'Details — sources & other schools',
+              style: const TextStyle(
+                color: HW.primary,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(t('duaDhahabaSource'), style: HW.caption),
-          const SizedBox(height: 4),
-          Text(t('duaLakaSumtuSource'), style: HW.caption),
-          const Divider(color: HW.border, height: 32),
-          // Baqi fiqh neeche expandable.
-          for (final m in others)
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: const EdgeInsets.only(bottom: 14),
-              iconColor: HW.primary,
-              collapsedIconColor: HW.muted,
-              title: Text(
-                t(m.nameKey),
+            children: [
+              Text(t('iftarDuaIntro'), style: HW.bodyMuted),
+              const SizedBox(height: 12),
+              // Chuni fiqh ka hawala/sehat note.
+              _sourceBox(chosen),
+              const SizedBox(height: 16),
+              // Mushtarak riwayaton ki sehat ek jagah wazeh.
+              Text(
+                t('duaSharedTitle'),
                 style: const TextStyle(
                   color: HW.ink,
                   fontWeight: FontWeight.w700,
+                  fontSize: 14,
                 ),
               ),
-              children: [_madhabBody(m, highlighted: false)],
-            ),
+              const SizedBox(height: 4),
+              Text(t('duaDhahabaSource'), style: HW.caption),
+              const SizedBox(height: 4),
+              Text(t('duaLakaSumtuSource'), style: HW.caption),
+              const Divider(color: HW.border, height: 32),
+              // Baqi fiqh expandable.
+              for (final m in others)
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(bottom: 14),
+                  iconColor: HW.primary,
+                  collapsedIconColor: HW.muted,
+                  title: Text(
+                    t(m.nameKey),
+                    style: const TextStyle(
+                      color: HW.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  children: [_madhabBody(m, highlighted: false)],
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _madhabBody(_MadhabDuas m, {required bool highlighted}) {
+  Widget _sourceBox(_MadhabDuas m) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(HW.radiusSmall),
+        color: HW.parchment,
+        border: Border.all(color: HW.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.menu_book_outlined, color: HW.primary, size: 17),
+          const SizedBox(width: 9),
+          Expanded(child: Text(widget.t(m.sourceKey), style: HW.caption)),
+        ],
+      ),
+    );
+  }
+
+  Widget _madhabBody(
+    _MadhabDuas m, {
+    required bool highlighted,
+    bool showSource = true,
+  }) {
     final t = widget.t;
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1458,22 +1718,7 @@ class _IftarDuasCardState extends State<_IftarDuasCard> {
           Text(t(dua.meaningKey), style: HW.body),
           const SizedBox(height: 14),
         ],
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(HW.radiusSmall),
-            color: HW.parchment,
-            border: Border.all(color: HW.border),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.menu_book_outlined, color: HW.primary, size: 17),
-              const SizedBox(width: 9),
-              Expanded(child: Text(t(m.sourceKey), style: HW.caption)),
-            ],
-          ),
-        ),
+        if (showSource) _sourceBox(m),
       ],
     );
     if (!highlighted) return body;

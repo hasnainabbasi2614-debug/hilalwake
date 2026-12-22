@@ -3,19 +3,21 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'cities.dart';
 
+/// Plain names a normal user recognises (which region each method is
+/// for), not institute names.
 const methodLabels = <String, String>{
-  'karachi': 'Karachi (Univ. of Islamic Sciences)',
-  'muslim_world_league': 'Muslim World League',
-  'umm_al_qura': 'Umm al-Qura (Makkah)',
-  'dubai': 'Dubai / Gulf',
-  'moon_sighting_committee': 'Moon Sighting Committee',
+  'karachi': 'Karachi (Pakistan / India)',
+  'muslim_world_league': 'Muslim World League (Europe / worldwide)',
+  'umm_al_qura': 'Makkah (Saudi Arabia)',
+  'dubai': 'Dubai (UAE / Gulf)',
+  'moon_sighting_committee': 'Moon Sighting (America)',
   'north_america': 'ISNA (North America)',
-  'egyptian': 'Egyptian General Authority',
+  'egyptian': 'Egypt',
   'kuwait': 'Kuwait',
   'qatar': 'Qatar',
   'singapore': 'Singapore',
-  'turkey': 'Diyanet (Türkiye)',
-  'tehran': 'Tehran',
+  'turkey': 'Türkiye (Diyanet)',
+  'tehran': 'Tehran (Iran)',
 };
 
 CalculationMethod methodFromName(String name) {
@@ -50,6 +52,36 @@ class DayPrayers {
 /// The five prayers that get an azan alarm (Sunrise does not).
 const azanPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
+/// Every time the user may shift by a few minutes to match their local
+/// mosque timetable (Sunrise included: it bounds Fajr/Sehri display).
+const prayerAdjustmentKeys = [
+  'Fajr',
+  'Sunrise',
+  'Dhuhr',
+  'Asr',
+  'Maghrib',
+  'Isha',
+];
+
+/// Per-prayer minute adjustment range (inclusive). Wide enough for
+/// mosque-timetable differences, narrow enough to stay sane.
+const prayerAdjustmentMinMinutes = -30;
+const prayerAdjustmentMaxMinutes = 30;
+
+int clampPrayerAdjustmentMinutes(int minutes) =>
+    minutes.clamp(prayerAdjustmentMinMinutes, prayerAdjustmentMaxMinutes);
+
+/// Clean an arbitrary adjustments map: unknown keys dropped, values
+/// clamped, zeroes removed (so "no adjustment" is the empty map).
+Map<String, int> normalizePrayerAdjustments(Map<String, int> raw) {
+  final result = <String, int>{};
+  for (final key in prayerAdjustmentKeys) {
+    final value = clampPrayerAdjustmentMinutes(raw[key] ?? 0);
+    if (value != 0) result[key] = value;
+  }
+  return result;
+}
+
 /// Sehri wake-up offset choices offered in Settings (minutes before
 /// Sehri ends).
 const sehriWakeMinuteOptions = [30, 45, 60, 90, 120];
@@ -74,12 +106,18 @@ bool shouldScheduleAzan({
 
 /// Calculate prayer times offline for [city] on the calendar date that
 /// [instant] falls on in the city's own time zone.
+///
+/// [adjustments] shifts individual prayers by whole minutes (user's
+/// mosque-timetable correction, see [prayerAdjustmentKeys]); values are
+/// clamped to ±30. Because Sehri end = Fajr and Iftar = Maghrib, those
+/// move with their prayer automatically.
 DayPrayers prayersFor(
   City city,
   DateTime instant,
   String method,
-  String madhab,
-) {
+  String madhab, {
+  Map<String, int> adjustments = const {},
+}) {
   final location = tz.getLocation(city.timeZone);
   final local = tz.TZDateTime.from(instant.toUtc(), location);
   final params = methodFromName(method).getParameters();
@@ -89,14 +127,21 @@ DayPrayers prayersFor(
     DateComponents(local.year, local.month, local.day),
     params,
   );
-  tz.TZDateTime conv(DateTime utc) => tz.TZDateTime.from(utc.toUtc(), location);
+  tz.TZDateTime conv(String prayer, DateTime utc) {
+    final minutes = clampPrayerAdjustmentMinutes(adjustments[prayer] ?? 0);
+    return tz.TZDateTime.from(
+      utc.toUtc(),
+      location,
+    ).add(Duration(minutes: minutes));
+  }
+
   return DayPrayers(city, {
-    'Fajr': conv(pt.fajr),
-    'Sunrise': conv(pt.sunrise),
-    'Dhuhr': conv(pt.dhuhr),
-    'Asr': conv(pt.asr),
-    'Maghrib': conv(pt.maghrib),
-    'Isha': conv(pt.isha),
+    'Fajr': conv('Fajr', pt.fajr),
+    'Sunrise': conv('Sunrise', pt.sunrise),
+    'Dhuhr': conv('Dhuhr', pt.dhuhr),
+    'Asr': conv('Asr', pt.asr),
+    'Maghrib': conv('Maghrib', pt.maghrib),
+    'Isha': conv('Isha', pt.isha),
   });
 }
 
@@ -106,8 +151,14 @@ class NextPrayer {
   final tz.TZDateTime at;
 }
 
-NextPrayer nextPrayer(City city, DateTime now, String method, String madhab) {
-  final today = prayersFor(city, now, method, madhab);
+NextPrayer nextPrayer(
+  City city,
+  DateTime now,
+  String method,
+  String madhab, {
+  Map<String, int> adjustments = const {},
+}) {
+  final today = prayersFor(city, now, method, madhab, adjustments: adjustments);
   for (final entry in today.times.entries) {
     if (entry.key == 'Sunrise') continue;
     if (entry.value.isAfter(now.toUtc())) {
@@ -119,6 +170,7 @@ NextPrayer nextPrayer(City city, DateTime now, String method, String madhab) {
     now.add(const Duration(days: 1)),
     method,
     madhab,
+    adjustments: adjustments,
   );
   return NextPrayer('Fajr', tomorrow.fajr);
 }
@@ -175,9 +227,47 @@ class HijriDate {
   String get label => '$day ${monthNames[month - 1]} $year AH';
   String get labelUrdu => '$day ${monthNamesUrdu[month - 1]} $year ہجری';
   bool get isRamadan => month == 9;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HijriDate &&
+      other.year == year &&
+      other.month == month &&
+      other.day == day;
+
+  @override
+  int get hashCode => Object.hash(year, month, day);
+
+  @override
+  String toString() => label;
 }
 
-HijriDate hijriFromGregorian(int year, int month, int day) {
+/// User's Hijri date correction range (days), to match local moon
+/// sighting. +1 means the shown Hijri date is one day ahead of the
+/// tabular date (local month started a day earlier), -1 one day behind.
+const hijriAdjustmentMinDays = -2;
+const hijriAdjustmentMaxDays = 2;
+
+int clampHijriAdjustmentDays(int days) =>
+    days.clamp(hijriAdjustmentMinDays, hijriAdjustmentMaxDays);
+
+/// Tabular Hijri date for a Gregorian calendar date, shifted by the
+/// user's [adjustmentDays] moon-sighting correction (clamped to ±2).
+/// Every Hijri display/decision (home, widget, Ramadan, nafl) must go
+/// through this with the store's adjustment so they never disagree.
+HijriDate hijriFromGregorian(
+  int year,
+  int month,
+  int day, {
+  int adjustmentDays = 0,
+}) {
+  final shift = clampHijriAdjustmentDays(adjustmentDays);
+  if (shift != 0) {
+    final shifted = DateTime.utc(year, month, day).add(Duration(days: shift));
+    year = shifted.year;
+    month = shifted.month;
+    day = shifted.day;
+  }
   // Gregorian -> Julian Day Number
   final a = (14 - month) ~/ 12;
   final y = year + 4800 - a;
@@ -209,10 +299,23 @@ HijriDate hijriFromGregorian(int year, int month, int day) {
 }
 
 /// Ramadan mode setting: 'auto' (Hijri month 9), 'on', or 'off'.
-bool isRamadanDay(String setting, int year, int month, int day) {
+/// [hijriAdjustmentDays] applies the user's moon-sighting correction in
+/// 'auto' mode, so Ramadan starts/ends on the locally sighted day.
+bool isRamadanDay(
+  String setting,
+  int year,
+  int month,
+  int day, {
+  int hijriAdjustmentDays = 0,
+}) {
   if (setting == 'on') return true;
   if (setting == 'off') return false;
-  return hijriFromGregorian(year, month, day).isRamadan;
+  return hijriFromGregorian(
+    year,
+    month,
+    day,
+    adjustmentDays: hijriAdjustmentDays,
+  ).isRamadan;
 }
 
 /// Tabular Hijri month length (odd months 30, even 29; Dhul-Hijjah 30 in

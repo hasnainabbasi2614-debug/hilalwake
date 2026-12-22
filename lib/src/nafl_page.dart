@@ -58,6 +58,7 @@ class _NaflSectionState extends State<NaflSection> {
       today,
       days: 90,
       dawudAnchor: store.dawudAnchor,
+      hijriAdjustmentDays: store.hijriAdjustmentDays,
     );
     final fmt = DateFormat.jm();
     final dateFmt = DateFormat.MMMEd();
@@ -205,11 +206,8 @@ class _NaflSectionState extends State<NaflSection> {
     DateFormat fmt,
     tz.Location location,
   ) {
-    final prayers = prayersFor(
-      store.city,
+    final prayers = store.prayersForInstant(
       tz.TZDateTime(location, day.date.year, day.date.month, day.date.day, 12),
-      store.method,
-      store.madhab,
     );
     final names = day.types.map((type) => t('nafl_${type.id}_name')).join(', ');
     final marked = store.naflMarked(day.date);
@@ -318,8 +316,11 @@ class _NaflSectionState extends State<NaflSection> {
 
   List<Widget> _premiumCards(DateTime today) {
     final marked = store.naflMarkedDates;
-    final achievements = naflAchievements(marked);
-    final hijri = hijriFromGregorian(today.year, today.month, today.day);
+    final achievements = naflAchievements(
+      marked,
+      hijriAdjustmentDays: store.hijriAdjustmentDays,
+    );
+    final hijri = store.hijriDateFor(today.year, today.month, today.day);
     final ramadanTotal = store.rozaCount(
       hijri.month <= 9 ? hijri.year : hijri.year + 1,
     );
@@ -630,7 +631,10 @@ class _PremiumPageState extends State<PremiumPage> {
               ),
             ),
             const SizedBox(height: 14),
-            if (store.premiumUnlocked) ...[
+            // Test unlock: debug builds only. In release builds neither
+            // the unlock button nor the turn-off card exists (and
+            // premiumUnlocked itself is kDebugMode-gated in the store).
+            if (store.showPremiumTestUnlock && store.premiumUnlocked) ...[
               GlassCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -658,7 +662,7 @@ class _PremiumPageState extends State<PremiumPage> {
                   ],
                 ),
               ),
-            ] else ...[
+            ] else if (store.showPremiumTestUnlock) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: HW.primary,
@@ -668,8 +672,8 @@ class _PremiumPageState extends State<PremiumPage> {
                 icon: const Icon(Icons.lock_open),
                 label: Text(t('premiumTestUnlock')),
                 onPressed: () async {
-                  // TEST BUILD ONLY — remove before Play Store release
-                  // and replace with real Play Billing.
+                  // Debug builds only (see showPremiumTestUnlock);
+                  // release premium comes from real Play Billing.
                   store.premiumTestUnlock = true;
                   await widget.onChanged();
                   if (mounted) setState(() {});
@@ -718,6 +722,7 @@ class _NaflYearCalendarPageState extends State<NaflYearCalendarPage> {
       today,
       days: 354,
       dawudAnchor: store.dawudAnchor,
+      hijriAdjustmentDays: store.hijriAdjustmentDays,
     );
     final byMonth = <String, List<NaflDay>>{};
     for (final day in days) {

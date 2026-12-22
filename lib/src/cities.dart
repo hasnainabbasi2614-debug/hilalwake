@@ -19,7 +19,9 @@ class City {
   final String timeZone;
   final String defaultMethod;
 
-  String get label => '$name, $country';
+  /// "Karachi, Pakistan". GPS location has no country name, so it is
+  /// just "My Location" — never a technical time-zone id.
+  String get label => country.isEmpty ? name : '$name, $country';
 }
 
 /// Major cities only for MVP. Coordinates are city centres; prayer times are

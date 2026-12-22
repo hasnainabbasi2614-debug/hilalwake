@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'backup_ui.dart';
 import 'cities.dart';
 import 'design.dart';
 import 'device.dart';
@@ -13,6 +14,7 @@ import 'nafl_page.dart';
 import 'notifications.dart';
 import 'ramadan_page.dart';
 import 'prayer_logic.dart';
+import 'qibla_tasbih.dart';
 import 'quran_pages.dart';
 import 'store.dart';
 
@@ -47,7 +49,7 @@ const _strings = <String, Map<String, String>>{
     'tryAgain': 'Try again',
     'close': 'Close',
     'searchCity': 'Search city or country',
-    'searchSurah': 'Search surah',
+    'searchSurah': 'Search surah (English / Urdu / Arabic)',
     'translation': 'Translation',
     'urdu': 'Urdu',
     'english': 'English',
@@ -59,7 +61,7 @@ const _strings = <String, Map<String, String>>{
     'hanafi': 'Hanafi',
     'shafi': 'Shafi',
     'language': 'Language / Zuban',
-    'notifications': 'Azan notifications',
+    'notifications': 'All notifications (master switch)',
     'ramadanMode': 'Ramadan mode',
     'auto': 'Auto (Hijri calendar)',
     'on': 'Always on',
@@ -379,6 +381,56 @@ const _strings = <String, Map<String, String>>{
         'before the Play Store release.',
     'premiumActive': 'Premium is active (test unlock)',
     'premiumTurnOff': 'Turn test Premium off',
+    'exactAlarmBanner': 'Allow this so the azan rings exactly on time',
+    'exactAlarmBannerSub':
+        'Without this permission Android may ring the azan a few '
+        'minutes late.',
+    'exactAlarmAllow': 'Allow',
+    'welcomeStart': 'Get started',
+    'welcomeFeaturesTitle': 'What HilalWake does for you',
+    'featQuranTitle': 'Complete Quran Pak',
+    'featQuranSub': 'All 604 mushaf pages with translation, works offline.',
+    'featAzanTitle': 'Real azan at every prayer',
+    'featAzanSub':
+        'Recorded azan rings at Fajr, Dhuhr, Asr, Maghrib and Isha. '
+        'Switch any prayer off with its bell.',
+    'featRamadanTitle': 'Sehri & Iftar with alarms',
+    'featRamadanSub':
+        'Sehri wake-up alarm, Iftar azan, duas, roza tracker and '
+        'hadith of the day.',
+    'featWidgetTitle': 'Home screen widget',
+    'featWidgetSub':
+        'Live time, Hijri date, next prayer, Sehri and Iftar on '
+        'your home screen.',
+    'featQiblaTitle': 'Qibla compass & Tasbih',
+    'featQiblaSub': 'Find the Qibla direction and count dhikr daily.',
+    'hijriAdjustTitle': 'Fix Islamic date (moon sighting)',
+    'hijriAdjustSub':
+        'If the moon was sighted a day earlier or later in your '
+        'area, shift the Hijri date here. Ramadan, alarms and the '
+        'widget follow the same date.',
+    'hijriAdjustSame': 'As calculated',
+    'hijriAdjustDay': 'day',
+    'hijriAdjustDays': 'days',
+    'prayerAdjustTitle': 'Match prayer times with your mosque',
+    'prayerAdjustSub':
+        'Shift any prayer by a few minutes. The shown time, azan '
+        'alarm, Sehri/Iftar and widget all use the shifted time.',
+    'prayerAdjustReset': 'Reset all to zero',
+    'sectionBackup': 'Backup',
+    'sectionQiblaTasbih': 'Qibla & Tasbih',
+    'qiblaTitle': 'Qibla direction',
+    'qiblaSub': 'Compass arrow towards the Kaaba from your city',
+    'tasbihTitle': 'Tasbih counter',
+    'tasbihSub': '33 / 99 counter, saved for today',
+    'azanOnOff': 'Azan on/off',
+    'bookmarkHint':
+        'Tip: long-press any ayah while reading to bookmark it. '
+        'Bookmarks are in the list below.',
+    'notificationsSub':
+        'Master switch for every alarm and reminder. The Azan '
+        'switch above only controls the azan sound at prayer times; '
+        'this one stops everything, including Sehri and reminders.',
   },
   'ur': {
     'appName': 'HilalWake',
@@ -411,7 +463,7 @@ const _strings = <String, Map<String, String>>{
     'tryAgain': 'Dobara koshish karein',
     'close': 'Band karein',
     'searchCity': 'Sheher ya mulk talash karein',
-    'searchSurah': 'Surah talash karein',
+    'searchSurah': 'Surah talash karein (English / Urdu / Arabic)',
     'translation': 'Tarjuma',
     'urdu': 'Urdu',
     'english': 'English',
@@ -423,7 +475,7 @@ const _strings = <String, Map<String, String>>{
     'hanafi': 'Hanafi',
     'shafi': 'Shafi',
     'language': 'Zuban / Language',
-    'notifications': 'Azan notifications',
+    'notifications': 'Tamam notifications (master switch)',
     'ramadanMode': 'Ramadan mode',
     'auto': 'Auto (Hijri calendar)',
     'on': 'Hamesha on',
@@ -752,6 +804,59 @@ const _strings = <String, Map<String, String>>{
         'Store release se pehle ye button hata diya jayega.',
     'premiumActive': 'Premium active hai (test unlock)',
     'premiumTurnOff': 'Test Premium band karein',
+    'exactAlarmBanner': 'Azan waqt par bajane ke liye ye ijazat dein',
+    'exactAlarmBannerSub':
+        'Is ijazat ke baghair Android azan chand minute dair se '
+        'baja sakta hai.',
+    'exactAlarmAllow': 'Ijazat dein',
+    'welcomeStart': 'Shuru karein',
+    'welcomeFeaturesTitle': 'HilalWake aap ke liye kya karta hai',
+    'featQuranTitle': 'Mukammal Quran Pak',
+    'featQuranSub':
+        '604 mushaf pages tarjumay ke sath, baghair internet ke bhi.',
+    'featAzanTitle': 'Har namaz par asal azan',
+    'featAzanSub':
+        'Fajr, Dhuhr, Asr, Maghrib aur Isha par record ki hui azan '
+        'bajti hai. Kisi namaz ki azan bell se band kar sakte hain.',
+    'featRamadanTitle': 'Sehri aur Iftar alarms ke sath',
+    'featRamadanSub':
+        'Sehri uthne ka alarm, Iftar azan, duayein, roza tracker '
+        'aur aaj ki hadith.',
+    'featWidgetTitle': 'Home screen widget',
+    'featWidgetSub':
+        'Live time, Hijri tareekh, agli namaz, Sehri aur Iftar '
+        'home screen par.',
+    'featQiblaTitle': 'Qibla compass aur Tasbih',
+    'featQiblaSub': 'Qibla ki simt maloom karein aur roz zikr ginein.',
+    'hijriAdjustTitle': 'Islamic tareekh theek karein (chaand ke hisaab se)',
+    'hijriAdjustSub':
+        'Agar aap ke ilaqay mein chaand ek din pehle ya baad mein '
+        'nazar aaya ho to Hijri tareekh yahan se theek karein. '
+        'Ramadan, alarms aur widget sab isi tareekh par chalenge.',
+    'hijriAdjustSame': 'Hisab wali tareekh',
+    'hijriAdjustDay': 'din',
+    'hijriAdjustDays': 'din',
+    'prayerAdjustTitle': 'Namaz ke waqt masjid se milayein',
+    'prayerAdjustSub':
+        'Kisi bhi namaz ko chand minute aagay peechay karein. '
+        'Dikhne wala waqt, azan alarm, Sehri/Iftar aur widget sab '
+        'isi waqt par chalenge.',
+    'prayerAdjustReset': 'Sab zero kar dein',
+    'sectionBackup': 'Backup',
+    'sectionQiblaTasbih': 'Qibla aur Tasbih',
+    'qiblaTitle': 'Qibla ki simt',
+    'qiblaSub': 'Aap ke sheher se Kaaba ki taraf compass ka teer',
+    'tasbihTitle': 'Tasbih counter',
+    'tasbihSub': '33 / 99 ginti, aaj ke liye save',
+    'azanOnOff': 'Azan on/off',
+    'bookmarkHint':
+        'Hidayat: parhte hue kisi ayah ko dair tak dabayein to '
+        'bookmark lag jayega. Bookmarks neeche wali list mein hain.',
+    'notificationsSub':
+        'Ye tamam alarms aur reminders ka master switch hai. Upar '
+        'wala Azan switch sirf namaz ke waqt azan ki awaz ke liye '
+        'hai; ye wala band karne se sab ruk jayega, Sehri alarm '
+        'aur reminders bhi.',
   },
 };
 
@@ -827,9 +932,15 @@ class HilalWakeApp extends StatefulWidget {
   State<HilalWakeApp> createState() => _HilalWakeAppState();
 }
 
-class _HilalWakeAppState extends State<HilalWakeApp> {
+class _HilalWakeAppState extends State<HilalWakeApp>
+    with WidgetsBindingObserver {
   int _tab = 0;
   bool _locating = false;
+
+  /// Welcome flow for new users only: 0 = what the app does,
+  /// 1 = city/location + permission with the reason. Existing
+  /// (onboarded) users never see either step again.
+  int _welcomeStep = 0;
   final _device = DeviceService();
 
   AppStore get store => widget.store;
@@ -843,6 +954,12 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Tapping an azan/reminder notification tops up the 30-day alarm
+    // horizon (and the home-screen widget) without a full restart.
+    widget.notifications.onNotificationTap = () {
+      if (store.onboarded) unawaited(_refreshAlarms());
+    };
     if (store.onboarded) {
       // Keep alarms + home-screen widget fresh on every app open.
       // Deferred: UI renders first, alarm/widget refresh runs after.
@@ -852,9 +969,34 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
     }
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back in the foreground after a while: if the scheduled horizon
+    // is running low (or was never set), re-schedule a fresh month.
+    if (state == AppLifecycleState.resumed &&
+        store.onboarded &&
+        alarmScheduleNeedsRefresh(
+          scheduledUntilMillis: store.alarmScheduledUntilMillis,
+          now: DateTime.now(),
+        )) {
+      unawaited(_refreshAlarms());
+    }
+  }
+
   Future<void> _refreshAlarms() async {
     await store.save();
-    await widget.notifications.scheduleAll(store);
+    try {
+      await widget.notifications.scheduleAll(store);
+    } catch (_) {
+      // Alarm scheduling fail ho jaye to bhi UI band na ho; agli
+      // app open/resume par dobara koshish hogi.
+    }
     await _updateWidget();
     if (mounted) setState(() {});
   }
@@ -863,10 +1005,10 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
   Future<void> _updateWidget() async {
     final city = store.city;
     final now = DateTime.now().toUtc();
-    final today = prayersFor(city, now, store.method, store.madhab);
-    final next = nextPrayer(city, now, store.method, store.madhab);
+    final today = store.prayersForInstant(now);
+    final next = store.nextPrayerFrom(now);
     final localNow = tz.TZDateTime.from(now, tz.getLocation(city.timeZone));
-    final hijri = hijriFromGregorian(
+    final hijri = store.hijriDateFor(
       localNow.year,
       localNow.month,
       localNow.day,
@@ -1174,6 +1316,13 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
 
   // ---------------- Onboarding / permission screen ----------------
   Widget _onboarding(BuildContext context) {
+    final features = <(IconData, String, String)>[
+      (Icons.menu_book_outlined, t('featQuranTitle'), t('featQuranSub')),
+      (Icons.mosque_outlined, t('featAzanTitle'), t('featAzanSub')),
+      (Icons.nightlight_round, t('featRamadanTitle'), t('featRamadanSub')),
+      (Icons.widgets_outlined, t('featWidgetTitle'), t('featWidgetSub')),
+      (Icons.explore_outlined, t('featQiblaTitle'), t('featQiblaSub')),
+    ];
     return Scaffold(
       body: _gradient(
         SafeArea(
@@ -1182,24 +1331,24 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
                 Center(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(28),
                     child: const Image(
                       image: AssetImage('assets/logo.png'),
-                      width: 120,
-                      height: 120,
+                      width: 104,
+                      height: 104,
                       fit: BoxFit.cover,
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 Text(
                   t('appName'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 40,
+                    fontSize: 38,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
                     color: HW.cream,
@@ -1210,71 +1359,7 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16, color: HW.muted),
                 ),
-                const SizedBox(height: 26),
-                GlassCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        t('welcome'),
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: HW.cream,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        t('welcomeBody'),
-                        style: const TextStyle(color: HW.cream, height: 1.45),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        t('notifBody'),
-                        style: const TextStyle(
-                          color: HW.paleGold,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: HW.coral,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: HW.coral.withValues(alpha: 0.55),
-                    disabledForegroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  icon: _locating
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.4,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.my_location_outlined),
-                  label: Text(_locating ? t('locating') : t('allowLocation')),
-                  onPressed: _locating ? null : () => _allowLocation(context),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: HW.primary,
-                    side: const BorderSide(color: HW.primary),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  icon: const Icon(Icons.location_city_outlined),
-                  label: Text(t('chooseCity')),
-                  onPressed: _locating
-                      ? null
-                      : () => _chooseCityManually(context),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 SegmentedButton<String>(
                   segments: const [
                     ButtonSegment(value: 'en', label: Text('English')),
@@ -1289,6 +1374,157 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
                     if (mounted) setState(() {});
                   },
                 ),
+                const SizedBox(height: 22),
+                if (_welcomeStep == 0) ...[
+                  // Step 1: pehle app ki khoobiyan, ijazat baad mein.
+                  Text(
+                    t('welcomeFeaturesTitle'),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: HW.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GlassCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < features.length; i++) ...[
+                          if (i > 0)
+                            const Divider(
+                              color: HW.border,
+                              height: 1,
+                              indent: 58,
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                IconBadge(features[i].$1, size: 44),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        features[i].$2,
+                                        style: const TextStyle(
+                                          color: HW.ink,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        features[i].$3,
+                                        style: const TextStyle(
+                                          color: HW.muted,
+                                          fontSize: 13.5,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: HW.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    icon: const Icon(Icons.arrow_forward),
+                    label: Text(t('welcomeStart')),
+                    onPressed: () => setState(() => _welcomeStep = 1),
+                  ),
+                ] else ...[
+                  // Step 2: sheher/ijazat, wajah ke sath.
+                  GlassCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          t('welcome'),
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: HW.cream,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          t('welcomeBody'),
+                          style: const TextStyle(color: HW.cream, height: 1.45),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          t('notifBody'),
+                          style: const TextStyle(
+                            color: HW.paleGold,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: HW.coral,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: HW.coral.withValues(alpha: 0.55),
+                      disabledForegroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    icon: _locating
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.my_location_outlined),
+                    label: Text(_locating ? t('locating') : t('allowLocation')),
+                    onPressed: _locating ? null : () => _allowLocation(context),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: HW.primary,
+                      side: const BorderSide(color: HW.primary),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    icon: const Icon(Icons.location_city_outlined),
+                    label: Text(t('chooseCity')),
+                    onPressed: _locating
+                        ? null
+                        : () => _chooseCityManually(context),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: HW.muted),
+                    icon: const Icon(Icons.arrow_back, size: 18),
+                    label: Text(t('welcomeFeaturesTitle')),
+                    onPressed: _locating
+                        ? null
+                        : () => setState(() => _welcomeStep = 0),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1300,7 +1536,12 @@ class _HilalWakeAppState extends State<HilalWakeApp> {
   // ---------------- Main shell ----------------
   Widget _shell() {
     final pages = [
-      _HomePage(store: store, t: t, onChanged: _refreshAlarms),
+      _HomePage(
+        store: store,
+        t: t,
+        notifications: widget.notifications,
+        onChanged: _refreshAlarms,
+      ),
       QuranHomePage(store: store, t: t, onChanged: _refreshAlarms),
       RamadanPage(store: store, t: t, onChanged: _refreshAlarms),
       _SettingsPage(
@@ -1415,31 +1656,63 @@ class _HomePage extends StatefulWidget {
   const _HomePage({
     required this.store,
     required this.t,
+    required this.notifications,
     required this.onChanged,
   });
   final AppStore store;
   final String Function(String) t;
+  final NotificationService notifications;
   final Future<void> Function() onChanged;
 
   @override
   State<_HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<_HomePage> {
+class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
   Timer? _timer;
+  AlarmPermissionStatus? _alarmStatus;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _timer = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted) setState(() {});
     });
+    _loadAlarmStatus();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Wapas aaye hain (maslan exact-alarm ijazat de kar): banner ki
+    // haalat dobara check karo, ijazat mil gayi ho to khud gayab.
+    if (state == AppLifecycleState.resumed) _loadAlarmStatus();
+  }
+
+  Future<void> _loadAlarmStatus() async {
+    try {
+      final status = await widget.notifications.alarmPermissionStatus();
+      if (mounted) setState(() => _alarmStatus = status);
+    } catch (_) {
+      // Permission haalat na mile to banner mat dikhao.
+    }
+  }
+
+  bool get _showExactAlarmBanner {
+    final status = _alarmStatus;
+    if (status == null) return false;
+    return shouldShowExactAlarmBanner(
+      status: status,
+      dismissedAtMillis: widget.store.exactAlarmBannerDismissedAtMillis,
+      now: DateTime.now(),
+    );
   }
 
   @override
@@ -1448,17 +1721,16 @@ class _HomePageState extends State<_HomePage> {
     final t = widget.t;
     final city = store.city;
     final now = DateTime.now().toUtc();
-    final today = prayersFor(city, now, store.method, store.madhab);
-    final next = nextPrayer(city, now, store.method, store.madhab);
+    final today = store.prayersForInstant(now);
+    final next = store.nextPrayerFrom(now);
     final location = tz.getLocation(city.timeZone);
     final localNow = tz.TZDateTime.from(now, location);
-    final hijri = hijriFromGregorian(
+    final hijri = store.hijriDateFor(
       localNow.year,
       localNow.month,
       localNow.day,
     );
-    final ramadan = isRamadanDay(
-      store.ramadanMode,
+    final ramadan = store.isRamadanOn(
       localNow.year,
       localNow.month,
       localNow.day,
@@ -1466,7 +1738,7 @@ class _HomePageState extends State<_HomePage> {
     final timeFmt = DateFormat.jm();
     String fmt(tz.TZDateTime d) => timeFmt.format(d);
 
-    // Din ka guzra hissa arc ki gold progress ke liye.
+    // Din ka guzra hissa arc ki progress ke liye.
     final arcStart = today.fajr.millisecondsSinceEpoch;
     final arcSpan = today.times['Isha']!.millisecondsSinceEpoch - arcStart;
     final arcProgress = arcSpan <= 0
@@ -1477,117 +1749,142 @@ class _HomePageState extends State<_HomePage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         children: [
+          // Gehra sabz header: app, sheher, Hijri tareekh aur agli
+          // namaz/countdown sab se numayan. Baqi screen saaf ivory.
+          // Tartib wahi purani hai jo Ali ne approve ki thi.
           FadeSlideIn(
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: const Image(
-                    image: AssetImage('assets/logo.png'),
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+              decoration: BoxDecoration(
+                color: HW.primaryDark,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        t('appName'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: HW.cream,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: const Image(
+                          image: AssetImage('assets/logo.png'),
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
                         ),
                       ),
-                      Text(
-                        '${city.label} • ${city.timeZone}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: HW.muted, fontSize: 13),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              t('appName'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 23,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              // Sirf sheher ka naam; "Asia/Karachi"
+                              // jaisi technical likhai nahi.
+                              city.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.75),
+                                fontSize: 13.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.nightlight_round,
+                        color: Color(0xFFD9B45B),
+                        size: 26,
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          FadeSlideIn(
-            index: 1,
-            child: GlassCard(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-              child: Row(
-                children: [
-                  const IconBadge(Icons.calendar_month_outlined, size: 50),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.store.language == 'ur'
-                              ? hijri.labelUrdu
-                              : hijri.label,
-                          style: const TextStyle(
-                            color: HW.primaryDark,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            height: 1.2,
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.calendar_month_outlined,
+                        color: Color(0xFFD9B45B),
+                        size: 22,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              store.language == 'ur'
+                                  ? hijri.labelUrdu
+                                  : hijri.label,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                height: 1.25,
+                              ),
+                            ),
+                            Text(
+                              DateFormat.yMMMMEEEEd().format(localNow),
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.75),
+                                fontSize: 13.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (ramadan)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            t('ramadan'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          DateFormat.yMMMMEEEEd().format(localNow),
-                          style: const TextStyle(color: HW.cream, fontSize: 14),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
-                  const Icon(
-                    Icons.nightlight_round,
-                    color: HW.primary,
-                    size: 26,
+                  const SizedBox(height: 6),
+                  CrescentArc(
+                    onDark: true,
+                    progress: arcProgress,
+                    prayers: _arcPrayers(today, next, now, fmt),
+                    centerTop: t('nextPrayer'),
+                    centerTitle: next.name,
+                    centerBottom:
+                        '${fmt(next.at)}  •  '
+                        '${formatCountdown(next.at.difference(now))}',
                   ),
                 ],
               ),
             ),
           ),
-          if (ramadan) ...[
-            const SizedBox(height: 8),
-            Chip(
-              avatar: const Icon(
-                Icons.nightlight_outlined,
-                size: 16,
-                color: Colors.white,
-              ),
-              label: Text(t('ramadan')),
-              backgroundColor: HW.primary,
-              labelStyle: const TextStyle(color: Colors.white),
-            ),
+          if (_showExactAlarmBanner) ...[
+            const SizedBox(height: 14),
+            _exactAlarmBanner(t),
           ],
-          const SizedBox(height: 10),
-          // Crescent arc: namazein aasmaan ke curve par sitaaray,
-          // agli namaz chamakta coral nuqta, countdown darmiyan mein.
-          FadeSlideIn(
-            index: 2,
-            child: GlassCard(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-              child: CrescentArc(
-                progress: arcProgress,
-                prayers: _arcPrayers(today, next, now, fmt),
-                centerTop: t('nextPrayer'),
-                centerTitle: next.name,
-                centerBottom:
-                    '${fmt(next.at)}  •  ${formatCountdown(next.at.difference(now))}',
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           FadeSlideIn(
             index: 3,
             child: Row(
@@ -1625,9 +1922,44 @@ class _HomePageState extends State<_HomePage> {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+          // Qibla + Tasbih: wazeh entry, bottom nav wahi purani.
           FadeSlideIn(
             index: 4,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _quickAction(
+                    icon: Icons.explore_outlined,
+                    title: t('qiblaTitle'),
+                    sub: t('qiblaSub'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => QiblaPage(store: store),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _quickAction(
+                    icon: Icons.fingerprint_outlined,
+                    title: t('tasbihTitle'),
+                    sub: t('tasbihSub'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            TasbihPage(store: store, onSave: store.save),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          FadeSlideIn(
+            index: 5,
             child: GlassCard(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Column(
@@ -1643,10 +1975,137 @@ class _HomePageState extends State<_HomePage> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          FadeSlideIn(
-            index: 5,
-            child: WidgetInviteCard(t: t, onChanged: widget.onChanged),
+          if (!store.widgetInviteDismissed) ...[
+            const SizedBox(height: 16),
+            FadeSlideIn(
+              index: 6,
+              child: WidgetInviteCard(
+                t: t,
+                onChanged: widget.onChanged,
+                onDismiss: () async {
+                  store.widgetInviteDismissed = true;
+                  await store.save();
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Exact-alarm ijazat banner: wajah saaf, ek button ijazat ke
+  /// liye, X se band (ek hafta chhupa rahega). Ijazat milte hi
+  /// khud gayab ho jata hai.
+  Widget _exactAlarmBanner(String Function(String) t) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+      decoration: BoxDecoration(
+        color: HW.iftarDeep,
+        borderRadius: BorderRadius.circular(HW.radius),
+        border: Border.all(color: HW.accent.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.alarm_outlined, color: HW.sunset, size: 24),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  t('exactAlarmBanner'),
+                  style: const TextStyle(
+                    color: HW.ink,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  t('exactAlarmBannerSub'),
+                  style: const TextStyle(
+                    color: HW.muted,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: HW.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                    ),
+                    onPressed: () async {
+                      await widget.notifications.requestExactAlarmPermission();
+                      await _loadAlarmStatus();
+                    },
+                    child: Text(t('exactAlarmAllow')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: t('close'),
+            icon: const Icon(Icons.close, size: 20, color: HW.muted),
+            onPressed: () async {
+              widget.store.exactAlarmBannerDismissedAtMillis =
+                  DateTime.now().millisecondsSinceEpoch;
+              await widget.store.save();
+              if (mounted) setState(() {});
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickAction({
+    required IconData icon,
+    required String title,
+    required String sub,
+    required VoidCallback onTap,
+  }) {
+    return GlassCard(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconBadge(icon, size: 44),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: HW.ink,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              height: 1.25,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            sub,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: HW.muted,
+              fontSize: 12.5,
+              height: 1.35,
+            ),
           ),
         ],
       ),
@@ -1748,7 +2207,7 @@ class _HomePageState extends State<_HomePage> {
             const SizedBox(width: 4),
             IconButton(
               visualDensity: VisualDensity.compact,
-              tooltip: name,
+              tooltip: '${widget.t('azanOnOff')} — $name',
               icon: Icon(
                 widget.store.azanForPrayer(name)
                     ? Icons.notifications_active_outlined
@@ -1923,10 +2382,6 @@ class _CityPickerPageState extends State<CityPickerPage> {
                             c.label,
                             style: const TextStyle(color: HW.cream),
                           ),
-                          subtitle: Text(
-                            c.timeZone,
-                            style: const TextStyle(color: HW.muted),
-                          ),
                           onTap: () => Navigator.of(context).pop(c),
                         );
                       },
@@ -2000,7 +2455,7 @@ class _SettingsPageState extends State<_SettingsPage> {
               ),
               title: Text(t('city'), style: const TextStyle(color: HW.cream)),
               subtitle: Text(
-                '${store.city.label} • ${store.city.timeZone}',
+                store.city.label,
                 style: const TextStyle(color: HW.muted),
               ),
               trailing: const Icon(Icons.chevron_right, color: HW.primary),
@@ -2145,6 +2600,8 @@ class _SettingsPageState extends State<_SettingsPage> {
               await onChanged();
             },
           ),
+          _hijriAdjustmentCard(),
+          _prayerAdjustmentsCard(),
           SectionHeader(t('sectionLanguage'), icon: Icons.translate_outlined),
           GlassCard(
             padding: EdgeInsets.zero,
@@ -2355,28 +2812,99 @@ class _SettingsPageState extends State<_SettingsPage> {
               },
             ),
           ),
-          SectionHeader(t('sectionMore'), icon: Icons.widgets_outlined),
-          // ---- Home-screen widget: wahi fixed card jo home par hai
-          // (purana ListTile+trailing-button yahan bhi squeeze karta tha).
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: WidgetInviteCard(t: t, onChanged: onChanged),
-          ),
           GlassCard(
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: SwitchListTile(
+              secondary: const Icon(
+                Icons.notifications_outlined,
+                color: HW.primary,
+              ),
               title: Text(
                 t('notifications'),
                 style: const TextStyle(color: HW.cream),
+              ),
+              subtitle: Text(
+                t('notificationsSub'),
+                style: const TextStyle(color: HW.muted, fontSize: 12.5),
               ),
               value: store.notifications,
               activeThumbColor: HW.primary,
               onChanged: (v) async {
                 store.notifications = v;
                 await onChanged();
+                if (mounted) setState(() {});
               },
             ),
+          ),
+          SectionHeader(t('sectionQiblaTasbih'), icon: Icons.explore_outlined),
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.explore_outlined,
+                    color: HW.primary,
+                  ),
+                  title: Text(
+                    t('qiblaTitle'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    t('qiblaSub'),
+                    style: const TextStyle(color: HW.muted),
+                  ),
+                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => QiblaPage(store: store)),
+                  ),
+                ),
+                const Divider(
+                  color: HW.border,
+                  height: 1,
+                  indent: 20,
+                  endIndent: 20,
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.fingerprint_outlined,
+                    color: HW.primary,
+                  ),
+                  title: Text(
+                    t('tasbihTitle'),
+                    style: const TextStyle(color: HW.cream),
+                  ),
+                  subtitle: Text(
+                    t('tasbihSub'),
+                    style: const TextStyle(color: HW.muted),
+                  ),
+                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          TasbihPage(store: store, onSave: store.save),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SectionHeader(t('sectionBackup'), icon: Icons.backup_outlined),
+          BackupSection(
+            store: store,
+            onChanged: () async {
+              await onChanged();
+              if (mounted) setState(() {});
+            },
+          ),
+          SectionHeader(t('sectionMore'), icon: Icons.widgets_outlined),
+          // ---- Home-screen widget: wahi fixed card jo home par hai
+          // (purana ListTile+trailing-button yahan bhi squeeze karta tha).
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: WidgetInviteCard(t: t, onChanged: onChanged),
           ),
           GlassCard(
             padding: EdgeInsets.zero,
@@ -2418,6 +2946,256 @@ class _SettingsPageState extends State<_SettingsPage> {
     );
   }
 
+  bool _refreshRunning = false;
+  bool _refreshQueued = false;
+
+  /// Stepper/chip taps update the UI at once; the (heavier) alarm +
+  /// widget refresh is coalesced so rapid taps schedule once.
+  Future<void> _refreshSoon() async {
+    if (_refreshRunning) {
+      _refreshQueued = true;
+      return;
+    }
+    _refreshRunning = true;
+    try {
+      do {
+        _refreshQueued = false;
+        await onChanged();
+      } while (_refreshQueued);
+    } finally {
+      _refreshRunning = false;
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// Hijri tareekh chaand ke hisaab se -2..+2 din theek karein.
+  /// Aaj ki tareekh neeche dikhti hai taake asar foran nazar aaye.
+  Widget _hijriAdjustmentCard() {
+    final localNow = tz.TZDateTime.from(
+      DateTime.now().toUtc(),
+      tz.getLocation(store.city.timeZone),
+    );
+    final hijri = store.hijriDateFor(
+      localNow.year,
+      localNow.month,
+      localNow.day,
+    );
+    String labelFor(int days) {
+      if (days == 0) return t('hijriAdjustSame');
+      final unit = days.abs() == 1 ? t('hijriAdjustDay') : t('hijriAdjustDays');
+      return '${days > 0 ? '+' : ''}$days $unit';
+    }
+
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.nightlight_outlined, color: HW.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t('hijriAdjustTitle'),
+                      style: const TextStyle(
+                        color: HW.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      t('hijriAdjustSub'),
+                      style: const TextStyle(
+                        color: HW.muted,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var days = -2; days <= 2; days++)
+                ChoiceChip(
+                  label: Text(labelFor(days)),
+                  selected: store.hijriAdjustmentDays == days,
+                  selectedColor: HW.primary,
+                  backgroundColor: HW.surface,
+                  side: const BorderSide(color: HW.border),
+                  labelStyle: TextStyle(
+                    color: store.hijriAdjustmentDays == days
+                        ? Colors.white
+                        : HW.ink,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (_) async {
+                    store.hijriAdjustmentDays = days;
+                    if (mounted) setState(() {});
+                    await _refreshSoon();
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            store.language == 'ur' ? hijri.labelUrdu : hijri.label,
+            style: const TextStyle(
+              color: HW.primaryDark,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Har namaz ka waqt masjid ke timetable se milane ke liye
+  /// -30..+30 minute stepper. Sath aaj ka asal waqt dikhta hai.
+  Widget _prayerAdjustmentsCard() {
+    final today = store.prayersForInstant(DateTime.now().toUtc());
+    final fmt = DateFormat.jm();
+    return GlassCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.schedule_outlined, color: HW.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t('prayerAdjustTitle'),
+                      style: const TextStyle(
+                        color: HW.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      t('prayerAdjustSub'),
+                      style: const TextStyle(
+                        color: HW.muted,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final prayer in prayerAdjustmentKeys)
+            _prayerAdjustmentRow(prayer, fmt.format(today.times[prayer]!)),
+          if (store.prayerAdjustments.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: HW.primary),
+                icon: const Icon(Icons.restart_alt, size: 18),
+                label: Text(t('prayerAdjustReset')),
+                onPressed: () async {
+                  store.prayerAdjustments = {};
+                  if (mounted) setState(() {});
+                  await _refreshSoon();
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _prayerAdjustmentRow(String prayer, String timeLabel) {
+    final value = store.prayerAdjustmentFor(prayer);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  prayer,
+                  style: const TextStyle(
+                    color: HW.ink,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  timeLabel,
+                  style: const TextStyle(color: HW.muted, fontSize: 12.5),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: '$prayer -1 min',
+            icon: const Icon(Icons.remove_circle_outline, color: HW.primary),
+            onPressed: value <= prayerAdjustmentMinMinutes
+                ? null
+                : () async {
+                    store.setPrayerAdjustment(prayer, value - 1);
+                    if (mounted) setState(() {});
+                    await _refreshSoon();
+                  },
+          ),
+          SizedBox(
+            width: 58,
+            child: Text(
+              value == 0 ? '0 min' : '${value > 0 ? '+' : ''}$value min',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: value == 0 ? HW.muted : HW.primaryDark,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: '$prayer +1 min',
+            icon: const Icon(Icons.add_circle_outline, color: HW.primary),
+            onPressed: value >= prayerAdjustmentMaxMinutes
+                ? null
+                : () async {
+                    store.setPrayerAdjustment(prayer, value + 1);
+                    if (mounted) setState(() {});
+                    await _refreshSoon();
+                  },
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _dropdown({
     required String label,
     required String value,
@@ -2430,6 +3208,8 @@ class _SettingsPageState extends State<_SettingsPage> {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: DropdownButtonFormField<String>(
+          // Chhoti screen/baray font par lamba label overflow na kare.
+          isExpanded: true,
           initialValue: items.containsKey(value) ? value : items.keys.first,
           dropdownColor: HW.surface,
           style: const TextStyle(color: HW.cream),

@@ -94,8 +94,19 @@ DateTime? parseNaflDateKey(String key) {
 /// [dawudAnchor] enables the alternate-day fast of Dawud (peace be
 /// upon him): the anchor day itself is a fast day, then every second
 /// day. Null anchor = that fast is not being followed.
-Set<NaflType> naflTypesOn(DateTime date, {DateTime? dawudAnchor}) {
-  final hijri = hijriFromGregorian(date.year, date.month, date.day);
+/// [hijriAdjustmentDays] is the user's moon-sighting correction, so
+/// Ayyam-e-Beed/Ashura/Arafah etc. land on the locally sighted day.
+Set<NaflType> naflTypesOn(
+  DateTime date, {
+  DateTime? dawudAnchor,
+  int hijriAdjustmentDays = 0,
+}) {
+  final hijri = hijriFromGregorian(
+    date.year,
+    date.month,
+    date.day,
+    adjustmentDays: hijriAdjustmentDays,
+  );
   if (hijri.isRamadan) return const {};
   if (isFastingProhibited(hijri)) return const {};
 
@@ -153,15 +164,29 @@ List<NaflDay> upcomingNaflDays(
   DateTime from, {
   int days = 90,
   DateTime? dawudAnchor,
+  int hijriAdjustmentDays = 0,
 }) {
   final start = DateTime(from.year, from.month, from.day);
   final result = <NaflDay>[];
   for (var i = 0; i < days; i++) {
     final date = start.add(Duration(days: i));
-    final types = naflTypesOn(date, dawudAnchor: dawudAnchor);
+    final types = naflTypesOn(
+      date,
+      dawudAnchor: dawudAnchor,
+      hijriAdjustmentDays: hijriAdjustmentDays,
+    );
     if (types.isEmpty) continue;
     result.add(
-      NaflDay(date, hijriFromGregorian(date.year, date.month, date.day), types),
+      NaflDay(
+        date,
+        hijriFromGregorian(
+          date.year,
+          date.month,
+          date.day,
+          adjustmentDays: hijriAdjustmentDays,
+        ),
+        types,
+      ),
     );
   }
   return result;
@@ -246,9 +271,20 @@ int naflCurrentStreak(Set<DateTime> marked, DateTime today) {
 }
 
 /// All achievements with progress, computed from marked nafl dates.
-List<NaflAchievement> naflAchievements(Set<DateTime> marked) {
+/// [hijriAdjustmentDays] must match the adjustment the user marked
+/// the days under, so e.g. a marked Ashura still counts as Ashura.
+List<NaflAchievement> naflAchievements(
+  Set<DateTime> marked, {
+  int hijriAdjustmentDays = 0,
+}) {
   final hijriOf = <DateTime, HijriDate>{
-    for (final d in marked) d: hijriFromGregorian(d.year, d.month, d.day),
+    for (final d in marked)
+      d: hijriFromGregorian(
+        d.year,
+        d.month,
+        d.day,
+        adjustmentDays: hijriAdjustmentDays,
+      ),
   };
 
   // Shawwal six: best count inside a single Shawwal.

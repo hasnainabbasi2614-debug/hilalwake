@@ -287,6 +287,37 @@ class _QuranHomePageState extends State<QuranHomePage> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          // Bookmark ki hidayat wazeh likhi hui (long-press).
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
+            decoration: BoxDecoration(
+              color: HW.surfaceSoft,
+              borderRadius: BorderRadius.circular(HW.radiusSmall),
+              border: Border.all(color: HW.border),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.bookmark_add_outlined,
+                  color: HW.primary,
+                  size: 22,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    t('bookmarkHint'),
+                    style: const TextStyle(
+                      color: HW.ink,
+                      fontSize: 13.5,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 24),
           // 2) Indexes — chaaron ek hi grouped card mein, bikhre tiles nahi.
           _sectionHeader('${t('juzzIndex')} • ${t('surahIndex')}'),
@@ -611,14 +642,11 @@ class _SurahIndexPageState extends State<SurahIndexPage> {
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
+    // English, Arabic aur Urdu naam se talash (maslan "Kahf",
+    // "الکہف", "yaseen" ya surah number).
     final list = QuranApi(widget.store)
         .surahList()
-        .where(
-          (s) =>
-              _query.isEmpty ||
-              s.englishName.toLowerCase().contains(_query) ||
-              s.number.toString() == _query,
-        )
+        .where((s) => surahMatchesSearch(surahInfo(s.number), _query))
         .toList();
     return Scaffold(
       backgroundColor: HW.background,
@@ -636,7 +664,7 @@ class _SurahIndexPageState extends State<SurahIndexPage> {
             child: TextField(
               style: const TextStyle(color: HW.ink),
               decoration: _searchDecoration(t('searchSurah')),
-              onChanged: (v) => setState(() => _query = v.toLowerCase()),
+              onChanged: (v) => setState(() => _query = v),
             ),
           ),
           Expanded(
@@ -662,8 +690,8 @@ class _SurahIndexPageState extends State<SurahIndexPage> {
                       ),
                     ),
                     subtitle: Text(
-                      '${s.ayahCount} ${t('ayahs')} • ${s.revelation} • '
-                      '${t('page')} ${s.startPage}',
+                      '${surahInfo(s.number).urduName} • ${s.ayahCount} ${t('ayahs')} • '
+                      '${s.revelation} • ${t('page')} ${s.startPage}',
                       style: const TextStyle(color: HW.muted),
                     ),
                     trailing: Text(

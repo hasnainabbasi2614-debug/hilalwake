@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cities.dart';
@@ -65,6 +66,42 @@ class AppStore {
   bool notifications = true;
   String ramadanMode = 'auto'; // auto | on | off
 
+  // --- Hijri date correction (local moon sighting) ---
+  // -2..+2 days, applied everywhere a Hijri date is shown or used
+  // (home, widget, Ramadan, nafl, alarms) via [hijriDateFor] and the
+  // adjustment parameters of the prayer/nafl logic.
+  int _hijriAdjustmentDays = 0;
+  int get hijriAdjustmentDays => _hijriAdjustmentDays;
+  set hijriAdjustmentDays(int days) =>
+      _hijriAdjustmentDays = clampHijriAdjustmentDays(days);
+
+  // --- Per-prayer minute adjustments (mosque timetable) ---
+  /// Prayer name -> minutes to shift (only non-zero entries stored).
+  /// Applied to displayed times, azan alarms, widget and Sehri/Iftar
+  /// (Sehri end follows Fajr, Iftar follows Maghrib).
+  Map<String, int> prayerAdjustments = {};
+
+  int prayerAdjustmentFor(String prayer) => prayerAdjustments[prayer] ?? 0;
+
+  /// Set (clamped to ±30) or clear (0) one prayer's adjustment.
+  void setPrayerAdjustment(String prayer, int minutes) {
+    if (!prayerAdjustmentKeys.contains(prayer)) return;
+    final clamped = clampPrayerAdjustmentMinutes(minutes);
+    if (clamped == 0) {
+      prayerAdjustments.remove(prayer);
+    } else {
+      prayerAdjustments[prayer] = clamped;
+    }
+  }
+
+  // --- Alarm scheduling bookkeeping (device-local, not backed up) ---
+  /// Epoch millis of the last successful alarm (re)schedule, 0 = never.
+  int lastAlarmScheduledAtMillis = 0;
+
+  /// Epoch millis until which azan alarms are currently scheduled
+  /// (end of the scheduling horizon), 0 = nothing scheduled.
+  int alarmScheduledUntilMillis = 0;
+
   // --- Azan alarms (user's choice: master + per-prayer on/off) ---
   /// Master azan switch. Migrates from the old `notifications` setting.
   bool azanEnabled = true;
@@ -118,12 +155,16 @@ class AppStore {
       azanEnabled && !azanOffPrayers.contains(prayer);
 
   // --- Premium (nafl tracker/achievements/reminders/calendar) ---
-  // TODO(before Play Store release): remove the test unlock below and
-  // wire premiumUnlocked to real Play Billing. The test unlock exists
-  // only so Ali can test premium features in the test build; it must
-  // NOT ship to real users.
+  // TODO(before Play Store release): wire premiumUnlocked to real Play
+  // Billing. The test unlock below exists only so premium features can
+  // be tested in debug builds: it is gated on kDebugMode, so in a
+  // release (Play Store) build it can never unlock premium, even if a
+  // stored flag from a test install survives, and its button is hidden.
   bool premiumTestUnlock = false;
-  bool get premiumUnlocked => premiumTestUnlock;
+  bool get premiumUnlocked => kDebugMode && premiumTestUnlock;
+
+  /// Whether the premium test-unlock UI may be shown at all.
+  bool get showPremiumTestUnlock => kDebugMode;
 
   // --- Nafli roze (separate from the Ramadan roza tracker) ---
   /// Marked nafl fasts, Gregorian city-local date keys "yyyy-MM-dd".
@@ -175,6 +216,59 @@ class AppStore {
   // --- Bookmarks ---
   List<Bookmark> bookmarks = [];
 
+  // --- Home-screen widget invite card ---
+  /// User closed the widget invite card on Home with its X button;
+  /// once true it never comes back on Home (Settings still has it).
+  bool widgetInviteDismissed = false;
+
+  // --- Exact-alarm permission banner (Home) ---
+  /// When the user last closed the exact-alarm banner (epoch millis,
+  /// 0 = never). The banner stays hidden for a week after closing,
+  /// then gently returns if exact alarms are still not allowed; it
+  /// disappears for good once the permission is granted.
+  int exactAlarmBannerDismissedAtMillis = 0;
+
+  // --- Tasbih counter ---
+  /// Count in the current round (0..[tasbihTarget]).
+  int tasbihCount = 0;
+
+  /// Round target: 33 or 99.
+  int tasbihTarget = 33;
+
+  /// City-local date key (yyyy-MM-dd) the saved count belongs to.
+  String tasbihDateKey = '';
+
+  /// Total taps today (all rounds), reset when the date changes.
+  int tasbihTodayTotal = 0;
+
+  /// Start a fresh tasbih day when [todayKey] differs from the saved
+  /// date, so yesterday's count never leaks into today.
+  void ensureTasbihDay(String todayKey) {
+    if (tasbihDateKey != todayKey) {
+      tasbihDateKey = todayKey;
+      tasbihCount = 0;
+      tasbihTodayTotal = 0;
+    }
+  }
+
+  /// One tap. Returns true when this tap completed the round target
+  /// (the UI vibrates and the count rolls back to 0 for the next
+  /// round, keeping [tasbihTodayTotal] going).
+  bool incrementTasbih() {
+    tasbihTodayTotal++;
+    tasbihCount++;
+    if (tasbihCount >= tasbihTarget) {
+      tasbihCount = 0;
+      return true;
+    }
+    return false;
+  }
+
+  void resetTasbih() {
+    tasbihCount = 0;
+    tasbihTodayTotal = 0;
+  }
+
   // --- Quran reading options ---
   bool quranDarkMode = false;
   bool quranBrightnessOn = false;
@@ -198,6 +292,13 @@ class AppStore {
     _language = _prefs.getString('language') ?? 'en';
     notifications = _prefs.getBool('notifications') ?? true;
     ramadanMode = _prefs.getString('ramadanMode') ?? 'auto';
+    hijriAdjustmentDays = _prefs.getInt('hijriAdjustmentDays') ?? 0;
+    prayerAdjustments = _decodePrayerAdjustments(
+      _prefs.getString('prayerAdjustments'),
+    );
+    lastAlarmScheduledAtMillis =
+        _prefs.getInt('lastAlarmScheduledAtMillis') ?? 0;
+    alarmScheduledUntilMillis = _prefs.getInt('alarmScheduledUntilMillis') ?? 0;
     azanEnabled = _prefs.getBool('azanEnabled') ?? notifications;
     azanOffPrayers = (_prefs.getStringList('azanOffPrayers') ?? const [])
         .toSet();
@@ -272,6 +373,16 @@ class AppStore {
     quranVerticalScroll = _prefs.getBool('quranVerticalScroll') ?? false;
     quranAutoScroll = _prefs.getBool('quranAutoScroll') ?? false;
     quranAutoScrollSpeed = _prefs.getDouble('quranAutoScrollSpeed') ?? 2;
+
+    widgetInviteDismissed = _prefs.getBool('widgetInviteDismissed') ?? false;
+    exactAlarmBannerDismissedAtMillis =
+        _prefs.getInt('exactAlarmBannerDismissedAtMillis') ?? 0;
+    tasbihCount = _prefs.getInt('tasbihCount') ?? 0;
+    tasbihTarget = (_prefs.getInt('tasbihTarget') ?? 33) == 99 ? 99 : 33;
+    tasbihDateKey = _prefs.getString('tasbihDateKey') ?? '';
+    tasbihTodayTotal = _prefs.getInt('tasbihTodayTotal') ?? 0;
+    if (tasbihCount < 0 || tasbihCount >= tasbihTarget) tasbihCount = 0;
+    if (tasbihTodayTotal < 0) tasbihTodayTotal = 0;
   }
 
   City get city {
@@ -279,7 +390,9 @@ class AppStore {
       return City(
         id: 'gps',
         name: 'My Location',
-        country: gpsTimeZone!,
+        // No country name for GPS: the label must never show the
+        // technical time-zone id ("Asia/Karachi") to the user.
+        country: '',
         latitude: gpsLat!,
         longitude: gpsLng!,
         timeZone: gpsTimeZone!,
@@ -306,6 +419,13 @@ class AppStore {
       _prefs.setBool('languageAutoSetDone', languageAutoSetDone),
       _prefs.setBool('notifications', notifications),
       _prefs.setString('ramadanMode', ramadanMode),
+      _prefs.setInt('hijriAdjustmentDays', hijriAdjustmentDays),
+      _prefs.setString(
+        'prayerAdjustments',
+        jsonEncode(normalizePrayerAdjustments(prayerAdjustments)),
+      ),
+      _prefs.setInt('lastAlarmScheduledAtMillis', lastAlarmScheduledAtMillis),
+      _prefs.setInt('alarmScheduledUntilMillis', alarmScheduledUntilMillis),
       _prefs.setBool('azanEnabled', azanEnabled),
       _prefs.setStringList('azanOffPrayers', azanOffPrayers.toList()),
       _prefs.setBool('sehriWakeEnabled', sehriWakeEnabled),
@@ -345,8 +465,60 @@ class AppStore {
       _prefs.setBool('quranVerticalScroll', quranVerticalScroll),
       _prefs.setBool('quranAutoScroll', quranAutoScroll),
       _prefs.setDouble('quranAutoScrollSpeed', quranAutoScrollSpeed),
+      _prefs.setBool('widgetInviteDismissed', widgetInviteDismissed),
+      _prefs.setInt(
+        'exactAlarmBannerDismissedAtMillis',
+        exactAlarmBannerDismissedAtMillis,
+      ),
+      _prefs.setInt('tasbihCount', tasbihCount),
+      _prefs.setInt('tasbihTarget', tasbihTarget),
+      _prefs.setString('tasbihDateKey', tasbihDateKey),
+      _prefs.setInt('tasbihTodayTotal', tasbihTodayTotal),
     ]);
   }
+
+  static Map<String, int> _decodePrayerAdjustments(String? raw) {
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return {};
+      return normalizePrayerAdjustments({
+        for (final entry in decoded.entries)
+          if (entry.key is String && entry.value is num)
+            entry.key as String: (entry.value as num).round(),
+      });
+    } catch (_) {
+      return {};
+    }
+  }
+
+  // --- Adjusted prayer/Hijri helpers (single source of truth) ---
+  // UI and notifications should use these instead of calling the raw
+  // logic functions, so minute adjustments and the Hijri correction
+  // can never be forgotten on one screen.
+
+  /// Prayer times for the city-local day containing [instant], with
+  /// the user's per-prayer minute adjustments applied.
+  DayPrayers prayersForInstant(DateTime instant) =>
+      prayersFor(city, instant, method, madhab, adjustments: prayerAdjustments);
+
+  /// Next prayer after [now], adjustments applied.
+  NextPrayer nextPrayerFrom(DateTime now) =>
+      nextPrayer(city, now, method, madhab, adjustments: prayerAdjustments);
+
+  /// Hijri date for a Gregorian calendar date, moon-sighting
+  /// correction applied.
+  HijriDate hijriDateFor(int year, int month, int day) =>
+      hijriFromGregorian(year, month, day, adjustmentDays: hijriAdjustmentDays);
+
+  /// Is this Gregorian calendar date a Ramadan day (mode + correction)?
+  bool isRamadanOn(int year, int month, int day) => isRamadanDay(
+    ramadanMode,
+    year,
+    month,
+    day,
+    hijriAdjustmentDays: hijriAdjustmentDays,
+  );
 
   // --- Bookmarks helpers ---
   bool isBookmarked(int surah, int ayah) =>

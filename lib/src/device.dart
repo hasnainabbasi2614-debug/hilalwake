@@ -6,6 +6,47 @@ import 'package:flutter/services.dart';
 /// only on the phone — no tracking, nothing is sent anywhere.
 class DeviceService {
   static const _channel = MethodChannel('hilalwake/device');
+  static const _compassChannel = EventChannel('hilalwake/compass');
+
+  /// Open the Android share sheet with plain [text] (used for the
+  /// backup export: the user can send it to WhatsApp/Drive/notes).
+  /// Returns false when the share sheet could not be opened, so the
+  /// UI can fall back to copy-to-clipboard.
+  Future<bool> shareText(String text, {String? subject}) async {
+    try {
+      return await _channel.invokeMethod<bool>('shareText', {
+            'text': text,
+            'subject': subject,
+          }) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Compass heading in degrees (0 = north, clockwise), from the
+  /// phone's rotation-vector / accelerometer+magnetometer sensors,
+  /// with the sensor accuracy (Android SensorManager status:
+  /// 0 unreliable, 1 low, 2 medium, 3 high) for calibration hints.
+  /// Emits null when the phone has no compass sensor; errors are
+  /// swallowed into a null so the Qibla page can show its static
+  /// degree + arrow fallback instead of crashing.
+  Stream<({double heading, int accuracy})?> compassHeadingStream() {
+    return _compassChannel
+        .receiveBroadcastStream()
+        .map((event) {
+          if (event is Map) {
+            final heading = (event['heading'] as num?)?.toDouble();
+            if (heading == null) return null;
+            return (
+              heading: heading,
+              accuracy: (event['accuracy'] as num?)?.toInt() ?? 3,
+            );
+          }
+          return null;
+        })
+        .handleError((Object _) => null);
+  }
 
   /// e.g. "Asia/Karachi", "Europe/London". Null if unavailable.
   Future<String?> timeZoneId() async {

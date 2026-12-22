@@ -137,6 +137,220 @@ const surahs = <SurahInfo>[
   SurahInfo(114, 'An-Nas', 'الناس', 6, 'Makki', 604),
 ];
 
+/// Common Urdu names of the surahs (same order as [surahs]), so the
+/// surah search works when the user types the Urdu name — e.g.
+/// "الکہف", "یس" or "الرحمن" — not only the English transliteration.
+/// Where a surah is widely known by two names, both are listed.
+const surahUrduNames = <String>[
+  'الفاتحہ',
+  'البقرہ',
+  'آل عمران',
+  'النساء',
+  'المائدہ',
+  'الانعام',
+  'الاعراف',
+  'الانفال',
+  'التوبہ',
+  'یونس',
+  'ہود',
+  'یوسف',
+  'الرعد',
+  'ابراہیم',
+  'الحجر',
+  'النحل',
+  'الاسراء بنی اسرائیل',
+  'الکہف',
+  'مریم',
+  'طہ',
+  'الانبیاء',
+  'الحج',
+  'المؤمنون',
+  'النور',
+  'الفرقان',
+  'الشعراء',
+  'النمل',
+  'القصص',
+  'العنکبوت',
+  'الروم',
+  'لقمان',
+  'السجدہ',
+  'الاحزاب',
+  'سبا',
+  'فاطر',
+  'یس',
+  'الصافات',
+  'ص',
+  'الزمر',
+  'المؤمن غافر',
+  'حم السجدہ فصلت',
+  'الشوری',
+  'الزخرف',
+  'الدخان',
+  'الجاثیہ',
+  'الاحقاف',
+  'محمد',
+  'الفتح',
+  'الحجرات',
+  'ق',
+  'الذاریات',
+  'الطور',
+  'النجم',
+  'القمر',
+  'الرحمن',
+  'الواقعہ',
+  'الحدید',
+  'المجادلہ',
+  'الحشر',
+  'الممتحنہ',
+  'الصف',
+  'الجمعہ',
+  'المنافقون',
+  'التغابن',
+  'الطلاق',
+  'التحریم',
+  'الملک',
+  'القلم',
+  'الحاقہ',
+  'المعارج',
+  'نوح',
+  'الجن',
+  'المزمل',
+  'المدثر',
+  'القیامہ',
+  'الانسان الدھر',
+  'المرسلات',
+  'النباء',
+  'النازعات',
+  'عبس',
+  'التکویر',
+  'الانفطار',
+  'المطففین',
+  'الانشقاق',
+  'البروج',
+  'الطارق',
+  'الاعلی',
+  'الغاشیہ',
+  'الفجر',
+  'البلد',
+  'الشمس',
+  'اللیل',
+  'الضحی',
+  'الانشراح الشرح',
+  'التین',
+  'العلق',
+  'القدر',
+  'البینہ',
+  'الزلزال الزلزلہ',
+  'العادیات',
+  'القارعہ',
+  'التکاثر',
+  'العصر',
+  'الہمزہ',
+  'الفیل',
+  'قریش',
+  'الماعون',
+  'الکوثر',
+  'الکافرون',
+  'النصر',
+  'اللہب المسد',
+  'الاخلاص',
+  'الفلق',
+  'الناس',
+];
+
+extension SurahUrduName on SurahInfo {
+  /// Common Urdu name, e.g. "الکہف" for Al-Kahf.
+  String get urduName => surahUrduNames[number - 1];
+}
+
+/// Roman-Urdu spellings people commonly type that differ from the
+/// English transliteration (surah number -> extra search words).
+const _surahRomanAliases = <int, String>{
+  1: 'fatiha fateha',
+  2: 'baqara baqarah',
+  3: 'imran ale imran',
+  4: 'nisa',
+  5: 'maida maidah',
+  6: 'anaam inaam',
+  7: 'araaf araf',
+  9: 'tauba toba',
+  10: 'younus',
+  12: 'yousuf',
+  14: 'ibrahim',
+  17: 'bani israil isra',
+  18: 'kahaf',
+  19: 'mariam',
+  20: 'taha',
+  23: 'mominoon muminun',
+  26: 'shuara',
+  36: 'yaseen yasin',
+  40: 'momin ghafir',
+  41: 'hameem sajda fussilat',
+  55: 'rehman rahman',
+  56: 'waqia waqiah',
+  67: 'mulk',
+  76: 'dahar dahr insaan',
+  78: 'naba',
+  94: 'inshirah alam nashrah',
+  97: 'qadar laylatul qadr',
+  99: 'zalzala zilzal',
+  105: 'feel fil',
+  108: 'kausar kauthar',
+  109: 'kafiroon',
+  111: 'lahab masad abu lahab',
+  112: 'ikhlas ikhlaas',
+  113: 'falaq',
+  114: 'naas',
+};
+
+/// Normalise a surah search query / name for comparison: lowercase,
+/// strip spaces, hyphens and punctuation, drop Arabic vowel marks,
+/// and unify Arabic/Urdu letter variants (ي/ی, ك/ک, ة/ہ, إأآ/ا,
+/// ى/ی, ؤ/و, ئ/ی) so typing with either keyboard still matches.
+String normalizeSurahSearch(String input) {
+  final buffer = StringBuffer();
+  for (final rune in input.toLowerCase().runes) {
+    // Arabic vowel marks / superscript signs: skip.
+    if ((rune >= 0x064B && rune <= 0x0652) ||
+        rune == 0x0670 ||
+        (rune >= 0x06D6 && rune <= 0x06ED)) {
+      continue;
+    }
+    final ch = switch (rune) {
+      0x064A => 'ی', // ي -> ی
+      0x0643 => 'ک', // ك -> ک
+      0x0629 => 'ہ', // ة -> ہ
+      0x0625 || 0x0623 || 0x0622 || 0x0671 => 'ا', // إ أ آ ٱ -> ا
+      0x0649 => 'ی', // ى -> ی
+      0x0624 => 'و', // ؤ -> و
+      0x0626 => 'ی', // ئ -> ی
+      0x06BE => 'ھ', // ھ stays distinct-ish; normalise to itself
+      _ => String.fromCharCode(rune),
+    };
+    // Keep letters/digits only (drops spaces, hyphens, apostrophes).
+    if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(ch)) {
+      buffer.write(ch);
+    }
+  }
+  return buffer.toString();
+}
+
+/// Does [surah] match a user-typed [query]? Matches the surah
+/// number, English name, Arabic name, Urdu name and common
+/// Roman-Urdu spellings. Empty query matches everything.
+bool surahMatchesSearch(SurahInfo surah, String query) {
+  final q = normalizeSurahSearch(query);
+  if (q.isEmpty) return true;
+  if (surah.number.toString() == q) return true;
+  final haystacks = [
+    surah.englishName,
+    surah.arabicName,
+    surah.urduName,
+    _surahRomanAliases[surah.number] ?? '',
+  ];
+  return haystacks.any((h) => normalizeSurahSearch(h).contains(q));
+}
+
 class JuzzInfo {
   const JuzzInfo(this.number, this.startSurah, this.startAyah, this.startPage);
   final int number;
