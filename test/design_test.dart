@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('crescent arc renders prayers and countdown', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: CrescentArc(
             prayers: [
@@ -42,7 +42,7 @@ void main() {
 
   testWidgets('mihrab header and star badge render', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: Column(
             children: [
@@ -67,7 +67,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
           child: Scaffold(
@@ -114,7 +114,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: CrescentArc(
             progress: 0.72,

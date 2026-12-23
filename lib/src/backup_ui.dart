@@ -118,7 +118,7 @@ class _BackupSectionState extends State<BackupSection> {
                 child: SingleChildScrollView(
                   child: SelectableText(
                     text,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: HW.muted,
                       fontSize: 11,
                       fontFamily: 'monospace',
@@ -338,6 +338,7 @@ class _BackupSectionState extends State<BackupSection> {
         '${_l('Bookmarks', 'Bookmarks')}: ${s.bookmarkCount}\n'
         '${_l('Roza tracker days', 'Roza tracker din')}: ${s.rozaDayCount}\n'
         '${_l('Nafl tracker days', 'Nafli tracker din')}: ${s.naflDayCount}\n'
+        '${_l('Prayer tracker days', 'Namaz tracker din')}: ${s.namazDayCount}\n'
         '${_l('Settings included', 'Settings shamil')}: '
         '${s.hasSettings ? _l('yes', 'haan') : _l('no', 'nahi')}';
   }
@@ -371,14 +372,14 @@ class _BackupSectionState extends State<BackupSection> {
     }) {
       return ListTile(
         leading: Icon(icon, color: HW.primary),
-        title: Text(title, style: const TextStyle(color: HW.ink)),
-        subtitle: Text(subtitle, style: const TextStyle(color: HW.muted)),
-        trailing: const Icon(Icons.chevron_right, color: HW.primary),
+        title: Text(title, style: TextStyle(color: HW.ink)),
+        subtitle: Text(subtitle, style: TextStyle(color: HW.muted)),
+        trailing: Icon(Icons.chevron_right, color: HW.primary),
         onTap: onTap,
       );
     }
 
-    const divider = Divider(
+    final divider = Divider(
       color: HW.border,
       height: 1,
       indent: 20,

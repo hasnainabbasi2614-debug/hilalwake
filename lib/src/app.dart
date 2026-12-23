@@ -9,6 +9,8 @@ import 'backup_ui.dart';
 import 'cities.dart';
 import 'design.dart';
 import 'device.dart';
+import 'ibadat_logic.dart';
+import 'ibadat_page.dart';
 import 'languages.dart';
 import 'nafl_page.dart';
 import 'notifications.dart';
@@ -130,6 +132,18 @@ const _strings = <String, Map<String, String>>{
     'alarmPermission': 'Alarm permission',
     'alarmPermissionSub':
         'Allow exact alarms so the azan rings exactly on time',
+    'alarmPermissionGranted':
+        'Permission granted — azan will ring exactly on time',
+    'alarmPermissionMissing':
+        'Permission not granted — tap to open settings, otherwise '
+        'the azan may ring a few minutes late',
+    'alarmPermissionNotGranted':
+        'Permission is still not granted, so the azan may ring a '
+        'few minutes late. Tap again to open settings.',
+    'alarmPermissionFailed':
+        'Settings could not be opened on this phone. Open phone '
+        'Settings, then Apps, then HilalWake, then "Alarms & '
+        'reminders", and allow it there.',
     'sehriWakeSetting': 'Sehri wake-up alarm',
     'sehriWakeSub': 'Rings before Sehri ends in Ramadan',
     'sehriWakeBefore': 'How early?',
@@ -364,10 +378,65 @@ const _strings = <String, Map<String, String>>{
     'premiumLocked': 'Premium feature',
     'premiumTap': 'Tap to see Premium',
     'premiumBenefits':
-        'Nafl roza tracker with history & streak\n'
-        'Achievements & badges (Shawwal 6, Ayyam-e-Beed, streaks…)\n'
+        'Ibadat Coach: prayer tracker with streak & weekly/monthly report\n'
+        'Qaza plan: remaining qaza prayers & fasts with a finish-date estimate\n'
+        'Quran Khatm planner: daily pages, target date & revision reminders\n'
+        'Fajr/Sehri "I am awake" repeat alarm (up to 3 reminders)\n'
+        'Nafl roza tracker with history, streak & achievements\n'
         'Night-before reminders + Sehri alarm for nafl fasts\n'
         'Full-year nafl calendar',
+    'ibadatCoach': 'Ibadat Coach',
+    'ibadatCoachSub': 'Prayer tracker, qaza plan & Quran Khatm planner',
+    'ibadatToday': 'Today',
+    'ibadatStreak': 'day streak',
+    'ibadatFajrStreak': 'Fajr streak',
+    'ibadatNamazTracker': 'Prayer tracker',
+    'ibadatMarkParhi': 'Prayed',
+    'ibadatMarkQaza': 'Qaza',
+    'ibadatMarkMiss': 'Missed',
+    'ibadatMarkNote':
+        'Prayed = on time. Qaza = made up later the same day. '
+        'Missed adds one to your qaza list below. Tap again to clear.',
+    'ibadatNotYet': 'Time has not come yet',
+    'ibadatWeek': 'Last 7 days',
+    'ibadatMonth': 'Last 30 days',
+    'ibadatQazaPlan': 'Qaza plan',
+    'ibadatQazaNote':
+        'This is only counting and record-keeping, not a fatwa. '
+        'For religious guidance about qaza, please ask a mufti.',
+    'ibadatQazaRozay': 'Qaza fasts',
+    'ibadatQazaDailyTarget': 'Qaza prayers per day',
+    'ibadatQazaWeeklyTarget': 'Qaza fasts per week',
+    'ibadatQazaFinish': 'At this pace you finish around',
+    'ibadatQazaDone': 'Nothing remaining. Alhamdulillah!',
+    'ibadatQazaReminder': 'Daily qaza reminder',
+    'ibadatQazaReminderSub': 'A gentle reminder after Isha',
+    'ibadatQuranPlan': 'Quran Khatm planner',
+    'ibadatQuranRemaining': 'pages remaining',
+    'ibadatQuranDaily': 'Pages per day',
+    'ibadatQuranFinish': 'Khatm around',
+    'ibadatQuranTargetDate': 'Target date',
+    'ibadatQuranNoTarget': 'No target date',
+    'ibadatQuranNeedPerDay': 'pages per day needed for your target',
+    'ibadatQuranRevision': 'Revision reminder',
+    'ibadatQuranRevisionSub': 'Daily reminder to revise what you read',
+    'ibadatWake': '"I am awake" repeat alarm',
+    'ibadatWakeSub':
+        'After the Fajr (in Ramadan, Sehri) alarm, it rings again '
+        'until you tap "I am awake" — at most 3 times, then it stops.',
+    'ibadatWakeEvery': 'Repeat every',
+    'ibadatWakeMinutes': 'minutes',
+    'ibadatAwakeButton': 'I am awake',
+    'ibadatAwakeDone': 'Marked awake today. Remaining repeats are off.',
+    'ibadatLockedNote':
+        'Quran, azan, prayer/Sehri/Iftar times, duas, hadith, Qibla '
+        'and tasbih stay free for everyone. Premium is the coach: '
+        'records, plans, streaks and reminders.',
+    'theme': 'App theme',
+    'themeLight': 'Light',
+    'themeDark': 'Dark',
+    'themeSystem': 'Phone setting',
+    'themeSub': 'Dark theme applies to the whole app, Quran pages included',
     'premiumPrice':
         'Test price: PKR 299/month in Pakistan, US\$3.99/month '
         'overseas. Final price will be confirmed at launch.',
@@ -556,6 +625,18 @@ const _strings = <String, Map<String, String>>{
     'alarmPermission': 'Alarm ki ijazat',
     'alarmPermissionSub':
         'Exact alarm ki ijazat dein taake Azan bilkul waqt par baje',
+    'alarmPermissionGranted':
+        'Ijazat mil gayi hai — azan bilkul waqt par bajegi',
+    'alarmPermissionMissing':
+        'Ijazat nahi mili — tap karke setting kholein, warna azan '
+        'chand minute dair se baj sakti hai',
+    'alarmPermissionNotGranted':
+        'Ijazat abhi bhi nahi mili, is liye azan chand minute dair '
+        'se baj sakti hai. Dobara tap karke setting kholein.',
+    'alarmPermissionFailed':
+        'Is phone par setting khul nahi saki. Phone ki Settings '
+        'mein ja kar Apps, phir HilalWake, phir "Alarms & '
+        'reminders" khol kar wahan se ijazat dein.',
     'sehriWakeSetting': 'Sehri uthne ka alarm',
     'sehriWakeSub': 'Ramadan mein Sehri khatam honay se pehle bajta hai',
     'sehriWakeBefore': 'Kitni dair pehle?',
@@ -798,10 +879,67 @@ const _strings = <String, Map<String, String>>{
     'premiumLocked': 'Premium feature',
     'premiumTap': 'Premium dekhne ke liye tap karein',
     'premiumBenefits':
-        'Nafli roza tracker history aur streak ke sath\n'
-        'Achievements aur badges (Shawwal 6, Ayyam-e-Beed, streaks…)\n'
+        'Ibadat Coach: namaz tracker, streak aur haftay/mahine ki report\n'
+        'Qaza plan: baqi qaza namazein aur rozay, mukammal honay ki tareekh ke andazay ke sath\n'
+        'Quran Khatm planner: roz ke safhay, hadaf tareekh aur dohrane ki yaad-dehani\n'
+        'Fajr/Sehri "Main uth gaya" repeat alarm (zyada se zyada 3 martaba)\n'
+        'Nafli roza tracker history, streak aur achievements ke sath\n'
         'Ek raat pehle reminder + nafli rozay par Sehri alarm\n'
         'Poore saal ka nafli calendar',
+    'ibadatCoach': 'Ibadat Coach',
+    'ibadatCoachSub': 'Namaz tracker, qaza plan aur Quran Khatm planner',
+    'ibadatToday': 'Aaj',
+    'ibadatStreak': 'din ki streak',
+    'ibadatFajrStreak': 'Fajr streak',
+    'ibadatNamazTracker': 'Namaz tracker',
+    'ibadatMarkParhi': 'Parhi',
+    'ibadatMarkQaza': 'Qaza',
+    'ibadatMarkMiss': 'Miss',
+    'ibadatMarkNote':
+        'Parhi = waqt par. Qaza = usi din dair se parh li. '
+        'Miss karne se neeche qaza list mein ek barh jayegi. '
+        'Dobara tap karne se nishan hat jayega.',
+    'ibadatNotYet': 'Waqt abhi nahi aaya',
+    'ibadatWeek': 'Aakhri 7 din',
+    'ibadatMonth': 'Aakhri 30 din',
+    'ibadatQazaPlan': 'Qaza plan',
+    'ibadatQazaNote':
+        'Ye sirf ginti aur record hai, fatwa nahi. Qaza ke baray '
+        'mein sharai rehnumai ke liye mufti sahab se poochhein.',
+    'ibadatQazaRozay': 'Qaza rozay',
+    'ibadatQazaDailyTarget': 'Roz qaza namazein',
+    'ibadatQazaWeeklyTarget': 'Haftay mein qaza rozay',
+    'ibadatQazaFinish': 'Is raftaar se mukammal honay ka andaza',
+    'ibadatQazaDone': 'Kuch baqi nahi. Alhamdulillah!',
+    'ibadatQazaReminder': 'Rozana qaza yaad-dehani',
+    'ibadatQazaReminderSub': 'Isha ke baad naram si yaad-dehani',
+    'ibadatQuranPlan': 'Quran Khatm planner',
+    'ibadatQuranRemaining': 'safhay baqi',
+    'ibadatQuranDaily': 'Roz ke safhay',
+    'ibadatQuranFinish': 'Khatm ka andaza',
+    'ibadatQuranTargetDate': 'Hadaf tareekh',
+    'ibadatQuranNoTarget': 'Koi hadaf tareekh nahi',
+    'ibadatQuranNeedPerDay': 'safhay roz chahiyein hadaf ke liye',
+    'ibadatQuranRevision': 'Dohrane ki yaad-dehani',
+    'ibadatQuranRevisionSub': 'Jo parha hai usay dohrane ki rozana yaad-dehani',
+    'ibadatWake': '"Main uth gaya" repeat alarm',
+    'ibadatWakeSub':
+        'Fajr (Ramadan mein Sehri) alarm ke baad ye dobara bajta '
+        'rahega jab tak "Main uth gaya" na dabao — zyada se zyada '
+        '3 martaba, phir band ho jayega.',
+    'ibadatWakeEvery': 'Har kitni dair baad',
+    'ibadatWakeMinutes': 'minute',
+    'ibadatAwakeButton': 'Main uth gaya',
+    'ibadatAwakeDone': 'Aaj uthna mark ho gaya. Baqi repeat band hain.',
+    'ibadatLockedNote':
+        'Quran, azan, namaz/Sehri/Iftar ke waqt, duayein, hadith, '
+        'Qibla aur tasbih sab ke liye free rahenge. Premium coach '
+        'hai: record, plan, streak aur yaad-dehani.',
+    'theme': 'App ka theme',
+    'themeLight': 'Light (roshan)',
+    'themeDark': 'Dark (andhera)',
+    'themeSystem': 'Phone ke mutabiq',
+    'themeSub': 'Dark theme poori app par lagega, Quran ke safhay bhi',
     'premiumPrice':
         'Test qeemat: Pakistan mein PKR 299/mahina, bahir '
         'US\$3.99/mahina. Asal qeemat launch par pakki hogi.',
@@ -910,21 +1048,18 @@ Future<void> maybeAutoSetLanguage({
     context: context,
     builder: (dialogContext) => AlertDialog(
       backgroundColor: HW.deepTeal,
-      icon: const Icon(Icons.translate_outlined, color: HW.primary, size: 40),
-      title: Text(
-        t('languageAutoSetTitle'),
-        style: const TextStyle(color: HW.cream),
-      ),
+      icon: Icon(Icons.translate_outlined, color: HW.primary, size: 40),
+      title: Text(t('languageAutoSetTitle'), style: TextStyle(color: HW.cream)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(body, style: const TextStyle(color: HW.cream, height: 1.45)),
+          Text(body, style: TextStyle(color: HW.cream, height: 1.45)),
           if (!choice.translationMatchesUi) ...[
             const SizedBox(height: 10),
             Text(
               t('languageAutoSetTranslationNote'),
-              style: const TextStyle(color: HW.paleGold, height: 1.45),
+              style: TextStyle(color: HW.paleGold, height: 1.45),
             ),
           ],
         ],
@@ -933,7 +1068,7 @@ Future<void> maybeAutoSetLanguage({
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: HW.coral,
-            foregroundColor: Colors.white,
+            foregroundColor: HW.onPrimary,
           ),
           onPressed: () => Navigator.of(dialogContext).pop(),
           child: const Text('OK'),
@@ -1111,14 +1246,14 @@ class _HilalWakeAppState extends State<HilalWakeApp>
           context: context,
           builder: (dialogContext) => AlertDialog(
             backgroundColor: HW.deepTeal,
-            icon: const Icon(Icons.location_off, color: HW.coral, size: 40),
+            icon: Icon(Icons.location_off, color: HW.coral, size: 40),
             title: Text(
               t('locationFailedTitle'),
-              style: const TextStyle(color: HW.cream),
+              style: TextStyle(color: HW.cream),
             ),
             content: Text(
               t('locationFailed'),
-              style: const TextStyle(color: HW.cream, height: 1.45),
+              style: TextStyle(color: HW.cream, height: 1.45),
             ),
             actions: [
               TextButton(
@@ -1132,7 +1267,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: HW.coral,
-                  foregroundColor: Colors.white,
+                  foregroundColor: HW.onPrimary,
                 ),
                 onPressed: () => Navigator.of(dialogContext).pop('manual'),
                 child: Text(t('chooseCity')),
@@ -1175,19 +1310,35 @@ class _HilalWakeAppState extends State<HilalWakeApp>
 
   @override
   Widget build(BuildContext context) {
+    // Theme: Light (approved interface, default) / Dark / phone
+    // ke mutabiq. HW palette build se pehle set hoti hai taake
+    // har screen, dialog aur bottom nav aik hi theme mein ho.
+    final systemDark =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+        Brightness.dark;
+    HW.dark = switch (store.themeModePref) {
+      'dark' => true,
+      'system' => systemDark,
+      _ => false,
+    };
     return MaterialApp(
       title: 'HilalWake — Quran, Azan & Ramadan',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        brightness: Brightness.light,
+        brightness: HW.dark ? Brightness.dark : Brightness.light,
         scaffoldBackgroundColor: HW.background,
-        colorScheme: const ColorScheme.light(
+        colorScheme: ColorScheme(
+          brightness: HW.dark ? Brightness.dark : Brightness.light,
           primary: HW.primary,
+          onPrimary: HW.onPrimary,
           secondary: HW.accent,
+          onSecondary: HW.onPrimary,
           surface: HW.surface,
           onSurface: HW.ink,
+          error: const Color(0xFFB3261E),
+          onError: Colors.white,
         ),
-        appBarTheme: const AppBarTheme(
+        appBarTheme: AppBarTheme(
           backgroundColor: HW.background,
           foregroundColor: HW.ink,
           elevation: 0,
@@ -1201,7 +1352,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
             backgroundColor: HW.primary,
-            foregroundColor: Colors.white,
+            foregroundColor: HW.onPrimary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(HW.radiusSmall),
             ),
@@ -1214,7 +1365,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             foregroundColor: HW.primary,
-            side: const BorderSide(color: HW.primary),
+            side: BorderSide(color: HW.primary),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(HW.radiusSmall),
             ),
@@ -1228,22 +1379,19 @@ class _HilalWakeAppState extends State<HilalWakeApp>
         chipTheme: ChipThemeData(
           backgroundColor: HW.surface,
           selectedColor: HW.primary,
-          labelStyle: const TextStyle(
-            color: HW.ink,
-            fontWeight: FontWeight.w600,
-          ),
-          side: const BorderSide(color: HW.border),
+          labelStyle: TextStyle(color: HW.ink, fontWeight: FontWeight.w600),
+          side: BorderSide(color: HW.border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
         ),
-        expansionTileTheme: const ExpansionTileThemeData(
+        expansionTileTheme: ExpansionTileThemeData(
           iconColor: HW.primary,
           collapsedIconColor: HW.muted,
           textColor: HW.ink,
           collapsedTextColor: HW.ink,
         ),
-        listTileTheme: const ListTileThemeData(
+        listTileTheme: ListTileThemeData(
           iconColor: HW.primary,
           textColor: HW.ink,
           minTileHeight: 56,
@@ -1257,7 +1405,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
         switchTheme: SwitchThemeData(
           thumbColor: WidgetStateProperty.resolveWith(
             (states) =>
-                states.contains(WidgetState.selected) ? Colors.white : HW.muted,
+                states.contains(WidgetState.selected) ? HW.onPrimary : HW.muted,
           ),
           trackColor: WidgetStateProperty.resolveWith(
             (states) =>
@@ -1265,7 +1413,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
           ),
           trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
         ),
-        sliderTheme: const SliderThemeData(
+        sliderTheme: SliderThemeData(
           activeTrackColor: HW.primary,
           inactiveTrackColor: HW.primarySoft,
           thumbColor: HW.primary,
@@ -1284,28 +1432,26 @@ class _HilalWakeAppState extends State<HilalWakeApp>
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(HW.radius),
           ),
-          titleTextStyle: const TextStyle(
+          titleTextStyle: TextStyle(
             color: HW.ink,
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
-          contentTextStyle: const TextStyle(color: HW.ink, height: 1.45),
+          contentTextStyle: TextStyle(color: HW.ink, height: 1.45),
         ),
-        bottomSheetTheme: const BottomSheetThemeData(
+        bottomSheetTheme: BottomSheetThemeData(
           backgroundColor: HW.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
         ),
-        progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: HW.primary,
-        ),
+        progressIndicatorTheme: ProgressIndicatorThemeData(color: HW.primary),
         segmentedButtonTheme: SegmentedButtonThemeData(
           style: SegmentedButton.styleFrom(
             foregroundColor: HW.ink,
-            selectedForegroundColor: Colors.white,
+            selectedForegroundColor: HW.onPrimary,
             selectedBackgroundColor: HW.primary,
-            side: const BorderSide(color: HW.border),
+            side: BorderSide(color: HW.border),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(HW.radiusSmall),
             ),
@@ -1314,14 +1460,14 @@ class _HilalWakeAppState extends State<HilalWakeApp>
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: HW.surface,
-          hintStyle: const TextStyle(color: HW.muted),
+          hintStyle: TextStyle(color: HW.muted),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(HW.radiusSmall),
-            borderSide: const BorderSide(color: HW.border),
+            borderSide: BorderSide(color: HW.border),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(HW.radiusSmall),
-            borderSide: const BorderSide(color: HW.primary, width: 1.6),
+            borderSide: BorderSide(color: HW.primary, width: 1.6),
           ),
         ),
       ),
@@ -1374,7 +1520,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                 Text(
                   t('appName'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 38,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
@@ -1384,7 +1530,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                 Text(
                   t('tagline'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16, color: HW.muted),
+                  style: TextStyle(fontSize: 16, color: HW.muted),
                 ),
                 const SizedBox(height: 18),
                 SegmentedButton<String>(
@@ -1406,7 +1552,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                   // Step 1: pehle app ki khoobiyan, ijazat baad mein.
                   Text(
                     t('welcomeFeaturesTitle'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: HW.ink,
@@ -1422,11 +1568,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                       children: [
                         for (var i = 0; i < features.length; i++) ...[
                           if (i > 0)
-                            const Divider(
-                              color: HW.border,
-                              height: 1,
-                              indent: 58,
-                            ),
+                            Divider(color: HW.border, height: 1, indent: 58),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 11),
                             child: Row(
@@ -1441,7 +1583,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                                     children: [
                                       Text(
                                         features[i].$2,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: HW.ink,
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
@@ -1450,7 +1592,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                                       const SizedBox(height: 2),
                                       Text(
                                         features[i].$3,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: HW.muted,
                                           fontSize: 13.5,
                                           height: 1.4,
@@ -1470,7 +1612,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: HW.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: HW.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     icon: const Icon(Icons.arrow_forward),
@@ -1485,7 +1627,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                       children: [
                         Text(
                           t('welcome'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
                             color: HW.cream,
@@ -1494,15 +1636,12 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                         const SizedBox(height: 8),
                         Text(
                           t('welcomeBody'),
-                          style: const TextStyle(color: HW.cream, height: 1.45),
+                          style: TextStyle(color: HW.cream, height: 1.45),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           t('notifBody'),
-                          style: const TextStyle(
-                            color: HW.paleGold,
-                            height: 1.45,
-                          ),
+                          style: TextStyle(color: HW.paleGold, height: 1.45),
                         ),
                       ],
                     ),
@@ -1511,7 +1650,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: HW.coral,
-                      foregroundColor: Colors.white,
+                      foregroundColor: HW.onPrimary,
                       disabledBackgroundColor: HW.coral.withValues(alpha: 0.55),
                       disabledForegroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -1533,7 +1672,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: HW.primary,
-                      side: const BorderSide(color: HW.primary),
+                      side: BorderSide(color: HW.primary),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     icon: const Icon(Icons.location_city_outlined),
@@ -1600,7 +1739,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
       // lakeer, selected tab sabz. Tartib wahi: Home, Quran Pak,
       // Ramadan, Settings.
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: HW.surface,
           border: Border(top: BorderSide(color: HW.border)),
         ),
@@ -1678,6 +1817,32 @@ class _HilalWakeAppState extends State<HilalWakeApp>
   }
 }
 
+/// "Alarm permission" tap ka paighaam: har natijay par saaf jawab,
+/// button kabhi mara hua na lage. [ExactAlarmRequestOutcome
+/// .openedSettings] par paighaam resume par aata hai, yahan nahi.
+String? exactAlarmOutcomeMessageKey(ExactAlarmRequestOutcome outcome) =>
+    switch (outcome) {
+      ExactAlarmRequestOutcome.alreadyGranted ||
+      ExactAlarmRequestOutcome.granted => 'alarmPermissionGranted',
+      ExactAlarmRequestOutcome.notGranted => 'alarmPermissionNotGranted',
+      ExactAlarmRequestOutcome.failed => 'alarmPermissionFailed',
+      ExactAlarmRequestOutcome.openedSettings => null,
+    };
+
+void showExactAlarmOutcome(
+  BuildContext context,
+  String Function(String) t,
+  ExactAlarmRequestOutcome outcome,
+) {
+  final key = exactAlarmOutcomeMessageKey(outcome);
+  if (key == null || !context.mounted) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(t(key)), duration: const Duration(seconds: 5)),
+    );
+}
+
 // ---------------- Home ----------------
 class _HomePage extends StatefulWidget {
   const _HomePage({
@@ -1704,6 +1869,10 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
   bool? _batteryUnrestricted;
   final _device = DeviceService();
 
+  /// Native fallback se setting khuli thi; wapas aane par ijazat
+  /// ka natija bata kar alarm dobara schedule karne hain.
+  bool _exactRequestPending = false;
+
   @override
   void initState() {
     super.initState();
@@ -1725,7 +1894,25 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Wapas aaye hain (maslan exact-alarm ijazat de kar): banner ki
     // haalat dobara check karo, ijazat mil gayi ho to khud gayab.
-    if (state == AppLifecycleState.resumed) _loadAlarmStatus();
+    if (state == AppLifecycleState.resumed) _onResumed();
+  }
+
+  Future<void> _onResumed() async {
+    await _loadAlarmStatus();
+    if (!_exactRequestPending || !mounted) return;
+    _exactRequestPending = false;
+    final granted = _alarmStatus?.exactAlarmsAllowed ?? false;
+    // Ijazat milte hi alarm exact waqt par dobara schedule karo.
+    if (granted) await widget.onChanged();
+    if (mounted) {
+      showExactAlarmOutcome(
+        context,
+        widget.t,
+        granted
+            ? ExactAlarmRequestOutcome.granted
+            : ExactAlarmRequestOutcome.notGranted,
+      );
+    }
   }
 
   Future<void> _loadAlarmStatus() async {
@@ -1735,10 +1922,15 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
     } catch (_) {
       // Permission haalat na mile to banner mat dikhao.
     }
-    final battery = await _device.isIgnoringBatteryOptimizations();
-    if (mounted && battery != null) {
-      setState(() => _batteryUnrestricted = battery);
-    }
+    // Battery check alag se: is ka jawab ruk jaye to ijazat
+    // banner/paighaam na ruke.
+    unawaited(
+      _device.isIgnoringBatteryOptimizations().then((battery) {
+        if (mounted && battery != null) {
+          setState(() => _batteryUnrestricted = battery);
+        }
+      }),
+    );
   }
 
   bool get _showBatteryCard =>
@@ -2018,10 +2210,12 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          FadeSlideIn(index: 6, child: _ibadatCard(t, localNow)),
           if (!store.widgetInviteDismissed) ...[
             const SizedBox(height: 16),
             FadeSlideIn(
-              index: 6,
+              index: 7,
               child: WidgetInviteCard(
                 t: t,
                 onChanged: widget.onChanged,
@@ -2033,6 +2227,67 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  /// Ibadat Coach entry card (premium): aaj ki progress + streak,
+  /// locked ho to Premium badge. Approved home tartib ke aakhir
+  /// mein hai, upar wala hissa bilkul nahi hilta.
+  Widget _ibadatCard(String Function(String) t, tz.TZDateTime localNow) {
+    final today = DateTime(localNow.year, localNow.month, localNow.day);
+    final done = namazDoneToday(widget.store.namazRecord, today);
+    final streak = namazStreak(widget.store.namazRecord, today);
+    return GlassCard(
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => IbadatCoachPage(
+              store: widget.store,
+              t: t,
+              onChanged: widget.onChanged,
+            ),
+          ),
+        );
+        if (mounted) setState(() {});
+      },
+      child: Row(
+        children: [
+          IconBadge(Icons.workspace_premium_outlined, size: 48),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t('ibadatCoach'), style: HW.cardTitle),
+                const SizedBox(height: 2),
+                Text(
+                  widget.store.premiumUnlocked
+                      ? '${t('ibadatToday')}: $done/5 • $streak ${t('ibadatStreak')}'
+                      : t('ibadatCoachSub'),
+                  style: TextStyle(color: HW.muted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          if (!widget.store.premiumUnlocked)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: HW.primary,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'Premium',
+                style: TextStyle(
+                  color: HW.onPrimary,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          Icon(Icons.chevron_right, color: HW.primary),
         ],
       ),
     );
@@ -2052,7 +2307,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.alarm_outlined, color: HW.sunset, size: 24),
+          Icon(Icons.alarm_outlined, color: HW.sunset, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -2060,7 +2315,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
               children: [
                 Text(
                   t('exactAlarmBanner'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: HW.ink,
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
@@ -2070,11 +2325,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
                 const SizedBox(height: 3),
                 Text(
                   t('exactAlarmBannerSub'),
-                  style: const TextStyle(
-                    color: HW.muted,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: HW.muted, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 10),
                 Align(
@@ -2082,15 +2333,31 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: HW.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: HW.onPrimary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 18,
                         vertical: 10,
                       ),
                     ),
                     onPressed: () async {
-                      await widget.notifications.requestExactAlarmPermission();
+                      final outcome = await widget.notifications
+                          .requestExactAlarmPermission();
+                      if (outcome == ExactAlarmRequestOutcome.openedSettings) {
+                        // Natija wapas aane par (resume) bataein ge.
+                        _exactRequestPending = true;
+                        return;
+                      }
                       await _loadAlarmStatus();
+                      // Ijazat mil gayi ho to alarm exact waqt par
+                      // dobara schedule karo, aur har natijay par
+                      // saaf paighaam do — khamoshi kabhi nahi.
+                      if (outcome == ExactAlarmRequestOutcome.granted ||
+                          outcome == ExactAlarmRequestOutcome.alreadyGranted) {
+                        await widget.onChanged();
+                      }
+                      if (mounted) {
+                        showExactAlarmOutcome(context, t, outcome);
+                      }
                     },
                     child: Text(t('exactAlarmAllow')),
                   ),
@@ -2101,7 +2368,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: t('close'),
-            icon: const Icon(Icons.close, size: 20, color: HW.muted),
+            icon: Icon(Icons.close, size: 20, color: HW.muted),
             onPressed: () async {
               widget.store.exactAlarmBannerDismissedAtMillis =
                   DateTime.now().millisecondsSinceEpoch;
@@ -2128,7 +2395,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.battery_saver_outlined, color: HW.primary, size: 24),
+          Icon(Icons.battery_saver_outlined, color: HW.primary, size: 24),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -2136,7 +2403,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
               children: [
                 Text(
                   t('batteryTitle'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: HW.ink,
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
@@ -2146,11 +2413,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
                 const SizedBox(height: 3),
                 Text(
                   t('batterySub'),
-                  style: const TextStyle(
-                    color: HW.muted,
-                    fontSize: 13,
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: HW.muted, fontSize: 13, height: 1.4),
                 ),
                 const SizedBox(height: 10),
                 Align(
@@ -2158,7 +2421,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: HW.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: HW.onPrimary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 18,
                         vertical: 10,
@@ -2176,7 +2439,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: t('close'),
-            icon: const Icon(Icons.close, size: 20, color: HW.muted),
+            icon: Icon(Icons.close, size: 20, color: HW.muted),
             onPressed: () async {
               widget.store.batteryGuideDismissed = true;
               await widget.store.save();
@@ -2206,7 +2469,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
             title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               color: HW.ink,
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -2218,11 +2481,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
             sub,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: HW.muted,
-              fontSize: 12.5,
-              height: 1.35,
-            ),
+            style: TextStyle(color: HW.muted, fontSize: 12.5, height: 1.35),
           ),
         ],
       ),
@@ -2267,86 +2526,116 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
               borderRadius: BorderRadius.circular(HW.radiusSmall),
             )
           : null,
-      child: Row(
-        children: [
-          Icon(
-            name == 'Sunrise' ? Icons.wb_sunny_outlined : Icons.mosque_outlined,
-            color: isNext
-                ? HW.primary
-                : dim
-                ? HW.muted.withValues(alpha: 0.6)
-                : HW.muted,
-            size: 21,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              name,
-              style: TextStyle(
-                color: dim ? HW.muted : HW.ink,
-                fontSize: 16,
-                fontWeight: isNext ? FontWeight.w800 : FontWeight.w500,
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            Icon(
+              name == 'Sunrise'
+                  ? Icons.wb_sunny_outlined
+                  : Icons.mosque_outlined,
+              color: isNext
+                  ? HW.primary
+                  : dim
+                  ? HW.muted.withValues(alpha: 0.6)
+                  : HW.muted,
+              size: 21,
             ),
-          ),
-          if (isNext) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: HW.primary,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                widget.t('nextPrayer'),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: dim ? HW.muted : HW.ink,
+                    fontSize: 16,
+                    fontWeight: isNext ? FontWeight.w800 : FontWeight.w500,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 10),
-          ],
-          Text(
-            time,
-            style: TextStyle(
-              color: isNext
-                  ? HW.primaryDark
-                  : dim
-                  ? HW.muted
-                  : HW.ink,
-              fontSize: 16,
-              fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          if (azanPrayers.contains(name)) ...[
-            const SizedBox(width: 4),
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: '${widget.t('azanOnOff')} — $name',
-              icon: Icon(
-                widget.store.azanForPrayer(name)
-                    ? Icons.notifications_active_outlined
-                    : Icons.notifications_off_outlined,
-                size: 20,
-                color: widget.store.azanForPrayer(name)
-                    ? HW.primary
-                    : HW.muted.withValues(alpha: 0.55),
+            // Tang screen par badge chhupa do, warna row phat-ti hai;
+            // agli namaz rang/bold se phir bhi wazeh rehti hai.
+            if (isNext && constraints.maxWidth >= 250) ...[
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: HW.primary,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      widget.t('nextPrayer'),
+                      maxLines: 1,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              onPressed: () async {
-                if (widget.store.azanOffPrayers.contains(name)) {
-                  widget.store.azanOffPrayers.remove(name);
-                  widget.store.azanEnabled = true;
-                } else {
-                  widget.store.azanOffPrayers.add(name);
-                }
-                await widget.onChanged();
-                if (mounted) setState(() {});
-              },
+              const SizedBox(width: 10),
+            ],
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  time,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: isNext
+                        ? HW.primary
+                        : dim
+                        ? HW.muted
+                        : HW.ink,
+                    fontSize: 16,
+                    fontWeight: isNext ? FontWeight.w800 : FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
             ),
+            if (azanPrayers.contains(name)) ...[
+              const SizedBox(width: 4),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                // Tang screen + bara font par row na phate.
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                tooltip: '${widget.t('azanOnOff')} — $name',
+                icon: Icon(
+                  widget.store.azanForPrayer(name)
+                      ? Icons.notifications_active_outlined
+                      : Icons.notifications_off_outlined,
+                  size: 20,
+                  color: widget.store.azanForPrayer(name)
+                      ? HW.primary
+                      : HW.muted.withValues(alpha: 0.55),
+                ),
+                onPressed: () async {
+                  if (widget.store.azanOffPrayers.contains(name)) {
+                    widget.store.azanOffPrayers.remove(name);
+                    widget.store.azanEnabled = true;
+                  } else {
+                    widget.store.azanOffPrayers.add(name);
+                  }
+                  await widget.onChanged();
+                  if (mounted) setState(() {});
+                },
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -2393,7 +2682,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
             child: Text(
               label.toUpperCase(),
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 color: HW.muted,
                 fontSize: 12,
                 letterSpacing: 1.4,
@@ -2407,7 +2696,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
             child: Text(
               time,
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 color: HW.ink,
                 fontSize: 27,
                 fontWeight: FontWeight.w800,
@@ -2420,7 +2709,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
             Text(
               sub,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: HW.muted, fontSize: 12),
+              style: TextStyle(color: HW.muted, fontSize: 12),
             ),
           ],
         ],
@@ -2465,15 +2754,15 @@ class _CityPickerPageState extends State<CityPickerPage> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: TextField(
-                style: const TextStyle(color: HW.cream),
+                style: TextStyle(color: HW.cream),
                 decoration: InputDecoration(
                   hintText: widget.searchHint,
-                  hintStyle: const TextStyle(color: HW.muted),
-                  prefixIcon: const Icon(Icons.search, color: HW.primary),
-                  enabledBorder: const OutlineInputBorder(
+                  hintStyle: TextStyle(color: HW.muted),
+                  prefixIcon: Icon(Icons.search, color: HW.primary),
+                  enabledBorder: OutlineInputBorder(
                     borderSide: BorderSide(color: HW.border),
                   ),
-                  focusedBorder: const OutlineInputBorder(
+                  focusedBorder: OutlineInputBorder(
                     borderSide: BorderSide(color: HW.coral),
                   ),
                 ),
@@ -2491,13 +2780,13 @@ class _CityPickerPageState extends State<CityPickerPage> {
                       itemBuilder: (context, i) {
                         final c = list[i];
                         return ListTile(
-                          leading: const Icon(
+                          leading: Icon(
                             Icons.location_city_outlined,
                             color: HW.primary,
                           ),
                           title: Text(
                             c.label,
-                            style: const TextStyle(color: HW.cream),
+                            style: TextStyle(color: HW.cream),
                           ),
                           onTap: () => Navigator.of(context).pop(c),
                         );
@@ -2530,9 +2819,19 @@ class _SettingsPage extends StatefulWidget {
   State<_SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends State<_SettingsPage> {
+class _SettingsPageState extends State<_SettingsPage>
+    with WidgetsBindingObserver {
   bool _azanPlaying = false;
   bool? _batteryUnrestricted;
+
+  /// Exact-alarm ijazat ki maujooda haalat tile par dikhane ke
+  /// liye: true = mili hui, false = nahi mili, null = abhi check
+  /// nahi hua.
+  bool? _exactAllowed;
+
+  /// Native fallback se setting khuli thi; wapas aane par natija
+  /// bata kar alarm dobara schedule karne hain.
+  bool _exactRequestPending = false;
 
   AppStore get store => widget.store;
   String Function(String) get t => widget.t;
@@ -2542,14 +2841,55 @@ class _SettingsPageState extends State<_SettingsPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     device.isAzanPlaying().then((playing) {
       if (mounted) setState(() => _azanPlaying = playing);
     });
-    device.isIgnoringBatteryOptimizations().then((unrestricted) {
-      if (mounted && unrestricted != null) {
-        setState(() => _batteryUnrestricted = unrestricted);
-      }
-    });
+    _loadPermissionStates();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Setting page se wapas aaye: ijazat/battery haalat taaza karo.
+    if (state == AppLifecycleState.resumed) _onResumed();
+  }
+
+  Future<void> _loadPermissionStates() async {
+    // Dono alag alag: ek ka jawab ruk jaye to doosri haalat
+    // tile par phir bhi taaza ho jaye.
+    unawaited(
+      device.isIgnoringBatteryOptimizations().then((unrestricted) {
+        if (mounted && unrestricted != null) {
+          setState(() => _batteryUnrestricted = unrestricted);
+        }
+      }),
+    );
+    final exact = await widget.notifications.hasExactAlarmPermission();
+    if (mounted) setState(() => _exactAllowed = exact);
+  }
+
+  Future<void> _onResumed() async {
+    await _loadPermissionStates();
+    if (!_exactRequestPending || !mounted) return;
+    _exactRequestPending = false;
+    final granted = _exactAllowed ?? false;
+    // Ijazat milte hi alarm exact waqt par dobara schedule karo.
+    if (granted) await onChanged();
+    if (mounted) {
+      showExactAlarmOutcome(
+        context,
+        t,
+        granted
+            ? ExactAlarmRequestOutcome.granted
+            : ExactAlarmRequestOutcome.notGranted,
+      );
+    }
   }
 
   @override
@@ -2572,16 +2912,13 @@ class _SettingsPageState extends State<_SettingsPage> {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(
-                Icons.location_city_outlined,
-                color: HW.primary,
-              ),
-              title: Text(t('city'), style: const TextStyle(color: HW.cream)),
+              leading: Icon(Icons.location_city_outlined, color: HW.primary),
+              title: Text(t('city'), style: TextStyle(color: HW.cream)),
               subtitle: Text(
                 store.city.label,
-                style: const TextStyle(color: HW.muted),
+                style: TextStyle(color: HW.muted),
               ),
-              trailing: const Icon(Icons.chevron_right, color: HW.primary),
+              trailing: Icon(Icons.chevron_right, color: HW.primary),
               onTap: () async {
                 final city = await Navigator.of(context).push<City>(
                   MaterialPageRoute(
@@ -2615,11 +2952,8 @@ class _SettingsPageState extends State<_SettingsPage> {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(
-                Icons.my_location_outlined,
-                color: HW.primary,
-              ),
-              title: Text(t('useGps'), style: const TextStyle(color: HW.cream)),
+              leading: Icon(Icons.my_location_outlined, color: HW.primary),
+              title: Text(t('useGps'), style: TextStyle(color: HW.cream)),
               onTap: () async {
                 showDialog<void>(
                   context: context,
@@ -2628,12 +2962,12 @@ class _SettingsPageState extends State<_SettingsPage> {
                     backgroundColor: HW.deepTeal,
                     content: Row(
                       children: [
-                        const CircularProgressIndicator(color: HW.primary),
+                        CircularProgressIndicator(color: HW.primary),
                         const SizedBox(width: 18),
                         Expanded(
                           child: Text(
                             t('locating'),
-                            style: const TextStyle(color: HW.cream),
+                            style: TextStyle(color: HW.cream),
                           ),
                         ),
                       ],
@@ -2648,24 +2982,20 @@ class _SettingsPageState extends State<_SettingsPage> {
                     context: context,
                     builder: (dialogContext) => AlertDialog(
                       backgroundColor: HW.deepTeal,
-                      icon: const Icon(
-                        Icons.location_off,
-                        color: HW.coral,
-                        size: 40,
-                      ),
+                      icon: Icon(Icons.location_off, color: HW.coral, size: 40),
                       title: Text(
                         t('locationFailedTitle'),
-                        style: const TextStyle(color: HW.cream),
+                        style: TextStyle(color: HW.cream),
                       ),
                       content: Text(
                         t('locationFailed'),
-                        style: const TextStyle(color: HW.cream, height: 1.45),
+                        style: TextStyle(color: HW.cream, height: 1.45),
                       ),
                       actions: [
                         FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor: HW.coral,
-                            foregroundColor: Colors.white,
+                            foregroundColor: HW.onPrimary,
                           ),
                           onPressed: () => Navigator.of(dialogContext).pop(),
                           child: Text(t('close')),
@@ -2732,19 +3062,16 @@ class _SettingsPageState extends State<_SettingsPage> {
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: const Icon(
-                    Icons.translate_outlined,
-                    color: HW.primary,
-                  ),
+                  secondary: Icon(Icons.translate_outlined, color: HW.primary),
                   title: Text(
                     t('translation'),
-                    style: const TextStyle(color: HW.cream),
+                    style: TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     store.translationOn
                         ? store.translationEditionName
                         : t('translationOff'),
-                    style: const TextStyle(color: HW.muted),
+                    style: TextStyle(color: HW.muted),
                   ),
                   value: store.translationOn,
                   activeThumbColor: HW.primary,
@@ -2753,26 +3080,18 @@ class _SettingsPageState extends State<_SettingsPage> {
                     await onChanged();
                   },
                 ),
-                const Divider(
-                  color: HW.border,
-                  height: 1,
-                  indent: 20,
-                  endIndent: 20,
-                ),
+                Divider(color: HW.border, height: 1, indent: 20, endIndent: 20),
                 ListTile(
-                  leading: const Icon(
-                    Icons.language_outlined,
-                    color: HW.primary,
-                  ),
+                  leading: Icon(Icons.language_outlined, color: HW.primary),
                   title: Text(
                     t('chooseTranslation'),
-                    style: const TextStyle(color: HW.cream),
+                    style: TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     store.translationEditionName,
-                    style: const TextStyle(color: HW.muted),
+                    style: TextStyle(color: HW.muted),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                  trailing: Icon(Icons.chevron_right, color: HW.primary),
                   onTap: () async {
                     await Navigator.of(context).push(
                       MaterialPageRoute(
@@ -2793,16 +3112,13 @@ class _SettingsPageState extends State<_SettingsPage> {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(Icons.language_outlined, color: HW.primary),
-              title: Text(
-                t('language'),
-                style: const TextStyle(color: HW.cream),
-              ),
+              leading: Icon(Icons.language_outlined, color: HW.primary),
+              title: Text(t('language'), style: TextStyle(color: HW.cream)),
               subtitle: Text(
                 languageDisplayName(store.language),
-                style: const TextStyle(color: HW.muted),
+                style: TextStyle(color: HW.muted),
               ),
-              trailing: const Icon(Icons.chevron_right, color: HW.primary),
+              trailing: Icon(Icons.chevron_right, color: HW.primary),
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -2818,6 +3134,66 @@ class _SettingsPageState extends State<_SettingsPage> {
               },
             ),
           ),
+          // ---- Theme: Light (approved interface) / Dark / System ----
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              leading: Icon(
+                HW.dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                color: HW.primary,
+              ),
+              title: Text(t('theme'), style: TextStyle(color: HW.cream)),
+              subtitle: Text(
+                '${switch (store.themeModePref) {
+                  'dark' => t('themeDark'),
+                  'system' => t('themeSystem'),
+                  _ => t('themeLight'),
+                }} • ${t('themeSub')}',
+                style: TextStyle(color: HW.muted),
+              ),
+              trailing: Icon(Icons.chevron_right, color: HW.primary),
+              onTap: () async {
+                final picked = await showDialog<String>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: Text(t('theme')),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final option in [
+                          ('light', t('themeLight'), Icons.light_mode_outlined),
+                          ('dark', t('themeDark'), Icons.dark_mode_outlined),
+                          (
+                            'system',
+                            t('themeSystem'),
+                            Icons.brightness_auto_outlined,
+                          ),
+                        ])
+                          ListTile(
+                            leading: Icon(option.$3, color: HW.primary),
+                            title: Text(option.$2),
+                            trailing: store.themeModePref == option.$1
+                                ? Icon(Icons.check_circle, color: HW.primary)
+                                : null,
+                            onTap: () =>
+                                Navigator.of(dialogContext).pop(option.$1),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+                if (picked != null && picked != store.themeModePref) {
+                  store.themeModePref = picked;
+                  // onChanged poori app dobara banata hai, naya
+                  // theme foran har screen par lag jata hai aur
+                  // save bhi ho jata hai.
+                  await onChanged();
+                  if (mounted) setState(() {});
+                }
+              },
+            ),
+          ),
           SectionHeader(t('sectionAlarms'), icon: Icons.mosque_outlined),
           // ---- Azan alarms: master + per-prayer + test + permission ----
           GlassCard(
@@ -2826,17 +3202,14 @@ class _SettingsPageState extends State<_SettingsPage> {
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: const Icon(
-                    Icons.mosque_outlined,
-                    color: HW.primary,
-                  ),
+                  secondary: Icon(Icons.mosque_outlined, color: HW.primary),
                   title: Text(
                     t('azanMaster'),
-                    style: const TextStyle(color: HW.cream),
+                    style: TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     t('azanMasterSub'),
-                    style: const TextStyle(color: HW.muted),
+                    style: TextStyle(color: HW.muted),
                   ),
                   value: store.azanEnabled,
                   activeThumbColor: HW.primary,
@@ -2872,12 +3245,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                           }
                         : null,
                   ),
-                const Divider(
-                  color: HW.border,
-                  height: 1,
-                  indent: 20,
-                  endIndent: 20,
-                ),
+                Divider(color: HW.border, height: 1, indent: 20, endIndent: 20),
                 ListTile(
                   leading: Icon(
                     _azanPlaying
@@ -2887,11 +3255,11 @@ class _SettingsPageState extends State<_SettingsPage> {
                   ),
                   title: Text(
                     _azanPlaying ? t('stopAzan') : t('listenAzan'),
-                    style: const TextStyle(color: HW.cream),
+                    style: TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     t('azanNote'),
-                    style: const TextStyle(color: HW.muted, fontSize: 12),
+                    style: TextStyle(color: HW.muted, fontSize: 12),
                   ),
                   onTap: () async {
                     if (_azanPlaying) {
@@ -2904,43 +3272,72 @@ class _SettingsPageState extends State<_SettingsPage> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.alarm_outlined, color: HW.primary),
+                  leading: Icon(
+                    _exactAllowed == true
+                        ? Icons.alarm_on_outlined
+                        : Icons.alarm_outlined,
+                    color: HW.primary,
+                  ),
                   title: Text(
                     t('alarmPermission'),
-                    style: const TextStyle(color: HW.cream),
+                    style: TextStyle(color: HW.cream),
                   ),
+                  // Maujooda haalat yahin likhi hai: ijazat mili
+                  // hui ho to saaf pata chale, warna tap karke
+                  // setting kholne ki hidayat.
                   subtitle: Text(
-                    t('alarmPermissionSub'),
-                    style: const TextStyle(color: HW.muted),
+                    _exactAllowed == true
+                        ? t('alarmPermissionGranted')
+                        : _exactAllowed == false
+                        ? t('alarmPermissionMissing')
+                        : t('alarmPermissionSub'),
+                    style: TextStyle(color: HW.muted),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                  trailing: Icon(
+                    _exactAllowed == true
+                        ? Icons.check_circle_outline
+                        : Icons.chevron_right,
+                    color: HW.primary,
+                  ),
                   onTap: () async {
-                    await widget.notifications.requestExactAlarmPermission();
-                    await onChanged();
+                    final outcome = await widget.notifications
+                        .requestExactAlarmPermission();
+                    if (outcome == ExactAlarmRequestOutcome.openedSettings) {
+                      // Natija wapas aane par (resume) bataein ge.
+                      _exactRequestPending = true;
+                      return;
+                    }
+                    await _loadPermissionStates();
+                    // Har natijay par pehle saaf paighaam — ijazat
+                    // pehle se mili ho tab bhi, taake button kabhi
+                    // mara hua na lage. Phir ijazat mil gayi ho to
+                    // alarm exact waqt par dobara schedule karo.
+                    if (context.mounted) {
+                      showExactAlarmOutcome(context, t, outcome);
+                    }
+                    if (outcome == ExactAlarmRequestOutcome.granted ||
+                        outcome == ExactAlarmRequestOutcome.alreadyGranted) {
+                      await onChanged();
+                    }
                   },
                 ),
-                const Divider(
-                  color: HW.border,
-                  height: 1,
-                  indent: 20,
-                  endIndent: 20,
-                ),
+                Divider(color: HW.border, height: 1, indent: 20, endIndent: 20),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.battery_saver_outlined,
                     color: HW.primary,
                   ),
                   title: Text(
                     t('batterySetting'),
-                    style: const TextStyle(color: HW.cream),
+                    style: TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     _batteryUnrestricted == true
                         ? t('batteryDone')
                         : t('batterySettingSub'),
-                    style: const TextStyle(color: HW.muted, fontSize: 12),
+                    style: TextStyle(color: HW.muted, fontSize: 12),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                  trailing: Icon(Icons.chevron_right, color: HW.primary),
                   onTap: () async {
                     await device.openBatterySettings();
                   },
@@ -2965,17 +3362,14 @@ class _SettingsPageState extends State<_SettingsPage> {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: SwitchListTile(
-              secondary: const Icon(
-                Icons.notifications_outlined,
-                color: HW.primary,
-              ),
+              secondary: Icon(Icons.notifications_outlined, color: HW.primary),
               title: Text(
                 t('notifications'),
-                style: const TextStyle(color: HW.cream),
+                style: TextStyle(color: HW.cream),
               ),
               subtitle: Text(
                 t('notificationsSub'),
-                style: const TextStyle(color: HW.muted, fontSize: 12.5),
+                style: TextStyle(color: HW.muted, fontSize: 12.5),
               ),
               value: store.notifications,
               activeThumbColor: HW.primary,
@@ -2993,43 +3387,32 @@ class _SettingsPageState extends State<_SettingsPage> {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(
-                    Icons.explore_outlined,
-                    color: HW.primary,
-                  ),
+                  leading: Icon(Icons.explore_outlined, color: HW.primary),
                   title: Text(
                     t('qiblaTitle'),
-                    style: const TextStyle(color: HW.cream),
+                    style: TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     t('qiblaSub'),
-                    style: const TextStyle(color: HW.muted),
+                    style: TextStyle(color: HW.muted),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                  trailing: Icon(Icons.chevron_right, color: HW.primary),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => QiblaPage(store: store)),
                   ),
                 ),
-                const Divider(
-                  color: HW.border,
-                  height: 1,
-                  indent: 20,
-                  endIndent: 20,
-                ),
+                Divider(color: HW.border, height: 1, indent: 20, endIndent: 20),
                 ListTile(
-                  leading: const Icon(
-                    Icons.fingerprint_outlined,
-                    color: HW.primary,
-                  ),
+                  leading: Icon(Icons.fingerprint_outlined, color: HW.primary),
                   title: Text(
                     t('tasbihTitle'),
-                    style: const TextStyle(color: HW.cream),
+                    style: TextStyle(color: HW.cream),
                   ),
                   subtitle: Text(
                     t('tasbihSub'),
-                    style: const TextStyle(color: HW.muted),
+                    style: TextStyle(color: HW.muted),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.primary),
+                  trailing: Icon(Icons.chevron_right, color: HW.primary),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) =>
@@ -3059,21 +3442,15 @@ class _SettingsPageState extends State<_SettingsPage> {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: const Icon(
-                Icons.workspace_premium_outlined,
-                color: HW.coral,
-              ),
-              title: Text(
-                t('premium'),
-                style: const TextStyle(color: HW.cream),
-              ),
+              leading: Icon(Icons.workspace_premium_outlined, color: HW.coral),
+              title: Text(t('premium'), style: TextStyle(color: HW.cream)),
               subtitle: Text(
                 store.premiumUnlocked
                     ? t('premiumActive')
                     : t('premiumComingSoon'),
-                style: const TextStyle(color: HW.muted, fontSize: 12),
+                style: TextStyle(color: HW.muted, fontSize: 12),
               ),
-              trailing: const Icon(Icons.chevron_right, color: HW.primary),
+              trailing: Icon(Icons.chevron_right, color: HW.primary),
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -3088,7 +3465,7 @@ class _SettingsPageState extends State<_SettingsPage> {
           const SizedBox(height: 20),
           Text(
             t('attribution'),
-            style: const TextStyle(color: HW.muted, fontSize: 12, height: 1.5),
+            style: TextStyle(color: HW.muted, fontSize: 12, height: 1.5),
           ),
         ],
       ),
@@ -3143,7 +3520,7 @@ class _SettingsPageState extends State<_SettingsPage> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.nightlight_outlined, color: HW.primary),
+              Icon(Icons.nightlight_outlined, color: HW.primary),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -3151,7 +3528,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                   children: [
                     Text(
                       t('hijriAdjustTitle'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: HW.ink,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -3161,7 +3538,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                     const SizedBox(height: 3),
                     Text(
                       t('hijriAdjustSub'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: HW.muted,
                         fontSize: 13,
                         height: 1.4,
@@ -3183,10 +3560,10 @@ class _SettingsPageState extends State<_SettingsPage> {
                   selected: store.hijriAdjustmentDays == days,
                   selectedColor: HW.primary,
                   backgroundColor: HW.surface,
-                  side: const BorderSide(color: HW.border),
+                  side: BorderSide(color: HW.border),
                   labelStyle: TextStyle(
                     color: store.hijriAdjustmentDays == days
-                        ? Colors.white
+                        ? HW.onPrimary
                         : HW.ink,
                     fontWeight: FontWeight.w600,
                   ),
@@ -3201,8 +3578,8 @@ class _SettingsPageState extends State<_SettingsPage> {
           const SizedBox(height: 12),
           Text(
             store.language == 'ur' ? hijri.labelUrdu : hijri.label,
-            style: const TextStyle(
-              color: HW.primaryDark,
+            style: TextStyle(
+              color: HW.primary,
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -3225,7 +3602,7 @@ class _SettingsPageState extends State<_SettingsPage> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.schedule_outlined, color: HW.primary),
+              Icon(Icons.schedule_outlined, color: HW.primary),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -3233,7 +3610,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                   children: [
                     Text(
                       t('prayerAdjustTitle'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: HW.ink,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -3243,7 +3620,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                     const SizedBox(height: 3),
                     Text(
                       t('prayerAdjustSub'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: HW.muted,
                         fontSize: 13,
                         height: 1.4,
@@ -3290,7 +3667,7 @@ class _SettingsPageState extends State<_SettingsPage> {
               children: [
                 Text(
                   prayer,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: HW.ink,
                     fontSize: 15.5,
                     fontWeight: FontWeight.w600,
@@ -3298,7 +3675,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                 ),
                 Text(
                   timeLabel,
-                  style: const TextStyle(color: HW.muted, fontSize: 12.5),
+                  style: TextStyle(color: HW.muted, fontSize: 12.5),
                 ),
               ],
             ),
@@ -3306,7 +3683,7 @@ class _SettingsPageState extends State<_SettingsPage> {
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: '$prayer -1 min',
-            icon: const Icon(Icons.remove_circle_outline, color: HW.primary),
+            icon: Icon(Icons.remove_circle_outline, color: HW.primary),
             onPressed: value <= prayerAdjustmentMinMinutes
                 ? null
                 : () async {
@@ -3321,7 +3698,7 @@ class _SettingsPageState extends State<_SettingsPage> {
               value == 0 ? '0 min' : '${value > 0 ? '+' : ''}$value min',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: value == 0 ? HW.muted : HW.primaryDark,
+                color: value == 0 ? HW.muted : HW.primary,
                 fontSize: 14.5,
                 fontWeight: FontWeight.w700,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -3331,7 +3708,7 @@ class _SettingsPageState extends State<_SettingsPage> {
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: '$prayer +1 min',
-            icon: const Icon(Icons.add_circle_outline, color: HW.primary),
+            icon: Icon(Icons.add_circle_outline, color: HW.primary),
             onPressed: value >= prayerAdjustmentMaxMinutes
                 ? null
                 : () async {
@@ -3361,10 +3738,10 @@ class _SettingsPageState extends State<_SettingsPage> {
           isExpanded: true,
           initialValue: items.containsKey(value) ? value : items.keys.first,
           dropdownColor: HW.surface,
-          style: const TextStyle(color: HW.cream),
+          style: TextStyle(color: HW.cream),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(color: HW.muted),
+            labelStyle: TextStyle(color: HW.muted),
             border: InputBorder.none,
           ),
           items: items.entries

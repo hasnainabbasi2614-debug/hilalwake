@@ -16,55 +16,82 @@ import 'package:material_ui/material_ui.dart';
 /// ab naye palette ki hai: cream = ink text, paleGold = muted text,
 /// coral = primary sabz, indigo = gehra sabz, deepTeal = safed satah.
 class HW {
-  // --- Naya palette ---
-  static const background = Color(0xFFF7F3EA); // garam ivory
-  static const surface = Colors.white;
-  static const surfaceSoft = Color(0xFFEEF3EC); // halka sage
-  static const primary = Color(0xFF0B4F3A); // gehra sabz
-  static const primaryDark = Color(0xFF073B2C);
-  static const primarySoft = Color(0xFFDCE9DE);
-  static const accent = Color(0xFFA97B24); // brass, sirf chhota accent
-  static const ink = Color(0xFF1D2A24);
-  static const muted = Color(0xFF65736B);
-  static const border = Color(0xFFE1DACB);
-  static const onPrimary = Colors.white;
+  /// Dark theme on hai ya nahi. App build se pehle set karta hai
+  /// (Settings: Light / Dark / Phone ke mutabiq). Light palette
+  /// bilkul wahi hai jo Ali ko pasand aaya tha — dark sirf rang
+  /// badalta hai, layout/design nahi.
+  static bool dark = false;
+
+  static Color _c(Color light, Color darkColor) => dark ? darkColor : light;
+
+  // --- Palette (light = approved design, dark = wahi pehchan) ---
+  static Color get background =>
+      _c(const Color(0xFFF7F3EA), const Color(0xFF0E1512));
+  static Color get surface => _c(Colors.white, const Color(0xFF1A2420));
+  static Color get surfaceSoft =>
+      _c(const Color(0xFFEEF3EC), const Color(0xFF22302A));
+  // Dark mein primary halka sabz hai taake kaale background par
+  // text/icon saaf parha jaye; us par likhai onPrimary (gehra) hai.
+  static Color get primary =>
+      _c(const Color(0xFF0B4F3A), const Color(0xFF6FCF9F));
+  static Color get primaryDark =>
+      _c(const Color(0xFF073B2C), const Color(0xFF0B3D2C));
+  static Color get primarySoft =>
+      _c(const Color(0xFFDCE9DE), const Color(0xFF27473A));
+  static Color get accent =>
+      _c(const Color(0xFFA97B24), const Color(0xFFD9B45B));
+  static Color get ink => _c(const Color(0xFF1D2A24), const Color(0xFFF2EFE6));
+  static Color get muted =>
+      _c(const Color(0xFF65736B), const Color(0xFFB8C0B9));
+  static Color get border =>
+      _c(const Color(0xFFE1DACB), const Color(0xFF2E3B35));
+  static Color get onPrimary => _c(Colors.white, const Color(0xFF073B2C));
 
   // --- Purane naam, nayi qeematein (aliases) ---
-  static const teal = primary;
-  static const deepTeal = surface;
-  static const indigo = primaryDark;
-  static const night = primaryDark;
-  static const gold = accent;
-  static const paleGold = muted;
-  static const coral = primary;
-  static const cream = ink;
-  static const card = surface;
+  static Color get teal => primary;
+  static Color get deepTeal => surface;
+  static Color get indigo => primaryDark;
+  static Color get night => primaryDark;
+  static Color get gold => accent;
+  static Color get paleGold => muted;
+  static Color get coral => primary;
+  static Color get cream => ink;
+  static Color get card => surface;
 
   /// Sehri / Iftar ke saada rang (glow nahi).
-  static const moonBlue = Color(0xFF3E6B7E);
-  static const sehriDeep = Color(0xFFE8EFF2);
-  static const sunset = Color(0xFFB4662A);
-  static const iftarDeep = Color(0xFFF6EAD9);
+  static Color get moonBlue =>
+      _c(const Color(0xFF3E6B7E), const Color(0xFF8FC1D4));
+  static Color get sehriDeep =>
+      _c(const Color(0xFFE8EFF2), const Color(0xFF1D2E38));
+  static Color get sunset =>
+      _c(const Color(0xFFB4662A), const Color(0xFFE8A15C));
+  static Color get iftarDeep =>
+      _c(const Color(0xFFF6EAD9), const Color(0xFF3A2C1E));
 
   /// Quran reading surface.
-  static const parchment = Color(0xFFFBF7EC);
-  static const parchmentDeep = Color(0xFFF1E8D2);
-  static const urduInk = Color(0xFF0B4F3A);
-  static const englishInk = Color(0xFF6B5636);
+  static Color get parchment =>
+      _c(const Color(0xFFFBF7EC), const Color(0xFF1A2420));
+  static Color get parchmentDeep =>
+      _c(const Color(0xFFF1E8D2), const Color(0xFF22302A));
+  static Color get urduInk =>
+      _c(const Color(0xFF0B4F3A), const Color(0xFF9FD8BC));
+  static Color get englishInk =>
+      _c(const Color(0xFF6B5636), const Color(0xFFD8C49A));
 
-  static const violet = surfaceSoft;
-  static const tealBright = Color(0xFF17755A);
-  static const rose = Color(0xFFB4662A);
+  static Color get violet => surfaceSoft;
+  static Color get tealBright =>
+      _c(const Color(0xFF17755A), const Color(0xFF4CAF83));
+  static Color get rose => sunset;
 
   /// Background saada hai; ye gradient sirf compatibility ke liye hai
   /// aur asal mein ek hi rang hai.
-  static const skyGradient = LinearGradient(
+  static LinearGradient get skyGradient => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [background, background],
   );
 
-  static const goldGradient = LinearGradient(
+  static LinearGradient get goldGradient => LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [accent, accent],
@@ -83,24 +110,26 @@ class HW {
   static const gapL = 24.0;
 
   // --- Typography hierarchy ---
-  static const screenTitle = TextStyle(
+  static TextStyle get screenTitle => TextStyle(
     color: ink,
     fontSize: 26,
     fontWeight: FontWeight.w800,
     letterSpacing: -0.3,
     height: 1.15,
   );
-  static const cardTitle = TextStyle(
+  static TextStyle get cardTitle => TextStyle(
     color: ink,
     fontSize: 17,
     fontWeight: FontWeight.w700,
     height: 1.3,
   );
-  static const body = TextStyle(color: ink, fontSize: 15, height: 1.5);
-  static const bodyMuted = TextStyle(color: muted, fontSize: 14, height: 1.5);
-  static const caption = TextStyle(color: muted, fontSize: 12.5, height: 1.4);
-  static const arabicDua = TextStyle(
-    color: primaryDark,
+  static TextStyle get body => TextStyle(color: ink, fontSize: 15, height: 1.5);
+  static TextStyle get bodyMuted =>
+      TextStyle(color: muted, fontSize: 14, height: 1.5);
+  static TextStyle get caption =>
+      TextStyle(color: muted, fontSize: 12.5, height: 1.4);
+  static TextStyle get arabicDua => TextStyle(
+    color: dark ? const Color(0xFF9FD8BC) : primaryDark,
     fontSize: 23,
     height: 1.8,
   );
@@ -125,7 +154,7 @@ class SectionHeader extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: HW.ink,
                 fontSize: 16.5,
                 fontWeight: FontWeight.w800,
@@ -134,7 +163,7 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(child: Divider(color: HW.border, height: 1)),
+          Expanded(child: Divider(color: HW.border, height: 1)),
         ],
       ),
     );
@@ -157,7 +186,7 @@ class EmptyState extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: HW.surfaceSoft,
               ),
@@ -183,7 +212,7 @@ class LoadingState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(color: HW.primary),
+          CircularProgressIndicator(color: HW.primary),
           if (label != null) ...[
             const SizedBox(height: 14),
             Padding(
@@ -203,9 +232,9 @@ class LoadingState extends StatelessWidget {
 
 /// Purani compatibility ke liye rakha hai; ab koi pattern nahi banta.
 class GeometricPatternPainter extends CustomPainter {
-  const GeometricPatternPainter({this.color = HW.border, this.opacity = 0});
+  const GeometricPatternPainter({this.color, this.opacity = 0});
 
-  final Color color;
+  final Color? color;
   final double opacity;
 
   @override
@@ -266,9 +295,15 @@ class GlassCard extends StatelessWidget {
     final fill = tint == null
         ? HW.surface
         : Color.alphaBlend(tint!.withValues(alpha: 0.08), HW.surface);
-    final card = Container(
-      margin: margin,
+    // Material ancestor: warna andar walay ListTile debug mein
+    // "background color or ink splashes may be invisible"
+    // assertion dete hain aur splash bhi nahi dikhta.
+    final content = Padding(
       padding: padding,
+      child: Material(color: Colors.transparent, child: child),
+    );
+    return Container(
+      margin: margin,
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(radius),
@@ -283,21 +318,21 @@ class GlassCard extends StatelessWidget {
           ),
         ],
       ),
-      // Material ancestor: warna andar walay ListTile debug mein
-      // "background color or ink splashes may be invisible"
-      // assertion dete hain aur splash bhi nahi dikhta.
-      child: Material(color: Colors.transparent, child: child),
-    );
-    if (onTap == null) return card;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        splashColor: HW.primary.withValues(alpha: 0.08),
-        highlightColor: HW.primary.withValues(alpha: 0.04),
-        child: card,
-      ),
+      // InkWell card ke andar hai: bahir wala InkWell opaque
+      // Container ke peeche tap miss kar deta tha (Home ke
+      // Qibla/Tasbih/Ibadat card tap nahi hote thay).
+      child: onTap == null
+          ? content
+          : Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(radius),
+                splashColor: HW.primary.withValues(alpha: 0.08),
+                highlightColor: HW.primary.withValues(alpha: 0.04),
+                child: content,
+              ),
+            ),
     );
   }
 }
@@ -391,7 +426,7 @@ class CrescentArc extends StatelessWidget {
                         style: TextStyle(
                           color: onDark
                               ? (p.state == 1
-                                    ? Colors.white
+                                    ? HW.onPrimary
                                     : Colors.white.withValues(
                                         alpha: p.state == 0 ? 0.45 : 0.8,
                                       ))
@@ -600,14 +635,14 @@ class StarBadge extends StatelessWidget {
     super.key,
     required this.label,
     this.size = 44,
-    this.fill = HW.surfaceSoft,
-    this.textColor = HW.primary,
+    this.fill,
+    this.textColor,
   });
 
   final String label;
   final double size;
-  final Color fill;
-  final Color textColor;
+  final Color? fill;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -617,7 +652,7 @@ class StarBadge extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: fill == HW.accent ? HW.surfaceSoft : fill,
+        color: (fill == null || fill == HW.accent) ? HW.surfaceSoft : fill,
         border: Border.all(color: HW.border),
       ),
       child: Padding(
@@ -628,7 +663,9 @@ class StarBadge extends StatelessWidget {
             label,
             maxLines: 1,
             style: TextStyle(
-              color: textColor == HW.primaryDark ? HW.primary : textColor,
+              color: (textColor == null || textColor == HW.primaryDark)
+                  ? HW.primary
+                  : textColor,
               fontSize: size * 0.34,
               fontWeight: FontWeight.w700,
             ),
@@ -663,7 +700,7 @@ class MihrabHeader extends StatelessWidget {
             Text(
               arabicName,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: HW.ink,
                 fontSize: 34,
                 fontWeight: FontWeight.bold,
@@ -676,7 +713,7 @@ class MihrabHeader extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: HW.primary,
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -685,7 +722,7 @@ class MihrabHeader extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: HW.muted, fontSize: 13),
+              style: TextStyle(color: HW.muted, fontSize: 13),
             ),
           ],
         ),
@@ -786,28 +823,27 @@ class IconBadge extends StatelessWidget {
     this.icon, {
     super.key,
     this.size = 46,
-    this.colors = const [HW.surfaceSoft, HW.surfaceSoft],
-    this.iconColor = HW.primary,
+    this.colors,
+    this.iconColor,
   });
   final IconData icon;
   final double size;
 
   /// Purani compatibility; ab gradient nahi banta.
-  final List<Color> colors;
-  final Color iconColor;
+  final List<Color>? colors;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        color: HW.surfaceSoft,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: HW.surfaceSoft),
       child: Icon(
         icon,
-        color: iconColor == Colors.white ? HW.primary : iconColor,
+        color: (iconColor == null || iconColor == Colors.white)
+            ? HW.primary
+            : iconColor,
         size: size * 0.5,
       ),
     );
@@ -848,7 +884,7 @@ class ScreenTitle extends StatelessWidget {
                   subtitle!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: HW.muted, fontSize: 13.5),
+                  style: TextStyle(color: HW.muted, fontSize: 13.5),
                 ),
             ],
           ),
@@ -885,9 +921,9 @@ class GoldProgressBar extends StatelessWidget {
 /// (IntrinsicHeight nahi: andar ExpansionTile khulne par woh
 /// overflow deta tha.)
 class DuaCard extends StatelessWidget {
-  const DuaCard({super.key, required this.child, this.accent = HW.primary});
+  const DuaCard({super.key, required this.child, this.accent});
   final Widget child;
-  final Color accent;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {

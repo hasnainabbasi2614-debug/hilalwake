@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'cities.dart';
+import 'ibadat_logic.dart';
 import 'nafl_logic.dart';
 import 'prayer_logic.dart';
 import 'quran_data.dart';
@@ -47,6 +48,7 @@ class BackupSummary {
     required this.bookmarkCount,
     required this.rozaDayCount,
     required this.naflDayCount,
+    this.namazDayCount = 0,
     required this.hasSettings,
   });
   final int version;
@@ -54,6 +56,7 @@ class BackupSummary {
   final int bookmarkCount;
   final int rozaDayCount;
   final int naflDayCount;
+  final int namazDayCount;
   final bool hasSettings;
 }
 
@@ -65,12 +68,14 @@ class BackupImportResult {
     required this.bookmarksImported,
     required this.rozaDaysImported,
     required this.naflDaysImported,
+    this.namazDaysImported = 0,
     required this.settingsApplied,
     required this.skippedEntries,
   });
   final int bookmarksImported;
   final int rozaDaysImported;
   final int naflDaysImported;
+  final int namazDaysImported;
   final bool settingsApplied;
   final int skippedEntries;
 }
@@ -122,10 +127,25 @@ Map<String, dynamic> backupToJson(AppStore store, {DateTime? exportedAt}) {
       'quranVerticalScroll': store.quranVerticalScroll,
       'quranAutoScroll': store.quranAutoScroll,
       'quranAutoScrollSpeed': store.quranAutoScrollSpeed,
+      'themeModePref': store.themeModePref,
+      // Ibadat Coach settings (record neeche top-level hai).
+      'qazaRozay': store.qazaRozay,
+      'qazaDailyTarget': store.qazaDailyTarget,
+      'qazaRozaWeeklyTarget': store.qazaRozaWeeklyTarget,
+      'qazaReminder': store.qazaReminder,
+      'quranPlanTargetDateKey': store.quranPlanTargetDateKey,
+      'quranRevisionReminder': store.quranRevisionReminder,
+      'ibadatWakeEnabled': store.ibadatWakeEnabled,
+      'ibadatWakeRepeatMinutes': store.ibadatWakeRepeatMinutes,
     },
     'bookmarks': [for (final b in store.bookmarks) b.toJson()],
     'rozaDays': store.rozaDays.toList()..sort(),
     'naflDays': store.naflDays.toList()..sort(),
+    // Ibadat Coach record. Version 1 hi rakha hai: purani app ye
+    // keys ignore kar degi, nayi app purane backup mein in ke na
+    // honay par maujooda record nahi uraye gi.
+    'namazRecord': store.namazRecord,
+    'qazaNamaz': store.qazaNamaz,
   };
 }
 
@@ -179,6 +199,7 @@ BackupSummary inspectBackupJson(String source) {
     bookmarkCount: _listOrEmpty(backup['bookmarks']).length,
     rozaDayCount: _listOrEmpty(backup['rozaDays']).length,
     naflDayCount: _listOrEmpty(backup['naflDays']).length,
+    namazDayCount: sanitizeNamazRecord(backup['namazRecord']).length,
     hasSettings: backup['settings'] is Map,
   );
 }
@@ -437,6 +458,51 @@ Future<BackupImportResult> importBackupJson(
     (v) => store.quranAutoScrollSpeed = v.toDouble().clamp(1, 5),
   );
 
+  apply<String>(
+    'themeModePref',
+    (v) => v == 'light' || v == 'dark' || v == 'system',
+    (v) => store.themeModePref = v,
+  );
+  apply<num>(
+    'qazaRozay',
+    (v) => v >= 0 && v <= 100000,
+    (v) => store.qazaRozay = v.toInt(),
+  );
+  apply<num>(
+    'qazaDailyTarget',
+    (v) => v >= 1 && v <= 50,
+    (v) => store.qazaDailyTarget = v.toInt(),
+  );
+  apply<num>(
+    'qazaRozaWeeklyTarget',
+    (v) => v >= 1 && v <= 7,
+    (v) => store.qazaRozaWeeklyTarget = v.toInt(),
+  );
+  apply<bool>('qazaReminder', anyBool, (v) => store.qazaReminder = v);
+  apply<String>(
+    'quranPlanTargetDateKey',
+    (v) => v.isEmpty || parseIbadatDateKey(v) != null,
+    (v) => store.quranPlanTargetDateKey = v,
+  );
+  apply<bool>(
+    'quranRevisionReminder',
+    anyBool,
+    (v) => store.quranRevisionReminder = v,
+  );
+  apply<bool>('ibadatWakeEnabled', anyBool, (v) => store.ibadatWakeEnabled = v);
+  apply<num>(
+    'ibadatWakeRepeatMinutes',
+    (v) => v >= 5 && v <= 30,
+    (v) => store.ibadatWakeRepeatMinutes = v.toInt(),
+  );
+
+  // --- Ibadat Coach record (purane backup mein key nahi hogi:
+  // us surat mein maujooda record waisa hi rahe, replace mein bhi) ---
+  final hasNamazRecord = backup.containsKey('namazRecord');
+  final importedNamaz = sanitizeNamazRecord(backup['namazRecord']);
+  final hasQazaNamaz = backup.containsKey('qazaNamaz');
+  final importedQaza = sanitizeQazaNamaz(backup['qazaNamaz']);
+
   // --- Collections into the store ---
   if (merge) {
     final existingKeys = store.bookmarks.map((b) => b.key).toSet();
@@ -446,10 +512,29 @@ Future<BackupImportResult> importBackupJson(
     ];
     store.rozaDays = {...store.rozaDays, ...rozaDays};
     store.naflDays = {...store.naflDays, ...naflDays};
+    if (hasNamazRecord) {
+      // Merge: maujooda nishan jeet-ta hai, backup baqi jod deta hai.
+      final merged = <String, Map<String, String>>{
+        for (final e in importedNamaz.entries) e.key: {...e.value},
+      };
+      for (final e in store.namazRecord.entries) {
+        merged[e.key] = {...?merged[e.key], ...e.value};
+      }
+      store.namazRecord = merged;
+    }
+    if (hasQazaNamaz) {
+      // Merge mein bari ginti rakho taake qaza kam na ho jaye.
+      for (final e in importedQaza.entries) {
+        final current = store.qazaNamaz[e.key] ?? 0;
+        if (e.value > current) store.qazaNamaz[e.key] = e.value;
+      }
+    }
   } else {
     store.bookmarks = bookmarks;
     store.rozaDays = rozaDays;
     store.naflDays = naflDays;
+    if (hasNamazRecord) store.namazRecord = importedNamaz;
+    if (hasQazaNamaz) store.qazaNamaz = importedQaza;
   }
 
   await store.save();
@@ -457,6 +542,7 @@ Future<BackupImportResult> importBackupJson(
     bookmarksImported: bookmarks.length,
     rozaDaysImported: rozaDays.length,
     naflDaysImported: naflDays.length,
+    namazDaysImported: importedNamaz.length,
     settingsApplied: settingsApplied,
     skippedEntries: skipped,
   );

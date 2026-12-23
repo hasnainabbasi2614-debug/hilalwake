@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hilalwake/src/app.dart';
 import 'package:hilalwake/src/backup.dart';
 import 'package:hilalwake/src/backup_ui.dart';
+import 'package:hilalwake/src/device.dart';
 import 'package:hilalwake/src/notifications.dart';
 import 'package:hilalwake/src/prayer_logic.dart';
 import 'package:hilalwake/src/qibla_tasbih.dart';
@@ -192,6 +194,25 @@ void main() {
 
   // ---------------------------------------------------------- widgets
   Future<void> pump320(WidgetTester tester, Widget child) async {
+    // Device channel ka jawab test mein foran mile, warna
+    // widget/battery wale future latke rehte hain.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('hilalwake/device'), (
+          call,
+        ) async {
+          return switch (call.method) {
+            'isIgnoringBatteryOptimizations' ||
+            'openBatterySettings' ||
+            'openExactAlarmSettings' ||
+            'playAzan' ||
+            'isAzanPlaying' ||
+            'requestPinWidget' ||
+            'shareText' => true,
+            'saveBackupFile' => 'saved',
+            'timeZoneId' => 'Asia/Karachi',
+            _ => null,
+          };
+        });
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -253,10 +274,10 @@ void main() {
       ),
     );
     // Shortcut chips oopar.
-    expect(find.widgetWithText(ActionChip, 'Alarm'), findsOneWidget);
-    expect(find.widgetWithText(ActionChip, 'Tracker'), findsOneWidget);
+    expect(find.widgetWithText(InkWell, 'Alarm'), findsOneWidget);
+    expect(find.widgetWithText(InkWell, 'Tracker'), findsOneWidget);
     // Tracker chip scroll kar ke tracker par le jata hai.
-    await tester.tap(find.widgetWithText(ActionChip, 'Tracker'));
+    await tester.tap(find.widgetWithText(InkWell, 'Tracker'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('rozaTracker'), findsWidgets);
     // Aanay walay din band hain (Ramadan ke aakhri din ke ilawa).
@@ -286,10 +307,11 @@ void main() {
         body: RamadanPage(store: store, t: t, onChanged: () async {}),
       ),
     );
-    await tester.tap(find.widgetWithText(ActionChip, 'Hadith'));
+    await tester.tap(find.widgetWithText(InkWell, 'Hadith'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('Aaj ki hadith'), findsWidgets);
-    await tester.scrollUntilVisible(find.text('Aur ahadith'), 200);
+    await tester.scrollUntilVisible(find.text('Aur ahadith'), 200,
+        scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Aur ahadith'));
     await tester.pumpAndSettle();
     expect(find.text('Mustanad ahadith'), findsOneWidget);
@@ -297,6 +319,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.textContaining('ye hadith nahi hai'),
       300,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.textContaining('ye hadith nahi hai'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -315,9 +338,10 @@ void main() {
         body: RamadanPage(store: store, t: t, onChanged: () async {}),
       ),
     );
-    await tester.tap(find.widgetWithText(ActionChip, 'Duayein'));
+    await tester.tap(find.widgetWithText(InkWell, 'Duayein'));
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.scrollUntilVisible(find.textContaining('Tafseel'), 200);
+    await tester.scrollUntilVisible(find.textContaining('Tafseel'), 200,
+        scrollable: find.byType(Scrollable).first);
     expect(find.text('duaHanafiSource'), findsNothing);
     await tester.tap(find.textContaining('Tafseel'));
     await tester.pumpAndSettle();
@@ -458,19 +482,63 @@ void main() {
 }
 
 class _FakeNotifications extends NotificationService {
-  _FakeNotifications(this.status);
-  final AlarmPermissionStatus status;
+  _FakeNotifications(this.status, {this.outcome});
+  AlarmPermissionStatus status;
+
+  /// Tap par kya natija mile; null = haalat ke hisaab se.
+  final ExactAlarmRequestOutcome? outcome;
   bool requested = false;
+  int scheduleCount = 0;
   @override
   Future<AlarmPermissionStatus> alarmPermissionStatus() async => status;
   @override
-  Future<void> requestExactAlarmPermission() async => requested = true;
+  Future<bool> hasExactAlarmPermission() async => status.exactAlarmsAllowed;
   @override
-  Future<int> scheduleAll(AppStore store) async => 0;
+  Future<ExactAlarmRequestOutcome> requestExactAlarmPermission() async {
+    requested = true;
+    final result =
+        outcome ??
+        (status.exactAlarmsAllowed
+            ? ExactAlarmRequestOutcome.alreadyGranted
+            : ExactAlarmRequestOutcome.notGranted);
+    if (result == ExactAlarmRequestOutcome.granted ||
+        result == ExactAlarmRequestOutcome.alreadyGranted) {
+      status = AlarmPermissionStatus(
+        notificationsEnabled: status.notificationsEnabled,
+        exactAlarmsAllowed: true,
+      );
+    }
+    return result;
+  }
+
+  @override
+  Future<int> scheduleAll(AppStore store) async {
+    scheduleCount++;
+    return 0;
+  }
 }
 
 void _extraTests() {
   Future<void> pump320(WidgetTester tester, Widget child) async {
+    // Device channel ka jawab test mein foran mile, warna
+    // widget/battery wale future latke rehte hain.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('hilalwake/device'), (
+          call,
+        ) async {
+          return switch (call.method) {
+            'isIgnoringBatteryOptimizations' ||
+            'openBatterySettings' ||
+            'openExactAlarmSettings' ||
+            'playAzan' ||
+            'isAzanPlaying' ||
+            'requestPinWidget' ||
+            'shareText' => true,
+            'saveBackupFile' => 'saved',
+            'timeZoneId' => 'Asia/Karachi',
+            _ => null,
+          };
+        });
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -529,6 +597,155 @@ void _extraTests() {
       find.text('Azan waqt par bajane ke liye ye ijazat dein'),
       findsNothing,
     );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('alarm permission: har natijay ka paighaam hai, khamoshi nahi', () {
+    expect(
+      exactAlarmOutcomeMessageKey(ExactAlarmRequestOutcome.alreadyGranted),
+      'alarmPermissionGranted',
+    );
+    expect(
+      exactAlarmOutcomeMessageKey(ExactAlarmRequestOutcome.granted),
+      'alarmPermissionGranted',
+    );
+    expect(
+      exactAlarmOutcomeMessageKey(ExactAlarmRequestOutcome.notGranted),
+      'alarmPermissionNotGranted',
+    );
+    expect(
+      exactAlarmOutcomeMessageKey(ExactAlarmRequestOutcome.failed),
+      'alarmPermissionFailed',
+    );
+    // Native fallback se page khula: paighaam resume par aata hai.
+    expect(
+      exactAlarmOutcomeMessageKey(ExactAlarmRequestOutcome.openedSettings),
+      isNull,
+    );
+  });
+
+  test('native exact-alarm fallback channel ka jawab wapas aata hai', () async {
+    const channel = MethodChannel('hilalwake/device');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'openExactAlarmSettings');
+      return true;
+    });
+    expect(await DeviceService().openExactAlarmSettings(), isTrue);
+
+    messenger.setMockMethodCallHandler(channel, (call) async => false);
+    expect(await DeviceService().openExactAlarmSettings(), isFalse);
+
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      throw PlatformException(code: 'no-settings');
+    });
+    expect(await DeviceService().openExactAlarmSettings(), isFalse);
+  });
+
+  testWidgets('Settings alarm tile: ijazat mili ho to haalat likhi hai, '
+      'tap par paighaam aata hai (button mara hua nahi)', (tester) async {
+    final store = await freshStore({'language': 'ur', 'onboarded': true});
+    final fake = _FakeNotifications(
+      const AlarmPermissionStatus(
+        notificationsEnabled: true,
+        exactAlarmsAllowed: true,
+      ),
+    );
+    await pump320(tester, HilalWakeApp(store: store, notifications: fake));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Settings'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.scrollUntilVisible(
+      find.text('Alarm ki ijazat'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Alarm ki ijazat'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.text('Ijazat mil gayi hai — azan bilkul waqt par bajegi'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Alarm ki ijazat'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(fake.requested, isTrue);
+    // Subtitle + SnackBar: wahi paighaam do jagah.
+    expect(
+      find.text('Ijazat mil gayi hai — azan bilkul waqt par bajegi'),
+      findsNWidgets(2),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Settings alarm tile: ijazat na mili ho to hidayat, '
+      'milne par haalat badal jati hai aur alarm dobara schedule', (
+    tester,
+  ) async {
+    final store = await freshStore({'language': 'ur', 'onboarded': true});
+    final fake = _FakeNotifications(
+      const AlarmPermissionStatus(
+        notificationsEnabled: true,
+        exactAlarmsAllowed: false,
+      ),
+      outcome: ExactAlarmRequestOutcome.granted,
+    );
+    await pump320(tester, HilalWakeApp(store: store, notifications: fake));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Settings'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.scrollUntilVisible(
+      find.text('Alarm ki ijazat'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Alarm ki ijazat'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.textContaining('Ijazat nahi mili — tap karke setting kholein'),
+      findsOneWidget,
+    );
+    final scheduledBefore = fake.scheduleCount;
+    await tester.tap(find.text('Alarm ki ijazat'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.text('Ijazat mil gayi hai — azan bilkul waqt par bajegi'),
+      findsNWidgets(2),
+    );
+    expect(fake.scheduleCount, greaterThan(scheduledBefore));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('exact alarm banner: ijazat na mile to saaf paighaam, '
+      'banner baqi rehta hai', (tester) async {
+    final store = await freshStore({'language': 'ur', 'onboarded': true});
+    final fake = _FakeNotifications(
+      const AlarmPermissionStatus(
+        notificationsEnabled: true,
+        exactAlarmsAllowed: false,
+      ),
+      outcome: ExactAlarmRequestOutcome.notGranted,
+    );
+    await pump320(tester, HilalWakeApp(store: store, notifications: fake));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.ensureVisible(find.text('Ijazat dein'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Ijazat dein'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(fake.requested, isTrue);
+    expect(find.textContaining('Ijazat abhi bhi nahi mili'), findsOneWidget);
+    expect(
+      find.text('Azan waqt par bajane ke liye ye ijazat dein'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -596,6 +813,7 @@ void _extraTests() {
     await tester.scrollUntilVisible(
       find.widgetWithText(ListTile, 'thirtyDays'),
       300,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.widgetWithText(ListTile, 'thirtyDays'));
     await tester.pumpAndSettle();
@@ -605,6 +823,7 @@ void _extraTests() {
     await tester.scrollUntilVisible(
       find.widgetWithText(ListTile, 'naflTitle'),
       300,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.widgetWithText(ListTile, 'naflTitle'));
     await tester.pumpAndSettle();

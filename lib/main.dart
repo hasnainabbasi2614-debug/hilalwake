@@ -41,7 +41,7 @@ class _BootAppState extends State<_BootApp> {
     setState(() => _store = store);
     // Notification init + alarm scheduling after the UI is up.
     unawaited(
-      Future<void>.delayed(const Duration(milliseconds: 800), () async {
+      Future<void>.delayed(const Duration(milliseconds: 2000), () async {
         await _notifications.init();
         if (store.onboarded) {
           await _notifications.scheduleAll(store);
@@ -74,7 +74,7 @@ class _BootAppState extends State<_BootApp> {
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'HilalWake',
                 style: TextStyle(
                   fontSize: 34,
@@ -83,7 +83,7 @@ class _BootAppState extends State<_BootApp> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Quran, Azan & Ramadan',
                 style: TextStyle(color: HW.muted, fontSize: 15),
               ),

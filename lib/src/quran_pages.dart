@@ -64,7 +64,7 @@ const _darkBorder = Color(0xFF2E2E2E);
 ButtonStyle _primaryButtonStyle({EdgeInsetsGeometry? padding}) {
   return FilledButton.styleFrom(
     backgroundColor: HW.primary,
-    foregroundColor: Colors.white,
+    foregroundColor: HW.onPrimary,
     elevation: 0,
     padding: padding,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -79,8 +79,8 @@ InputDecoration _searchDecoration(String hint, {bool icon = true}) {
   );
   return InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(color: HW.muted),
-    prefixIcon: icon ? const Icon(Icons.search, color: HW.muted) : null,
+    hintStyle: TextStyle(color: HW.muted),
+    prefixIcon: icon ? Icon(Icons.search, color: HW.muted) : null,
     filled: true,
     fillColor: HW.surface,
     enabledBorder: border(HW.border),
@@ -130,7 +130,7 @@ Widget _sectionHeader(String label) {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             color: HW.ink,
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -237,7 +237,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
                             '${lastSurah.arabicName} • ${lastSurah.englishName}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: HW.ink,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -248,7 +248,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
                           Text(
                             '${t('page')} ${store.lastReadPage} • '
                             '${t('juzz')} ${juzzForPage(store.lastReadPage)}',
-                            style: const TextStyle(color: HW.muted),
+                            style: TextStyle(color: HW.muted),
                           ),
                         ],
                       ),
@@ -299,7 +299,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.bookmark_add_outlined,
                   color: HW.primary,
                   size: 22,
@@ -308,7 +308,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
                 Expanded(
                   child: Text(
                     t('bookmarkHint'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: HW.ink,
                       fontSize: 13.5,
                       height: 1.45,
@@ -398,10 +398,10 @@ class _QuranHomePageState extends State<QuranHomePage> {
               children: [
                 SwitchListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  secondary: const Icon(Icons.translate, color: HW.primary),
+                  secondary: Icon(Icons.translate, color: HW.primary),
                   title: Text(
                     t('translation'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: HW.ink,
                       fontWeight: FontWeight.w600,
                     ),
@@ -410,7 +410,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
                     store.translationOn
                         ? store.translationEditionName
                         : t('translationOff'),
-                    style: const TextStyle(color: HW.muted),
+                    style: TextStyle(color: HW.muted),
                   ),
                   value: store.translationOn,
                   activeThumbColor: HW.primary,
@@ -423,22 +423,22 @@ class _QuranHomePageState extends State<QuranHomePage> {
                 _rowDivider(),
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.language_outlined,
                     color: HW.primary,
                   ),
                   title: Text(
                     t('chooseTranslation'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: HW.ink,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   subtitle: Text(
                     store.translationEditionName,
-                    style: const TextStyle(color: HW.muted),
+                    style: TextStyle(color: HW.muted),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: HW.muted),
+                  trailing: Icon(Icons.chevron_right, color: HW.muted),
                   onTap: () async {
                     await Navigator.of(context).push(
                       MaterialPageRoute(
@@ -461,7 +461,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
   }
 
   Widget _rowDivider() {
-    return const Divider(
+    return Divider(
       color: HW.border,
       height: 1,
       indent: 72,
@@ -482,7 +482,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
         label,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
+        style: TextStyle(
           color: HW.ink,
           fontSize: 16,
           fontWeight: FontWeight.w600,
@@ -500,8 +500,8 @@ class _QuranHomePageState extends State<QuranHomePage> {
               ),
               child: Text(
                 badge,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: HW.onPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -509,7 +509,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
             ),
             const SizedBox(width: 6),
           ],
-          const Icon(Icons.chevron_right, color: HW.muted),
+          Icon(Icons.chevron_right, color: HW.muted),
         ],
       ),
       onTap: onTap,
@@ -522,12 +522,12 @@ class _QuranHomePageState extends State<QuranHomePage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: HW.surface,
-        title: Text(t('gotoPage'), style: const TextStyle(color: HW.ink)),
+        title: Text(t('gotoPage'), style: TextStyle(color: HW.ink)),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
           autofocus: true,
-          style: const TextStyle(color: HW.ink, fontSize: 20),
+          style: TextStyle(color: HW.ink, fontSize: 20),
           decoration: _searchDecoration(t('gotoPageHint'), icon: false),
           onSubmitted: (v) =>
               Navigator.of(dialogContext).pop(int.tryParse(v.trim())),
@@ -596,18 +596,18 @@ class JuzzIndexPage extends StatelessWidget {
               leading: _numberBadge('${j.number}'),
               title: Text(
                 '${t('juzz')} ${j.number}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: HW.ink,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               subtitle: Text(
                 '${s.englishName} • ${t('ayah')} ${j.startAyah}',
-                style: const TextStyle(color: HW.muted),
+                style: TextStyle(color: HW.muted),
               ),
               trailing: Text(
                 '${t('page')} ${j.startPage}',
-                style: const TextStyle(color: HW.muted),
+                style: TextStyle(color: HW.muted),
               ),
               onTap: () =>
                   _openMushaf(context, store, t, onChanged, j.startPage),
@@ -662,7 +662,7 @@ class _SurahIndexPageState extends State<SurahIndexPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
-              style: const TextStyle(color: HW.ink),
+              style: TextStyle(color: HW.ink),
               decoration: _searchDecoration(t('searchSurah')),
               onChanged: (v) => setState(() => _query = v),
             ),
@@ -684,7 +684,7 @@ class _SurahIndexPageState extends State<SurahIndexPage> {
                     leading: _numberBadge('${s.number}'),
                     title: Text(
                       s.englishName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: HW.ink,
                         fontWeight: FontWeight.w600,
                       ),
@@ -692,11 +692,11 @@ class _SurahIndexPageState extends State<SurahIndexPage> {
                     subtitle: Text(
                       '${surahInfo(s.number).urduName} • ${s.ayahCount} ${t('ayahs')} • '
                       '${s.revelation} • ${t('page')} ${s.startPage}',
-                      style: const TextStyle(color: HW.muted),
+                      style: TextStyle(color: HW.muted),
                     ),
                     trailing: Text(
                       s.arabicName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: HW.primary,
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
@@ -758,7 +758,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.bookmark_border,
                       color: HW.muted,
                       size: 52,
@@ -767,7 +767,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
                     Text(
                       t('noBookmarks'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: HW.muted, height: 1.5),
+                      style: TextStyle(color: HW.muted, height: 1.5),
                     ),
                   ],
                 ),
@@ -787,10 +787,10 @@ class _BookmarksPageState extends State<BookmarksPage> {
                   padding: EdgeInsets.zero,
                   radius: HW.radiusSmall,
                   child: ListTile(
-                    leading: const Icon(Icons.bookmark, color: HW.primary),
+                    leading: Icon(Icons.bookmark, color: HW.primary),
                     title: Text(
                       '${s.englishName} • ${t('ayah')} ${b.ayah}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: HW.ink,
                         fontWeight: FontWeight.w600,
                       ),
@@ -798,10 +798,10 @@ class _BookmarksPageState extends State<BookmarksPage> {
                     subtitle: Text(
                       '${s.arabicName} • ${t('page')} ${b.page} • '
                       '${t('juzz')} ${juzzForPage(b.page)}',
-                      style: const TextStyle(color: HW.muted),
+                      style: TextStyle(color: HW.muted),
                     ),
                     trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline, color: HW.muted),
+                      icon: Icon(Icons.delete_outline, color: HW.muted),
                       tooltip: t('delete'),
                       onPressed: () async {
                         await store.removeBookmark(b);
@@ -872,10 +872,10 @@ class _TranslationPickerPageState extends State<TranslationPickerPage> {
             padding: EdgeInsets.zero,
             child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-              secondary: const Icon(Icons.translate, color: HW.primary),
+              secondary: Icon(Icons.translate, color: HW.primary),
               title: Text(
                 t('translation'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: HW.ink,
                   fontWeight: FontWeight.w600,
                 ),
@@ -884,7 +884,7 @@ class _TranslationPickerPageState extends State<TranslationPickerPage> {
                 store.translationOn
                     ? store.translationEditionName
                     : t('translationOff'),
-                style: const TextStyle(color: HW.muted),
+                style: TextStyle(color: HW.muted),
               ),
               value: store.translationOn,
               activeThumbColor: HW.primary,
@@ -899,7 +899,7 @@ class _TranslationPickerPageState extends State<TranslationPickerPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: TextField(
-              style: const TextStyle(color: HW.ink),
+              style: TextStyle(color: HW.ink),
               decoration: _searchDecoration(t('searchTranslation')),
               onChanged: (v) => setState(() => _query = v.toLowerCase()),
             ),
@@ -937,7 +937,7 @@ class _TranslationPickerPageState extends State<TranslationPickerPage> {
                             padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
                             child: Text(
                               e.languageName.toUpperCase(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: HW.muted,
                                 fontSize: 12,
                                 letterSpacing: 1.2,
@@ -976,7 +976,7 @@ class _TranslationPickerPageState extends State<TranslationPickerPage> {
                             ),
                             subtitle: Text(
                               e.name,
-                              style: const TextStyle(color: HW.muted),
+                              style: TextStyle(color: HW.muted),
                             ),
                             onTap: () async {
                               store
@@ -1085,9 +1085,9 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
       secondary: Icon(icon, color: HW.primary),
       title: Text(
         title,
-        style: const TextStyle(color: HW.ink, fontWeight: FontWeight.w600),
+        style: TextStyle(color: HW.ink, fontWeight: FontWeight.w600),
       ),
-      subtitle: Text(subtitle, style: const TextStyle(color: HW.muted)),
+      subtitle: Text(subtitle, style: TextStyle(color: HW.muted)),
       value: value,
       activeThumbColor: HW.primary,
       activeTrackColor: HW.surfaceSoft,
@@ -1107,7 +1107,7 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 t('readingOptions'),
-                style: const TextStyle(
+                style: TextStyle(
                   color: HW.ink,
                   fontSize: 21,
                   fontWeight: FontWeight.bold,
@@ -1140,7 +1140,7 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
                   children: [
-                    const Icon(Icons.brightness_low, color: HW.muted, size: 20),
+                    Icon(Icons.brightness_low, color: HW.muted, size: 20),
                     Expanded(
                       child: Slider(
                         value: store.quranBrightness,
@@ -1156,7 +1156,7 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                         onChangeEnd: (_) => _save(),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.brightness_high,
                       color: HW.muted,
                       size: 20,
@@ -1211,7 +1211,7 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                   children: [
                     Text(
                       t('autoScrollSpeed'),
-                      style: const TextStyle(color: HW.muted),
+                      style: TextStyle(color: HW.muted),
                     ),
                     Expanded(
                       child: Slider(
@@ -1230,7 +1230,7 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                     ),
                     Text(
                       '${store.quranAutoScrollSpeed.round()}',
-                      style: const TextStyle(color: HW.ink),
+                      style: TextStyle(color: HW.ink),
                     ),
                   ],
                 ),
@@ -1390,7 +1390,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = store.quranDarkMode;
+    final dark = store.quranDarkMode || HW.dark;
     return Scaffold(
       backgroundColor: dark ? Colors.black : HW.background,
       appBar: AppBar(
@@ -1496,11 +1496,11 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
         if (snap.hasError || snap.data == null) {
           return _errorRetry(t, () {
             setState(() => _pageFutures.remove(page));
-          }, dark: store.quranDarkMode);
+          }, dark: store.quranDarkMode || HW.dark);
         }
         return _MushafPageView(
           data: snap.data!,
-          dark: store.quranDarkMode,
+          dark: store.quranDarkMode || HW.dark,
           t: t,
           isBookmarked: store.isBookmarked,
           onLongPressVerse: (surah, ayah) => _toggleBookmark(surah, ayah, page),
@@ -1510,7 +1510,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   }
 
   Widget _translationPanel() {
-    final dark = store.quranDarkMode;
+    final dark = store.quranDarkMode || HW.dark;
     final rtl = isRtlTranslationLanguage(
       store.translationEdition.split('.').first,
     );
@@ -1844,7 +1844,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = store.quranDarkMode;
+    final dark = store.quranDarkMode || HW.dark;
     final rtl = isRtlTranslationLanguage(
       store.translationEdition.split('.').first,
     );

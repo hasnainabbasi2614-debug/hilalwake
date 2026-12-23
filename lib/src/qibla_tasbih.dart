@@ -218,7 +218,7 @@ class _QiblaPageState extends State<QiblaPage> {
               '${city.label} • '
               '${_l(store, 'Kaaba is', 'Kaaba yahan se')} '
               '${distance.round()} km',
-              style: const TextStyle(color: HW.muted, fontSize: 13.5),
+              style: TextStyle(color: HW.muted, fontSize: 13.5),
             ),
             const SizedBox(height: 18),
             Center(child: _dial(needleDegrees, facing)),
@@ -232,8 +232,8 @@ class _QiblaPageState extends State<QiblaPage> {
                     '${bearing.round()}° — '
                     '${compassDirectionName(bearing, urdu: _urdu)}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: HW.primaryDark,
+                    style: TextStyle(
+                      color: HW.primary,
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                     ),
@@ -279,7 +279,7 @@ class _QiblaPageState extends State<QiblaPage> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.explore_off_outlined,
                       color: HW.accent,
                       size: 22,
@@ -313,7 +313,7 @@ class _QiblaPageState extends State<QiblaPage> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.warning_amber_outlined,
                         color: HW.accent,
                         size: 22,
@@ -577,7 +577,7 @@ class _TasbihPageState extends State<TasbihPage> {
                 'Har zikr par gol dairay ko dabayein. Ginti aaj ke '
                     'liye save rehti hai, kal nayi shuru hogi.',
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 color: HW.muted,
                 fontSize: 13.5,
                 height: 1.45,
@@ -599,9 +599,9 @@ class _TasbihPageState extends State<TasbihPage> {
                     selected: store.tasbihDhikr == id,
                     selectedColor: HW.primary,
                     backgroundColor: HW.surface,
-                    side: const BorderSide(color: HW.border),
+                    side: BorderSide(color: HW.border),
                     labelStyle: TextStyle(
-                      color: store.tasbihDhikr == id ? Colors.white : HW.ink,
+                      color: store.tasbihDhikr == id ? HW.onPrimary : HW.ink,
                       fontWeight: FontWeight.w700,
                     ),
                     onSelected: (_) async {
@@ -617,8 +617,8 @@ class _TasbihPageState extends State<TasbihPage> {
               child: Text(
                 tasbihDhikrLabels[store.tasbihDhikr]!.$1,
                 textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                  color: HW.primaryDark,
+                style: TextStyle(
+                  color: HW.primary,
                   fontSize: 30,
                   fontWeight: FontWeight.w700,
                   height: 1.4,
@@ -648,8 +648,8 @@ class _TasbihPageState extends State<TasbihPage> {
                             child: CircularProgressIndicator(
                               value: progress,
                               strokeWidth: 7,
-                              color: Colors.white,
-                              backgroundColor: Colors.white.withValues(
+                              color: HW.onPrimary,
+                              backgroundColor: HW.onPrimary.withValues(
                                 alpha: 0.25,
                               ),
                             ),
@@ -659,8 +659,8 @@ class _TasbihPageState extends State<TasbihPage> {
                             children: [
                               Text(
                                 '${store.tasbihCount}',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: HW.onPrimary,
                                   fontSize: 64,
                                   fontWeight: FontWeight.w800,
                                   height: 1.05,
@@ -669,8 +669,8 @@ class _TasbihPageState extends State<TasbihPage> {
                               ),
                               Text(
                                 '/ ${store.tasbihTarget}',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: HW.onPrimary,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -697,7 +697,7 @@ class _TasbihPageState extends State<TasbihPage> {
                     '${_l(store, 'All dhikr', 'Kul zikr')}: '
                     '${store.tasbihTodayGrandTotal}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: HW.ink,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -706,7 +706,7 @@ class _TasbihPageState extends State<TasbihPage> {
                   const SizedBox(height: 14),
                   Text(
                     _l(store, 'Round target', 'Ek round ki ginti'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: HW.muted,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -723,10 +723,10 @@ class _TasbihPageState extends State<TasbihPage> {
                           selected: store.tasbihTarget == target,
                           selectedColor: HW.primary,
                           backgroundColor: HW.surface,
-                          side: const BorderSide(color: HW.border),
+                          side: BorderSide(color: HW.border),
                           labelStyle: TextStyle(
                             color: store.tasbihTarget == target
-                                ? Colors.white
+                                ? HW.onPrimary
                                 : HW.ink,
                             fontWeight: FontWeight.w700,
                           ),

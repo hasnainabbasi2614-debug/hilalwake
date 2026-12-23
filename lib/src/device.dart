@@ -80,6 +80,20 @@ class DeviceService {
     }
   }
 
+  /// Open the phone's exact-alarm permission page for HilalWake
+  /// (Android 12+ "Alarms & reminders"), falling back to the app's
+  /// system settings page. Native fallback for when the
+  /// notifications plugin cannot open that page. False when no
+  /// settings page could be opened at all.
+  Future<bool> openExactAlarmSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openExactAlarmSettings') ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Compass heading in degrees (0 = north, clockwise), from the
   /// phone's rotation-vector / accelerometer+magnetometer sensors,
   /// with the sensor accuracy (Android SensorManager status:

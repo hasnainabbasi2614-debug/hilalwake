@@ -92,6 +92,8 @@ class MainActivity : FlutterActivity() {
                     "isIgnoringBatteryOptimizations" ->
                         result.success(isIgnoringBatteryOptimizations())
                     "openBatterySettings" -> result.success(openBatterySettings())
+                    "openExactAlarmSettings" ->
+                        result.success(openExactAlarmSettings())
                     else -> result.notImplemented()
                 }
             }
@@ -118,6 +120,39 @@ class MainActivity : FlutterActivity() {
     private fun openBatterySettings(): Boolean {
         val intents = listOf(
             Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:$packageName")
+            )
+        )
+        for (intent in intents) {
+            try {
+                startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                // agli koshish
+            }
+        }
+        return false
+    }
+
+    /// Exact-alarm ijazat ki system setting kholo (Android 12+
+    /// "Alarms & reminders"), taake azan bilkul waqt par baje.
+    /// Pehle seedhi exact-alarm page is app ke liye, na khule to
+    /// app ki apni settings page. Notifications plugin ka intent
+    /// kuch phones par fail ho jata hai, ye us ka native fallback
+    /// hai — fail ho to false, UI user ko saaf bata degi.
+    private fun openExactAlarmSettings(): Boolean {
+        val intents = mutableListOf<Intent>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            intents.add(
+                Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:$packageName")
+                )
+            )
+        }
+        intents.add(
             Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:$packageName")

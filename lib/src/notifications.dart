@@ -1,6 +1,8 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'device.dart';
+import 'ibadat_logic.dart';
 import 'nafl_logic.dart';
 import 'prayer_logic.dart';
 import 'store.dart';
@@ -25,7 +27,7 @@ const alarmScheduleHorizonDays = 30;
 const alarmRefreshReminderDayOffset = alarmScheduleHorizonDays - 5;
 
 /// Hard cap on scheduled notifications; nearest alarms win if hit.
-const alarmMaxScheduledNotifications = 400;
+const alarmMaxScheduledNotifications = 480;
 
 /// Notification ids are deterministic: base + dayOffset * 16 + slot,
 /// so re-scheduling can never create duplicates with drifting ids.
@@ -44,6 +46,11 @@ enum AlarmSlot {
   naflSehri(7),
   naflNightBefore(8),
   laylatulQadr(9),
+  ibadatWakeRepeat1(10),
+  quranRevision(11),
+  qazaReminder(12),
+  ibadatWakeRepeat2(13),
+  ibadatWakeRepeat3(14),
   refreshReminder(15);
 
   const AlarmSlot(this.slotIndex);
@@ -65,7 +72,7 @@ AlarmSlot? alarmSlotForPrayer(String prayer) => switch (prayer) {
 /// Worst-case number of notifications for a horizon (10/day + reminder).
 int estimateMaxAlarmNotifications([
   int horizonDays = alarmScheduleHorizonDays,
-]) => horizonDays * 10 + 1;
+]) => horizonDays * 15 + 1;
 
 /// Instant until which alarms are covered when scheduled at [nowUtc].
 DateTime alarmHorizonEnd(
@@ -122,6 +129,28 @@ bool shouldShowExactAlarmBanner({
   return now.difference(dismissedAt) >= exactAlarmBannerDismissCooldown;
 }
 
+/// What happened when the user tapped "Alarm permission" — the UI
+/// shows a clear message for every outcome, so the button never
+/// looks dead (pehle ijazat mili hui honay par Android koi page
+/// nahi kholta tha aur tap par kuch hota hi nahi lagta tha).
+enum ExactAlarmRequestOutcome {
+  /// Permission was already granted; no settings page opens.
+  alreadyGranted,
+
+  /// Settings page opened and the user granted the permission.
+  granted,
+
+  /// Settings page opened but permission is still not granted.
+  notGranted,
+
+  /// Settings page opened via the native fallback; the result is
+  /// only known when the user returns to the app (resume check).
+  openedSettings,
+
+  /// No settings page could be opened on this phone at all.
+  failed,
+}
+
 /// Azan alarms as local notifications with the recorded azan sound.
 ///
 /// Sound: "Beautiful adhan" by Adam-synagda, CC0 1.0 public domain
@@ -134,6 +163,7 @@ bool shouldShowExactAlarmBanner({
 /// available).
 class NotificationService {
   final _plugin = FlutterLocalNotificationsPlugin();
+  final _device = DeviceService();
   bool _ready = false;
 
   /// Called when the user taps any HilalWake notification (app already
@@ -226,13 +256,43 @@ class NotificationService {
     );
   }
 
-  /// Settings-only: opens the system exact-alarm permission page so azan
-  /// alarms ring exactly on time. Never called during onboarding.
-  Future<void> requestExactAlarmPermission() async {
+  /// Settings/Home-banner only: opens the system exact-alarm
+  /// permission page so azan alarms ring exactly on time. Never
+  /// called during onboarding.
+  ///
+  /// Returns what actually happened so the UI can always answer
+  /// the tap: permission pehle se mili ho to Android koi page
+  /// nahi kholta ([ExactAlarmRequestOutcome.alreadyGranted] —
+  /// pehle yehi chup chaap wapas aa jata tha aur button mara hua
+  /// lagta tha); plugin ka intent kuch phones par fail ho jaye to
+  /// native Android intent fallback chalta hai; woh bhi na khule
+  /// to [ExactAlarmRequestOutcome.failed], kabhi khamoshi nahi.
+  Future<ExactAlarmRequestOutcome> requestExactAlarmPermission() async {
     await init();
+    if (await hasExactAlarmPermission()) {
+      return ExactAlarmRequestOutcome.alreadyGranted;
+    }
     try {
-      await _android?.requestExactAlarmsPermission();
-    } catch (_) {}
+      // Plugin ka future tab complete hota hai jab user setting
+      // page se wapas aata hai, is liye natija yahin pakka hai.
+      final granted = await _android?.requestExactAlarmsPermission();
+      if (granted == null) {
+        // Plugin ne koi jawab nahi diya: native fallback par jao.
+        throw StateError('exact alarm plugin returned null');
+      }
+      if (granted || await hasExactAlarmPermission()) {
+        return ExactAlarmRequestOutcome.granted;
+      }
+      return ExactAlarmRequestOutcome.notGranted;
+    } catch (_) {
+      // Plugin intent fail (kuch phones / pehle se request chal
+      // rahi hai): native fallback se wahi page kholo. Ye foran
+      // wapas aata hai, ijazat ka natija resume par maloom hoga.
+      final opened = await _device.openExactAlarmSettings();
+      return opened
+          ? ExactAlarmRequestOutcome.openedSettings
+          : ExactAlarmRequestOutcome.failed;
+    }
   }
 
   /// Schedule the next [alarmScheduleHorizonDays] days: azan alarm for
@@ -246,13 +306,52 @@ class NotificationService {
   /// Returns how many notifications were scheduled. Also records the
   /// horizon in the store ([AppStore.alarmScheduledUntilMillis]) so
   /// resume/tap refresh checks can use [alarmScheduleNeedsRefresh].
+  /// Settings fingerprint for [scheduleAll]: everything that changes
+  /// which alarms exist or when they ring, plus the local date (so
+  /// the 30-day horizon rolls forward once a day, not every open).
+  String alarmScheduleFingerprint(AppStore store, bool exact) {
+    final city = store.city;
+    final local = tz.TZDateTime.now(tz.getLocation(city.timeZone));
+    return [
+      '${local.year}-${local.month}-${local.day}',
+      city.id, city.timeZone, city.latitude, city.longitude,
+      store.method, store.madhab, store.language, store.ramadanMode,
+      store.hijriAdjustmentDays, store.notifications, store.azanEnabled,
+      (store.azanOffPrayers.toList()..sort()).join(','),
+      store.prayerAdjustments.toString(),
+      store.sehriWakeEnabled, store.sehriWakeMinutes,
+      store.iftarAzanEnabled, store.taraweehEnabled,
+      store.taraweehDelayMinutes, store.laylatulQadrReminder,
+      store.premiumUnlocked,
+      (store.naflReminderTypes.toList()..sort()).join(','),
+      store.ibadatWakeEnabled, store.ibadatWakeRepeatMinutes,
+      store.ibadatAwakeDateKey, store.qazaReminder,
+      store.qazaNamazTotal > 0 || store.qazaRozay > 0,
+      store.quranRevisionReminder, exact,
+    ].join('|');
+  }
+
   Future<int> scheduleAll(AppStore store) async {
     await init();
-    await _plugin.cancelAll();
     final now = DateTime.now().toUtc();
+    final exactEarly = await hasExactAlarmPermission();
+    final fingerprint = alarmScheduleFingerprint(store, exactEarly);
+    // Kuch badla nahi aur horizon abhi door hai: ~450 alarm dobara
+    // schedule karna hi app khulte hi susti ki bari wajah tha.
+    // Reboot ke baad plugin ka boot receiver alarm wapas laga deta
+    // hai, is liye ye skip mehfooz hai.
+    if (store.notifications &&
+        fingerprint == store.alarmScheduleKey &&
+        store.alarmScheduledUntilMillis >
+            now.millisecondsSinceEpoch +
+                const Duration(days: 20).inMilliseconds) {
+      return 0;
+    }
+    await _plugin.cancelAll();
     if (!store.notifications) {
       store.lastAlarmScheduledAtMillis = now.millisecondsSinceEpoch;
       store.alarmScheduledUntilMillis = 0;
+      store.alarmScheduleKey = fingerprint;
       await store.save();
       return 0;
     }
@@ -413,6 +512,79 @@ class NotificationService {
         );
       }
 
+      // Ibadat Coach (PREMIUM): Fajr/Sehri "Main uth gaya" repeat
+      // alarm — zyada se zyada 3 martaba. User app mein "Main uth
+      // gaya" dabaye to us din ke baqi repeat reschedule par band
+      // ho jate hain (ibadatAwakeDateKey). App na khule to 3
+      // martaba ke baad khud band — tang nahi karta.
+      if (store.premiumUnlocked && store.ibadatWakeEnabled) {
+        final awakeKey = ibadatDateKey(
+          DateTime(localDay.year, localDay.month, localDay.day),
+        );
+        if (store.ibadatAwakeDateKey != awakeKey) {
+          final base = ramadan && store.sehriWakeEnabled
+              ? dayPrayers.sehriWakeAlarmAt(
+                  clampSehriWakeMinutes(store.sehriWakeMinutes),
+                )
+              : dayPrayers.fajr;
+          final repeatSlots = [
+            AlarmSlot.ibadatWakeRepeat1,
+            AlarmSlot.ibadatWakeRepeat2,
+            AlarmSlot.ibadatWakeRepeat3,
+          ];
+          for (var i = 0; i < repeatSlots.length; i++) {
+            schedule(
+              day,
+              repeatSlots[i],
+              base.add(
+                Duration(minutes: store.ibadatWakeRepeatMinutes * (i + 1)),
+              ),
+              urdu ? 'Main uth gaya?' : 'Are you awake?',
+              urdu
+                  ? 'Uth gaye hain to HilalWake khol kar "Main uth gaya" '
+                        'dabayein, baqi alarm band ho jayenge.'
+                  : 'Open HilalWake and tap "I am awake" to stop the '
+                        'remaining reminders.',
+            );
+          }
+        }
+      }
+
+      // Ibadat Coach (PREMIUM): rozana qaza yaad-dehani Isha ke
+      // baad, sirf jab kuch qaza baqi ho.
+      if (store.premiumUnlocked &&
+          store.qazaReminder &&
+          (store.qazaNamazTotal > 0 || store.qazaRozay > 0)) {
+        schedule(
+          day,
+          AlarmSlot.qazaReminder,
+          dayPrayers.times['Isha']!.add(const Duration(minutes: 30)),
+          urdu ? 'Qaza ki yaad-dehani' : 'Qaza reminder',
+          urdu
+              ? 'Aaj ki qaza namaz parh li? Ibadat Coach mein ginti '
+                    'kam kar dein.'
+              : 'Did you pray today\'s qaza? Update your count in '
+                    'Ibadat Coach.',
+          reminder: true,
+        );
+      }
+
+      // Ibadat Coach (PREMIUM): Quran dohrane ki rozana yaad-dehani
+      // Maghrib ke baad.
+      if (store.premiumUnlocked && store.quranRevisionReminder) {
+        schedule(
+          day,
+          AlarmSlot.quranRevision,
+          dayPrayers.maghrib.add(const Duration(minutes: 45)),
+          urdu ? 'Quran dohrane ka waqt' : 'Time to revise Quran',
+          urdu
+              ? 'Jo parha tha, usay dohra lein — Khatm planner aap ke '
+                    'sath hai.'
+              : 'Revise what you read — your Khatm planner is with you.',
+          reminder: true,
+        );
+      }
+
       // Refresh reminder: only fires if the app stays unopened until
       // 5 days before the horizon ends; opening the app re-schedules
       // everything and pushes this another month out.
@@ -442,11 +614,15 @@ class NotificationService {
     for (var i = 0; i < jobs.length; i += batchSize) {
       final end = i + batchSize > jobs.length ? jobs.length : i + batchSize;
       await Future.wait([for (var j = i; j < end; j++) jobs[j]()]);
+      // Har batch ke baad UI ko saans: scheduling background mein
+      // chalti rahe, screen jam na ho.
+      await Future<void>.delayed(const Duration(milliseconds: 16));
     }
 
     store.lastAlarmScheduledAtMillis = now.millisecondsSinceEpoch;
     store.alarmScheduledUntilMillis = alarmHorizonEnd(now)
         .millisecondsSinceEpoch;
+    store.alarmScheduleKey = fingerprint;
     await store.save();
     return jobs.length;
   }
