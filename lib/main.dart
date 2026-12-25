@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
+// latest_10y: poori tareekh walay latest (1.1 MB) ke bajaye
+// aglay 10 saal ka data (0.3 MB) — startup par parse tez hota hai,
+// namaz/azan ke liye yehi kaafi hai.
+import 'package:timezone/data/latest_10y.dart' as tzdata;
 
 import 'src/app.dart';
 import 'src/design.dart';
@@ -39,15 +42,11 @@ class _BootAppState extends State<_BootApp> {
     await store.load();
     if (!mounted) return;
     setState(() => _store = store);
-    // Notification init + alarm scheduling after the UI is up.
-    unawaited(
-      Future<void>.delayed(const Duration(milliseconds: 2000), () async {
-        await _notifications.init();
-        if (store.onboarded) {
-          await _notifications.scheduleAll(store);
-        }
-      }),
-    );
+    // Sirf notification init yahan: alarm scheduling app khud
+    // pehli screen ke baad aik hi dafa karti hai. Pehle yahan bhi
+    // scheduleAll chalta tha aur app mein bhi — dono aik sath
+    // ~270 alarm do dafa lagate thay, yehi susti ki bari wajah thi.
+    unawaited(_notifications.init());
   }
 
   @override

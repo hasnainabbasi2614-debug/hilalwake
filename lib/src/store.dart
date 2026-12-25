@@ -101,7 +101,7 @@ class AppStore {
   int alarmScheduledUntilMillis = 0;
 
   /// Fingerprint of the settings the current alarms were scheduled
-  /// with (plus the local date). Same fingerprint = alarms already
+  /// with (tareekh shamil nahi). Same fingerprint = alarms already
   /// correct, so opening the app does not re-schedule ~450 alarms
   /// and freeze the first seconds (the "10 second" startup complaint).
   String alarmScheduleKey = '';
@@ -314,6 +314,10 @@ class AppStore {
   bool quranAutoScroll = false;
   double quranAutoScrollSpeed = 2; // 1 (slow) - 5 (fast)
 
+  /// Surah view mein harf ka size: 0.85 (chhota) - 1.5 (bara).
+  /// Mushaf page par pinch zoom hai, ye surah view ke liye hai.
+  double quranFontScale = 1;
+
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
     onboarded = _prefs.getBool('onboarded') ?? false;
@@ -426,6 +430,7 @@ class AppStore {
     quranVerticalScroll = _prefs.getBool('quranVerticalScroll') ?? false;
     quranAutoScroll = _prefs.getBool('quranAutoScroll') ?? false;
     quranAutoScrollSpeed = _prefs.getDouble('quranAutoScrollSpeed') ?? 2;
+    quranFontScale = (_prefs.getDouble('quranFontScale') ?? 1).clamp(0.85, 1.5);
 
     widgetInviteDismissed = _prefs.getBool('widgetInviteDismissed') ?? false;
     exactAlarmBannerDismissedAtMillis =
@@ -538,6 +543,7 @@ class AppStore {
       _prefs.setBool('quranVerticalScroll', quranVerticalScroll),
       _prefs.setBool('quranAutoScroll', quranAutoScroll),
       _prefs.setDouble('quranAutoScrollSpeed', quranAutoScrollSpeed),
+      _prefs.setDouble('quranFontScale', quranFontScale),
       _prefs.setBool('widgetInviteDismissed', widgetInviteDismissed),
       _prefs.setInt(
         'exactAlarmBannerDismissedAtMillis',

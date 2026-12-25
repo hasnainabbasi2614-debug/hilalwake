@@ -120,6 +120,8 @@ const _strings = <String, Map<String, String>>{
     'autoScroll': 'Auto Scrolling',
     'autoScrollSub': 'Pages move on their own; touch to pause',
     'autoScrollSpeed': 'Speed',
+    'fontSize': 'Text size',
+    'fontSizeSub': 'Make surah view text bigger or smaller',
     'azanAlarms': 'Azan alarms',
     'azanMaster': 'Azan at prayer times',
     'azanMasterSub': 'Recorded azan rings at each prayer you switch on',
@@ -520,6 +522,8 @@ const _strings = <String, Map<String, String>>{
     'autoScroll': 'Auto Scrolling',
     'autoScrollSub': 'Pages khud chalein; chhoone par ruk jayein',
     'autoScrollSpeed': 'Raftaar',
+    'fontSize': 'Harf ka size',
+    'fontSizeSub': 'Surah view ke harf baray/chhotay karein',
     'azanAlarms': 'Azan alarms',
     'azanMaster': 'Namaz ke waqt Azan',
     'azanMasterSub': 'Jo namaz on hai, us ke waqt asal Azan bajegi',
@@ -930,7 +934,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
     // horizon (and the home-screen widget) without a full restart.
     widget.notifications.onNotificationTap = (payload) {
       if (!store.onboarded) return;
-      unawaited(_refreshAlarms());
+      unawaited(_refreshAlarms(saveSettings: false));
       // Premium naam wala alarm: tap par awaz wali screen khule,
       // naam baar baar bole jab tak "Main uth gaya" na dabaye.
       // 5-minute check: confirm wali screen.
@@ -974,7 +978,12 @@ class _HilalWakeAppState extends State<HilalWakeApp>
       // Keep alarms + home-screen widget fresh on every app open.
       // Deferred: UI renders first, alarm/widget refresh runs after.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        Future<void>.delayed(const Duration(milliseconds: 800), _refreshAlarms);
+        // Pehli screen ke baad, aur startup par settings save
+        // nahi hoti (60 keys likhna hi susti thi).
+        Future<void>.delayed(
+          const Duration(milliseconds: 800),
+          () => _refreshAlarms(saveSettings: false),
+        );
       });
     }
   }
@@ -995,7 +1004,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
           scheduledUntilMillis: store.alarmScheduledUntilMillis,
           now: DateTime.now(),
         )) {
-      unawaited(_refreshAlarms());
+      unawaited(_refreshAlarms(saveSettings: false));
     }
   }
 
@@ -1015,19 +1024,24 @@ class _HilalWakeAppState extends State<HilalWakeApp>
     await _refreshAlarms();
   }
 
-  Future<void> _refreshAlarms() async {
-    await store.save();
+  Future<void> _refreshAlarms({bool saveSettings = true}) async {
+    // Settings tabdeeli par save lazmi hai; startup/resume/tap par
+    // kuch badla hi nahi hota, wahan 60 keys likhna khaali susti hai.
+    if (saveSettings) await store.save();
     // Widget pehle, foran: sheher/waqt/tareekh badalte hi home
     // screen par naya data dikhe, 30 din ke alarm schedule honay ka
     // intezaar na karna pare.
     await _updateWidget();
+    var scheduled = 0;
     try {
-      await widget.notifications.scheduleAll(store);
+      scheduled = await widget.notifications.scheduleAll(store);
     } catch (_) {
       // Alarm scheduling fail ho jaye to bhi UI band na ho; agli
       // app open/resume par dobara koshish hogi.
     }
-    if (mounted) setState(() {});
+    // Kuch schedule hi nahi hua (fingerprint waisa hi tha) to
+    // poori screen dobara banane ki bhi zaroorat nahi.
+    if (mounted && scheduled > 0) setState(() {});
   }
 
   /// Push today's dates/times to the Android home-screen widget.

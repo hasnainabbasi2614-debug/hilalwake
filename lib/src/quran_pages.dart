@@ -1170,6 +1170,56 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                 await _save();
               },
             ),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              leading: Icon(Icons.format_size, color: HW.primary),
+              title: Text(
+                t('fontSize'),
+                style: TextStyle(color: HW.ink, fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                t('fontSizeSub'),
+                style: TextStyle(color: HW.muted),
+              ),
+              trailing: Text(
+                '${(store.quranFontScale * 100).round()}%',
+                style: TextStyle(color: HW.ink, fontWeight: FontWeight.w700),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                children: [
+                  Text(
+                    'A',
+                    style: TextStyle(color: HW.muted, fontSize: 14),
+                  ),
+                  Expanded(
+                    child: Slider(
+                      value: store.quranFontScale,
+                      min: 0.85,
+                      max: 1.5,
+                      divisions: 13,
+                      activeColor: HW.primary,
+                      inactiveColor: HW.border,
+                      onChanged: (v) {
+                        store.quranFontScale = v;
+                        setState(() {});
+                      },
+                      onChangeEnd: (_) => _save(),
+                    ),
+                  ),
+                  Text(
+                    'A',
+                    style: TextStyle(
+                      color: HW.muted,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             _switch(
               icon: Icons.play_circle_outline,
               title: t('autoScroll'),
@@ -1251,6 +1301,10 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   bool _autoPaused = false;
   bool _verticalJumped = false;
 
+  /// Maujooda page zoom mein hai: page swipe band, ghaseetna
+  /// (pan) sirf zoom ke andar hoga.
+  bool _pageZoomed = false;
+
   AppStore get store => widget.store;
   Translate get t => widget.t;
   QuranApi get _api => QuranApi(store);
@@ -1328,7 +1382,10 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
 
   void _onPageChanged(int page) {
     if (page == _page) return;
-    setState(() => _page = page);
+    setState(() {
+      _page = page;
+      _pageZoomed = false; // naya page hamesha normal size par
+    });
     if (store.quranVibration) HapticFeedback.lightImpact();
     store.rememberLastRead(page, surahForPage(page).number);
   }
@@ -1440,6 +1497,9 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     return PageView.builder(
       controller: _pageController,
       reverse: true,
+      physics: _pageZoomed
+          ? const NeverScrollableScrollPhysics()
+          : const PageScrollPhysics(),
       itemCount: totalMushafPages,
       onPageChanged: (i) => _onPageChanged(i + 1),
       itemBuilder: (context, i) => _pageCard(i + 1),
@@ -1460,6 +1520,9 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
         }
         return ListView.builder(
           controller: _scrollController,
+          physics: _pageZoomed
+              ? const NeverScrollableScrollPhysics()
+              : const AlwaysScrollableScrollPhysics(),
           itemExtent: extent,
           itemCount: totalMushafPages,
           itemBuilder: (context, i) => _pageCard(i + 1),
@@ -1480,13 +1543,24 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
             setState(() => _pageFutures.remove(page));
           }, dark: store.quranDarkMode || HW.dark);
         }
-        return _MushafPageView(
-          data: snap.data!,
-          marks: _marks,
+        return _ZoomableMushafPage(
+          key: ValueKey('zoom-$page'),
+          isCurrent: page == _page,
           dark: store.quranDarkMode || HW.dark,
-          t: t,
-          isBookmarked: store.isBookmarked,
-          onLongPressVerse: (surah, ayah) => _toggleBookmark(surah, ayah, page),
+          onZoomChanged: (zoomed) {
+            if (page == _page && zoomed != _pageZoomed && mounted) {
+              setState(() => _pageZoomed = zoomed);
+            }
+          },
+          child: _MushafPageView(
+            data: snap.data!,
+            marks: _marks,
+            dark: store.quranDarkMode || HW.dark,
+            t: t,
+            isBookmarked: store.isBookmarked,
+            onLongPressVerse: (surah, ayah) =>
+                _toggleBookmark(surah, ayah, page),
+          ),
         );
       },
     );
@@ -1570,6 +1644,122 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Mushaf page par pinch-to-zoom + double-tap zoom + pan.
+///
+/// Do ungliyon se page bara/chhota hota hai, double-tap se zoom
+/// in/out, zoom ki haalat mein ungli se page ghaseet sakte hain,
+/// aur zoom mein reset button aa jata hai. Page badalte hi zoom
+/// khud normal ho jata hai ([isCurrent] false honay par).
+class _ZoomableMushafPage extends StatefulWidget {
+  const _ZoomableMushafPage({
+    super.key,
+    required this.child,
+    required this.isCurrent,
+    required this.dark,
+    required this.onZoomChanged,
+  });
+  final Widget child;
+  final bool isCurrent;
+  final bool dark;
+  final ValueChanged<bool> onZoomChanged;
+
+  @override
+  State<_ZoomableMushafPage> createState() => _ZoomableMushafPageState();
+}
+
+class _ZoomableMushafPageState extends State<_ZoomableMushafPage> {
+  final _controller = TransformationController();
+  Offset _doubleTapPos = Offset.zero;
+  bool _zoomed = false;
+
+  double get _scale => _controller.value.getMaxScaleOnAxis();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onTransform);
+  }
+
+  @override
+  void didUpdateWidget(_ZoomableMushafPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.isCurrent && _zoomed) _reset();
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onTransform);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onTransform() {
+    final zoomed = _scale > 1.02;
+    if (zoomed != _zoomed) {
+      setState(() => _zoomed = zoomed);
+      widget.onZoomChanged(zoomed);
+    }
+  }
+
+  void _reset() {
+    _controller.value = Matrix4.identity();
+  }
+
+  void _doubleTap() {
+    if (_scale > 1.02) {
+      _reset();
+      return;
+    }
+    // Double-tap wali jagah ko center mein rakh kar 2.5x zoom.
+    const target = 2.5;
+    final x = -_doubleTapPos.dx * (target - 1);
+    final y = -_doubleTapPos.dy * (target - 1);
+    _controller.value = Matrix4.identity()
+      ..translateByDouble(x, y, 0, 1)
+      ..scaleByDouble(target, target, target, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        GestureDetector(
+          onDoubleTapDown: (d) => _doubleTapPos = d.localPosition,
+          onDoubleTap: _doubleTap,
+          child: InteractiveViewer(
+            transformationController: _controller,
+            minScale: 1,
+            maxScale: 4,
+            // Normal size par pan band: page swipe chale. Zoom
+            // hotay hi pan khul jata hai (parent swipe band kar
+            // deta hai onZoomChanged se).
+            panEnabled: _zoomed,
+            child: widget.child,
+          ),
+        ),
+        if (_zoomed)
+          Positioned(
+            right: 18,
+            bottom: 18,
+            child: Material(
+              color: widget.dark ? _darkSurface : HW.surface,
+              shape: const CircleBorder(),
+              elevation: 3,
+              child: IconButton(
+                icon: Icon(
+                  Icons.zoom_out_map,
+                  color: widget.dark ? _darkAccent : HW.primary,
+                ),
+                tooltip: 'Zoom reset',
+                onPressed: _reset,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -2097,7 +2287,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                                 textDirection: ui.TextDirection.rtl,
                                 style: TextStyle(
                                   color: dark ? _darkText : HW.ink,
-                                  fontSize: 29,
+                                  fontSize: 29 * store.quranFontScale,
                                   fontWeight: FontWeight.w600,
                                   height: 2.0,
                                 ),
@@ -2115,7 +2305,8 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                                       : ui.TextDirection.ltr,
                                   style: TextStyle(
                                     color: dark ? _darkMuted : HW.ink,
-                                    fontSize: rtl ? 19 : 16,
+                                    fontSize:
+                                        (rtl ? 19 : 16) * store.quranFontScale,
                                     height: rtl ? 1.8 : 1.55,
                                   ),
                                 ),

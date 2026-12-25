@@ -208,15 +208,21 @@ class NotificationService {
     ),
   );
 
-  Future<void> init() async {
-    if (_ready) return;
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-    await _plugin.initialize(
-      settings: const InitializationSettings(android: android),
-      onDidReceiveNotificationResponse: (response) =>
-          onNotificationTap?.call(response.payload),
-    );
-    _ready = true;
+  Future<void>? _initFuture;
+
+  Future<void> init() {
+    if (_ready) return Future<void>.value();
+    // Aik hi init: startup, alarm status aur scheduling aik sath
+    // maang lein to plugin do dafa initialize na ho.
+    return _initFuture ??= () async {
+      const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+      await _plugin.initialize(
+        settings: const InitializationSettings(android: android),
+        onDidReceiveNotificationResponse: (response) =>
+            onNotificationTap?.call(response.payload),
+      );
+      _ready = true;
+    }();
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
@@ -313,13 +319,16 @@ class NotificationService {
   /// horizon in the store ([AppStore.alarmScheduledUntilMillis]) so
   /// resume/tap refresh checks can use [alarmScheduleNeedsRefresh].
   /// Settings fingerprint for [scheduleAll]: everything that changes
-  /// which alarms exist or when they ring, plus the local date (so
-  /// the 30-day horizon rolls forward once a day, not every open).
+  /// which alarms exist or when they ring.
+  ///
+  /// Tareekh jaan boojh kar NAHI hai: pehle tareekh shamil thi, is
+  /// liye har naye din pehli app-open par fingerprint badal jata aur
+  /// ~270 alarm dobara schedule hote thay — app sust khulti thi.
+  /// Horizon ka khayal [scheduleAll] ka 20-din wala check rakhta
+  /// hai: jab 20 din se kam reh jayen tab dobara schedule hota hai.
   String alarmScheduleFingerprint(AppStore store, bool exact) {
     final city = store.city;
-    final local = tz.TZDateTime.now(tz.getLocation(city.timeZone));
     return [
-      '${local.year}-${local.month}-${local.day}',
       city.id, city.timeZone, city.latitude, city.longitude,
       store.method, store.madhab, store.language, store.ramadanMode,
       store.hijriAdjustmentDays, store.notifications, store.azanEnabled,
@@ -335,7 +344,21 @@ class NotificationService {
     ].join('|');
   }
 
-  Future<int> scheduleAll(AppStore store) async {
+  Future<int>? _scheduling;
+
+  /// Aik waqt mein sirf aik scheduling: doosri call pehli ke
+  /// natijay ka intezaar karti hai, ~270 alarm do dafa nahi lagte.
+  Future<int> scheduleAll(AppStore store) {
+    final running = _scheduling;
+    if (running != null) return running;
+    final future = _scheduleAll(store);
+    _scheduling = future;
+    return future.whenComplete(() {
+      if (identical(_scheduling, future)) _scheduling = null;
+    });
+  }
+
+  Future<int> _scheduleAll(AppStore store) async {
     await init();
     final now = DateTime.now().toUtc();
     final exactEarly = await hasExactAlarmPermission();
@@ -535,13 +558,13 @@ class NotificationService {
       }
     }
 
-    const batchSize = 40;
+    // Chhote batch + zyada saans: har zonedSchedule Android par
+    // mehnga kaam hai; 40 aik sath bhejne se screen atakti thi.
+    const batchSize = 16;
     for (var i = 0; i < jobs.length; i += batchSize) {
       final end = i + batchSize > jobs.length ? jobs.length : i + batchSize;
       await Future.wait([for (var j = i; j < end; j++) jobs[j]()]);
-      // Har batch ke baad UI ko saans: scheduling background mein
-      // chalti rahe, screen jam na ho.
-      await Future<void>.delayed(const Duration(milliseconds: 16));
+      await Future<void>.delayed(const Duration(milliseconds: 32));
     }
 
     store.lastAlarmScheduledAtMillis = now.millisecondsSinceEpoch;
