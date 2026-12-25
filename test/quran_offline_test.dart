@@ -116,6 +116,30 @@ void main() {
       expect(last.surahsStarting, [112, 113, 114]);
     });
 
+    // Regression guard for the 2026-12-25 full-text audit (bundle
+    // compared ayah-by-ayah with AlQuran Cloud, Tanzil Uthmani and
+    // Quran.com): known upstream typos must stay corrected in the
+    // shipped bundle. See CORRECTIONS in tool/build_quran_bundle.py.
+    test('known source typos stay corrected, no BOM anywhere', () {
+      final arabic = BundledQuran.parseArabicJson(readBundle('arabic.json.gz'));
+      for (final surah in arabic) {
+        for (final ayah in surah) {
+          expect(ayah.text.contains('\uFEFF'), isFalse);
+        }
+      }
+      expect(arabic[0][0].text.startsWith('بِسْمِ'), isTrue); // 1:1
+      expect(arabic[94][0].text.startsWith('بِسْمِ'), isTrue); // 95:1
+      expect(arabic[96][0].text.startsWith('بِسْمِ'), isTrue); // 97:1
+      expect(arabic[11][38].text.contains('يَٰصَٰحِبَىِ'), isTrue); // 12:39
+      expect(arabic[11][38].text.contains('يَٰصَىٰحِبَىِ'), isFalse);
+      expect(arabic[11][40].text.contains('يَٰصَٰحِبَىِ'), isTrue); // 12:41
+      expect(arabic[11][40].text.contains('يَٰصَىٰحِبَىِ'), isFalse);
+      final urdu = BundledQuran.parseTranslationJson(
+        readBundle('urdu.json.gz'),
+      );
+      expect(urdu[5][43].contains('جو ان کو کی گئی تھی'), isTrue); // 6:44
+    });
+
     test('bundled editions are exactly Urdu + English', () {
       expect(BundledQuran.isBundledTranslation('ur.jalandhry'), isTrue);
       expect(BundledQuran.isBundledTranslation('en.sahih'), isTrue);

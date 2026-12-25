@@ -4,10 +4,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'bundled_quran.dart';
 import 'design.dart';
 import 'device.dart';
 import 'quran_api.dart';
 import 'quran_data.dart';
+import 'quran_marks.dart';
 import 'store.dart';
 
 /// Quran section: home/index, mushaf page reader, surah reader,
@@ -299,11 +301,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.bookmark_add_outlined,
-                  color: HW.primary,
-                  size: 22,
-                ),
+                Icon(Icons.bookmark_add_outlined, color: HW.primary, size: 22),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -423,10 +421,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
                 _rowDivider(),
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  leading: Icon(
-                    Icons.language_outlined,
-                    color: HW.primary,
-                  ),
+                  leading: Icon(Icons.language_outlined, color: HW.primary),
                   title: Text(
                     t('chooseTranslation'),
                     style: TextStyle(
@@ -461,12 +456,7 @@ class _QuranHomePageState extends State<QuranHomePage> {
   }
 
   Widget _rowDivider() {
-    return Divider(
-      color: HW.border,
-      height: 1,
-      indent: 72,
-      endIndent: 16,
-    );
+    return Divider(color: HW.border, height: 1, indent: 72, endIndent: 16);
   }
 
   Widget _indexRow({
@@ -596,10 +586,7 @@ class JuzzIndexPage extends StatelessWidget {
               leading: _numberBadge('${j.number}'),
               title: Text(
                 '${t('juzz')} ${j.number}',
-                style: TextStyle(
-                  color: HW.ink,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: HW.ink, fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
                 '${s.englishName} • ${t('ayah')} ${j.startAyah}',
@@ -758,11 +745,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.bookmark_border,
-                      color: HW.muted,
-                      size: 52,
-                    ),
+                    Icon(Icons.bookmark_border, color: HW.muted, size: 52),
                     const SizedBox(height: 14),
                     Text(
                       t('noBookmarks'),
@@ -875,10 +858,7 @@ class _TranslationPickerPageState extends State<TranslationPickerPage> {
               secondary: Icon(Icons.translate, color: HW.primary),
               title: Text(
                 t('translation'),
-                style: TextStyle(
-                  color: HW.ink,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: HW.ink, fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
                 store.translationOn
@@ -1156,11 +1136,7 @@ class _ReadingOptionsSheetState extends State<_ReadingOptionsSheet> {
                         onChangeEnd: (_) => _save(),
                       ),
                     ),
-                    Icon(
-                      Icons.brightness_high,
-                      color: HW.muted,
-                      size: 20,
-                    ),
+                    Icon(Icons.brightness_high, color: HW.muted, size: 20),
                   ],
                 ),
               ),
@@ -1269,6 +1245,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
   final _pageFutures = <int, Future<MushafPage>>{};
   final _translationFutures = <String, Future<Map<String, String>>>{};
   bool _showTranslation = false;
+  QuranMarks _marks = QuranMarks.empty;
   Timer? _autoTimer;
   Timer? _resumeTimer;
   bool _autoPaused = false;
@@ -1285,6 +1262,11 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
     _pageController = PageController(initialPage: _page - 1);
     _scrollController.addListener(_onVerticalScroll);
     _applyEnvironment();
+    BundledQuran.marks()
+        .then((m) {
+          if (mounted) setState(() => _marks = m);
+        })
+        .catchError((_) {});
     store.rememberLastRead(_page, surahForPage(_page).number);
   }
 
@@ -1500,6 +1482,7 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
         }
         return _MushafPageView(
           data: snap.data!,
+          marks: _marks,
           dark: store.quranDarkMode || HW.dark,
           t: t,
           isBookmarked: store.isBookmarked,
@@ -1595,12 +1578,14 @@ class _MushafReaderPageState extends State<MushafReaderPage> {
 class _MushafPageView extends StatelessWidget {
   const _MushafPageView({
     required this.data,
+    required this.marks,
     required this.dark,
     required this.t,
     required this.isBookmarked,
     required this.onLongPressVerse,
   });
   final MushafPage data;
+  final QuranMarks marks;
   final bool dark;
   final Translate t;
   final bool Function(int surah, int ayah) isBookmarked;
@@ -1732,7 +1717,8 @@ class _MushafPageView extends StatelessWidget {
         ),
       ),
       child: Text(
-        '${info.arabicName} • ${info.englishName}',
+        '${info.arabicName} • ${info.englishName}'
+        '${marks.manzilStartingAt(surah, 1) != null ? ' • منزل ${marks.manzilStartingAt(surah, 1)}' : ''}',
         textAlign: TextAlign.center,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -1741,36 +1727,81 @@ class _MushafPageView extends StatelessWidget {
     );
   }
 
+  /// Hizb-quarter ۞ token belongs at the boundary before its first
+  /// ayah, so it is drawn after the previous ayah's end marker
+  /// (printed mushaf puts it in the margin at that point). Returns
+  /// the quarter number when [surah]:[ayah] is the ayah right before
+  /// a quarter start.
+  int? _quarterStartingAfter(int surah, int ayah) {
+    final nextSurah = ayah < surahInfo(surah).ayahCount ? surah : surah + 1;
+    final nextAyah = ayah < surahInfo(surah).ayahCount ? ayah + 1 : 1;
+    if (nextSurah > 114) return null;
+    return marks.hizbQuarterStartingAt(nextSurah, nextAyah);
+  }
+
+  Widget _markToken(String text, {double size = 21}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: dark ? _darkAccent : HW.accent,
+          fontSize: size,
+          fontWeight: FontWeight.bold,
+          height: 1.95,
+        ),
+      ),
+    );
+  }
+
   Widget _line(MushafLine line, Color ink) {
+    final children = <Widget>[];
+    for (final word in line.words) {
+      children.add(
+        GestureDetector(
+          onLongPress: () => onLongPressVerse(word.surah, word.ayah),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2.5),
+            child: Text(
+              word.isEndMarker ? '﴿${word.text}﴾' : word.text,
+              style: TextStyle(
+                color: word.isEndMarker
+                    ? (isBookmarked(word.surah, word.ayah)
+                          ? (dark ? const Color(0xFF9FD8BC) : HW.primary)
+                          : (dark ? _darkAccent : HW.accent))
+                    : ink,
+                fontSize: 27,
+                fontWeight: FontWeight.w600,
+                height: 1.95,
+              ),
+            ),
+          ),
+        ),
+      );
+      if (word.isEndMarker) {
+        // Tilawat nishanaat, chhape hue Mushaf ki tarah ayah ke akhir
+        // mein: sajdah ۩, ruku ع number ke sath, aur agle hizb-quarter
+        // ka ۞ us ke arabi naam ke sath.
+        if (marks.sajdahAt(word.surah, word.ayah) != null) {
+          children.add(_markToken('۩ سجدة', size: 19));
+        }
+        final ruku = marks.rukuEndingAt(word.surah, word.ayah);
+        if (ruku != null) {
+          children.add(_markToken('ع $ruku'));
+        }
+        final quarter = _quarterStartingAfter(word.surah, word.ayah);
+        if (quarter != null) {
+          children.add(
+            _markToken('۞ ${hizbQuarterArabicLabel(quarter)}', size: 19),
+          );
+        }
+      }
+    }
     return Directionality(
       textDirection: ui.TextDirection.rtl,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final word in line.words)
-              GestureDetector(
-                onLongPress: () => onLongPressVerse(word.surah, word.ayah),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2.5),
-                  child: Text(
-                    word.isEndMarker ? '﴿${word.text}﴾' : word.text,
-                    style: TextStyle(
-                      color: word.isEndMarker
-                          ? (isBookmarked(word.surah, word.ayah)
-                                ? (dark ? const Color(0xFF9FD8BC) : HW.primary)
-                                : (dark ? _darkAccent : HW.accent))
-                          : ink,
-                      fontSize: 27,
-                      fontWeight: FontWeight.w600,
-                      height: 1.95,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
   }
@@ -1799,6 +1830,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
   final _device = DeviceService();
   late Future<List<Ayah>> _future;
   String? _loadedEdition;
+  QuranMarks _marks = QuranMarks.empty;
 
   AppStore get store => widget.store;
   Translate get t => widget.t;
@@ -1807,6 +1839,11 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
   void initState() {
     super.initState();
     _load();
+    BundledQuran.marks()
+        .then((m) {
+          if (mounted) setState(() => _marks = m);
+        })
+        .catchError((_) {});
     _applyReadingEnvironment(store, _device);
   }
 
@@ -2048,6 +2085,11 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                                   ),
                                 ],
                               ),
+                              ..._ayahMarkChips(
+                                widget.meta.number,
+                                a.numberInSurah,
+                                dark,
+                              ),
                               const SizedBox(height: 6),
                               Text(
                                 a.arabic,
@@ -2091,5 +2133,60 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
         ),
       ],
     );
+  }
+
+  /// Tilawat nishanaat ke chhote chips is ayah par: hizb-quarter /
+  /// manzil ka aaghaz, sajdah, aur ruku ka ikhtitam.
+  List<Widget> _ayahMarkChips(int surah, int ayah, bool dark) {
+    final chips = <String>[];
+    final quarter = _marks.hizbQuarterStartingAt(surah, ayah);
+    if (quarter != null && !(surah == 1 && ayah == 1)) {
+      chips.add(
+        '۞ ${hizbQuarterArabicLabel(quarter)} — '
+        '${hizbQuarterRomanLabel(quarter)}',
+      );
+    }
+    final manzil = _marks.manzilStartingAt(surah, ayah);
+    if (manzil != null && manzil > 1) {
+      chips.add('۞ منزل — ${t('manzilMark')} $manzil');
+    }
+    if (_marks.sajdahAt(surah, ayah) != null) {
+      chips.add('۩ سجدة — ${t('sajdahMark')}');
+    }
+    final ruku = _marks.rukuEndingAt(surah, ayah);
+    if (ruku != null) {
+      chips.add('ع — ${t('rukuMark')} $ruku');
+    }
+    if (chips.isEmpty) return const [];
+    return [
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final chip in chips)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: dark ? _darkSurface : HW.surfaceSoft,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: (dark ? _darkAccent : HW.accent).withValues(
+                    alpha: 0.65,
+                  ),
+                ),
+              ),
+              child: Text(
+                chip,
+                style: TextStyle(
+                  color: dark ? _darkAccent : HW.primary,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+        ],
+      ),
+    ];
   }
 }

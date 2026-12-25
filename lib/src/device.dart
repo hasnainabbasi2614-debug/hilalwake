@@ -8,54 +8,6 @@ class DeviceService {
   static const _channel = MethodChannel('hilalwake/device');
   static const _compassChannel = EventChannel('hilalwake/compass');
 
-  /// Open the Android share sheet with plain [text] (used for the
-  /// backup export: the user can send it to WhatsApp/Drive/notes).
-  /// Returns false when the share sheet could not be opened, so the
-  /// UI can fall back to copy-to-clipboard.
-  Future<bool> shareText(String text, {String? subject}) async {
-    try {
-      return await _channel.invokeMethod<bool>('shareText', {
-            'text': text,
-            'subject': subject,
-          }) ??
-          false;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  /// Save [text] into a real file the user picks (Android file
-  /// picker). Returns 'saved', 'cancelled' or 'error'.
-  Future<String> saveBackupFile(String text, String fileName) async {
-    try {
-      return await _channel.invokeMethod<String>('saveBackupFile', {
-            'text': text,
-            'fileName': fileName,
-          }) ??
-          'error';
-    } catch (_) {
-      return 'error';
-    }
-  }
-
-  /// Let the user pick a backup file and read its text. Status is
-  /// 'ok' (text present), 'cancelled' or 'error' (unreadable / too
-  /// large) — the UI validates the text itself before importing.
-  Future<({String status, String? text})> openBackupFile() async {
-    try {
-      final result = await _channel.invokeMapMethod<String, dynamic>(
-        'openBackupFile',
-      );
-      if (result == null) return (status: 'error', text: null);
-      return (
-        status: result['status'] as String? ?? 'error',
-        text: result['text'] as String?,
-      );
-    } catch (_) {
-      return (status: 'error', text: null);
-    }
-  }
-
   /// True when Android battery optimization is off for this app
   /// (azan alarms are safe from the battery saver), false when it is
   /// on, null when the state could not be read.

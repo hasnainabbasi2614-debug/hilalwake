@@ -253,7 +253,7 @@ int clampHijriAdjustmentDays(int days) =>
 
 /// Tabular Hijri date for a Gregorian calendar date, shifted by the
 /// user's [adjustmentDays] moon-sighting correction (clamped to ±2).
-/// Every Hijri display/decision (home, widget, Ramadan, nafl) must go
+/// Every Hijri display/decision (home, widget, Ramadan) must go
 /// through this with the store's adjustment so they never disagree.
 HijriDate hijriFromGregorian(
   int year,
@@ -355,8 +355,8 @@ int? ramadanDayNumber(HijriDate hijri) => hijri.month == 9 ? hijri.day : null;
 int trackedRamadanYear(HijriDate hijri) =>
     hijri.month <= 9 ? hijri.year : hijri.year + 1;
 
-/// True on the Maghrib that begins an odd night of the last ten
-/// (21st, 23rd, 25th, 27th, 29th): the night starts at sunset of the
-/// preceding day (20th, 22nd, 24th, 26th, 28th).
-bool isLaylatulQadrEve(HijriDate hijri) =>
-    hijri.month == 9 && const {20, 22, 24, 26, 28}.contains(hijri.day);
+/// City-local date key "yyyy-MM-dd" (wake alarm ke liye).
+String dateKeyOf(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';

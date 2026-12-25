@@ -1,12 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cities.dart';
-import 'ibadat_logic.dart';
 import 'prayer_logic.dart';
-import 'nafl_logic.dart';
 import 'quran_data.dart';
 
 /// App settings + Quran cache, stored locally on the phone only.
@@ -69,8 +66,8 @@ class AppStore {
 
   // --- Hijri date correction (local moon sighting) ---
   // -2..+2 days, applied everywhere a Hijri date is shown or used
-  // (home, widget, Ramadan, nafl, alarms) via [hijriDateFor] and the
-  // adjustment parameters of the prayer/nafl logic.
+  // (home, widget, Ramadan, alarms) via [hijriDateFor] and the
+  // adjustment parameters of the prayer logic.
   int _hijriAdjustmentDays = 0;
   int get hijriAdjustmentDays => _hijriAdjustmentDays;
   set hijriAdjustmentDays(int days) =>
@@ -124,17 +121,9 @@ class AppStore {
   // --- Ramadan section ---
   /// Iftar azan alarm in Ramadan (separate from the Maghrib toggle).
   bool iftarAzanEnabled = true;
-  bool taraweehEnabled = false;
-  int taraweehDelayMinutes = 30; // after Isha
-  bool laylatulQadrReminder = false;
 
   /// Fasts marked in the roza tracker, keys "hijriYear-day" e.g. "1447-3".
   Set<String> rozaDays = {};
-
-  /// Daily Quran reading goal (mushaf pages) + today's progress anchor.
-  int quranDailyGoalPages = 5;
-  String quranGoalDate = ''; // yyyy-MM-dd (city-local)
-  int quranGoalStartPage = 1;
 
   bool rozaMarked(int hijriYear, int day) =>
       rozaDays.contains('$hijriYear-$day');
@@ -147,110 +136,57 @@ class AppStore {
     await _prefs.setStringList('rozaDays', rozaDays.toList());
   }
 
-  /// Reset today's Quran-goal anchor when the date changes.
-  void ensureQuranGoalDay(String todayKey) {
-    if (quranGoalDate != todayKey) {
-      quranGoalDate = todayKey;
-      quranGoalStartPage = lastReadPage;
-    }
-  }
-
-  int get quranPagesReadToday =>
-      (lastReadPage - quranGoalStartPage).clamp(0, 604);
-
   bool azanForPrayer(String prayer) =>
       azanEnabled && !azanOffPrayers.contains(prayer);
 
-  // --- Premium (nafl tracker/achievements/reminders/calendar) ---
-  // TODO(before Play Store release): wire premiumUnlocked to real Play
-  // Billing. The test unlock below exists only so premium features can
-  // be tested in debug builds: it is gated on kDebugMode, so in a
-  // release (Play Store) build it can never unlock premium, even if a
-  // stored flag from a test install survives, and its button is hidden.
-  bool premiumTestUnlock = false;
-  bool get premiumUnlocked => kDebugMode && premiumTestUnlock;
-
-  /// Whether the premium test-unlock UI may be shown at all.
-  bool get showPremiumTestUnlock => kDebugMode;
-
-  // --- Nafli roze (separate from the Ramadan roza tracker) ---
-  /// Marked nafl fasts, Gregorian city-local date keys "yyyy-MM-dd".
-  Set<String> naflDays = {};
-
-  /// Nafl fast types the user wants reminders for (NaflType ids).
-  Set<String> naflReminderTypes = {};
-  bool naflNightBeforeReminder = true;
-  bool naflSehriAlarm = true;
-
-  /// Alternate-day (Dawud) fast anchor date key, '' when not followed.
-  String dawudAnchorKey = '';
-
-  // --- Ibadat Coach (premium: namaz tracker, qaza plan, Quran
-  // Khatm planner, Fajr/Sehri "Main uth gaya" repeat alarm) ---
-  /// Namaz record: dateKey -> prayer -> parhi/qaza/miss.
-  NamazRecord namazRecord = {};
-
-  /// Baqi qaza namazein har namaz ki alag ginti (Witr shamil).
-  Map<String, int> qazaNamaz = {};
-  int qazaRozay = 0;
-
-  /// Roz kitni qaza namazein parhne ka hadaf.
-  int qazaDailyTarget = 5;
-
-  /// Haftay mein kitne qaza rozay rakhne ka hadaf.
-  int qazaRozaWeeklyTarget = 1;
-  bool qazaReminder = false;
-
-  /// Quran Khatm planner: hadaf tareekh (dateKey, '' = koi nahi)
-  /// aur dohrane ki rozana yaad-dehani. Roz ke safhay maujooda
-  /// quranDailyGoalPages hi hain taake do jagah uljhan na ho.
-  String quranPlanTargetDateKey = '';
-  bool quranRevisionReminder = false;
-
-  /// Fajr/Sehri "Main uth gaya" repeat alarm (premium).
-  bool ibadatWakeEnabled = false;
-  int ibadatWakeRepeatMinutes = 10;
+  // --- Fajr/Sehri "Main uth gaya" repeat alarm (free) ---
+  /// Alarm Fajr (Ramadan mein Sehri) ke baad dobara bajta hai jab
+  /// tak user app khol kar "Main uth gaya" na dabaye — zyada se
+  /// zyada 3 martaba (Android ki had, guarantee nahi).
+  bool wakeAlarmEnabled = false;
+  int wakeRepeatMinutes = 10;
 
   /// Jis din user ne "Main uth gaya" dabaya (dateKey); us din ke
   /// baqi repeat alarm band ho jate hain.
-  String ibadatAwakeDateKey = '';
+  String awakeDateKey = '';
 
-  int get qazaNamazTotal =>
-      qazaPrayers.fold(0, (sum, p) => sum + (qazaNamaz[p] ?? 0));
+  // --- Premium: naam ke sath jagane wala alarm (sirf ye aik) ---
+  /// Ali ka faisla 2026-12-25: premium mein sirf naam wali awaz +
+  /// 5-minute check. Baqi sab (azan, aam repeat alarm, Quran,
+  /// duayein, tasbih, Qibla) free hai.
+  ///
+  /// Payment abhi live nahi: [premiumTestUnlock] sirf test build
+  /// mein on ho sakta hai (UI kDebugMode mein chhupa hai release
+  /// mein). Play Billing aane par [premiumUnlocked] wahan se aayega.
+  bool premiumTestUnlock = false;
+  bool get premiumUnlocked => premiumTestUnlock;
 
-  /// Namaz tick karo ya hatao (mark null). Miss tick karne par
-  /// qaza ginti ek barh jati hai, miss hatane par ek kam — taake
-  /// tracker aur qaza list hamesha mili rahein.
-  void markNamaz(String dateKey, String prayer, String? mark) {
-    final day = namazRecord.putIfAbsent(dateKey, () => {});
-    final old = day[prayer];
-    if (old == mark) return;
-    final delta = qazaDeltaForMarkChange(old, mark);
-    if (delta != 0) {
-      qazaNamaz[prayer] = ((qazaNamaz[prayer] ?? 0) + delta).clamp(0, 100000);
-    }
-    if (mark == null) {
-      day.remove(prayer);
-      if (day.isEmpty) namazRecord.remove(dateKey);
-    } else {
-      day[prayer] = mark;
-    }
-  }
+  /// Naam jo alarm bole ga, masalan "Ali". Khaali ho to awaz sirf
+  /// "Wake up, Fajr ka time ho gaya" bole gi.
+  String premiumName = '';
 
-  DateTime? get dawudAnchor =>
-      dawudAnchorKey.isEmpty ? null : parseNaflDateKey(dawudAnchorKey);
+  /// Awaz ki zuban: 'app' (default — app ki language, jo mulk ke
+  /// hisaab se auto-set hoti hai) ya koi khaas code ('en', 'ur',
+  /// 'tr', 'ar', ...) jo user khud chune.
+  String premiumVoiceLang = 'app';
 
-  bool naflMarked(DateTime date) => naflDays.contains(naflDateKey(date));
-  int get naflTotalCount => naflDays.length;
+  /// Asal awaz ki zuban: 'app' ho to app ki language.
+  String get effectivePremiumVoiceLang =>
+      premiumVoiceLang == 'app' ? language : premiumVoiceLang;
 
-  Set<DateTime> get naflMarkedDates =>
-      naflDays.map(parseNaflDateKey).whereType<DateTime>().toSet();
+  /// Naam wala alarm on/off (premium unlock ke baad user ki marzi).
+  bool premiumNameAlarmEnabled = true;
 
-  Future<void> toggleNaflDay(DateTime date) async {
-    final key = naflDateKey(date);
-    if (!naflDays.remove(key)) naflDays.add(key);
-    await _prefs.setStringList('naflDays', naflDays.toList());
-  }
+  /// Premium naam alarm asal mein chalega ya nahi.
+  bool get premiumNameAlarmActive =>
+      premiumUnlocked && premiumNameAlarmEnabled;
+
+  /// "Main uth gaya" ke baad 5-minute check reminders kab ke liye
+  /// lage hain (epoch millis, 0 = koi nahi). scheduleAll ka
+  /// cancelAll inhein na uraye, is liye yahan yaad rakhe jate hain
+  /// aur mustaqbil ke hon to dobara lag jate hain.
+  int awakeCheck1AtMillis = 0;
+  int awakeCheck2AtMillis = 0;
 
   // --- Quran translation (user's choice: on/off + language/edition) ---
   bool translationOn = true;
@@ -407,41 +343,37 @@ class AppStore {
       _prefs.getInt('sehriWakeMinutes') ?? 60,
     );
     iftarAzanEnabled = _prefs.getBool('iftarAzanEnabled') ?? true;
-    taraweehEnabled = _prefs.getBool('taraweehEnabled') ?? false;
-    taraweehDelayMinutes = _prefs.getInt('taraweehDelayMinutes') ?? 30;
-    laylatulQadrReminder = _prefs.getBool('laylatulQadrReminder') ?? false;
     rozaDays = (_prefs.getStringList('rozaDays') ?? const []).toSet();
-    premiumTestUnlock = _prefs.getBool('premiumTestUnlock') ?? false;
-    naflDays = (_prefs.getStringList('naflDays') ?? const []).toSet();
-    naflReminderTypes = (_prefs.getStringList('naflReminderTypes') ?? const [])
-        .toSet();
-    naflNightBeforeReminder = _prefs.getBool('naflNightBeforeReminder') ?? true;
-    naflSehriAlarm = _prefs.getBool('naflSehriAlarm') ?? true;
-    dawudAnchorKey = _prefs.getString('dawudAnchorKey') ?? '';
-    namazRecord = sanitizeNamazRecord(
-      _decodeJson(_prefs.getString('namazRecord')),
-    );
-    qazaNamaz = sanitizeQazaNamaz(_decodeJson(_prefs.getString('qazaNamaz')));
-    qazaRozay = (_prefs.getInt('qazaRozay') ?? 0).clamp(0, 100000);
-    qazaDailyTarget = (_prefs.getInt('qazaDailyTarget') ?? 5).clamp(1, 50);
-    qazaRozaWeeklyTarget = (_prefs.getInt('qazaRozaWeeklyTarget') ?? 1).clamp(
-      1,
-      7,
-    );
-    qazaReminder = _prefs.getBool('qazaReminder') ?? false;
-    quranPlanTargetDateKey = _prefs.getString('quranPlanTargetDateKey') ?? '';
-    quranRevisionReminder = _prefs.getBool('quranRevisionReminder') ?? false;
-    ibadatWakeEnabled = _prefs.getBool('ibadatWakeEnabled') ?? false;
-    ibadatWakeRepeatMinutes = (_prefs.getInt('ibadatWakeRepeatMinutes') ?? 10)
+    // Wake alarm: purani Ibadat Coach keys se migration, taake
+    // purani install ki setting crash/ignore na ho.
+    wakeAlarmEnabled = _prefs.getBool('wakeAlarmEnabled') ??
+        _prefs.getBool('ibadatWakeEnabled') ??
+        false;
+    wakeRepeatMinutes = (_prefs.getInt('wakeRepeatMinutes') ??
+            _prefs.getInt('ibadatWakeRepeatMinutes') ??
+            10)
         .clamp(5, 30);
-    ibadatAwakeDateKey = _prefs.getString('ibadatAwakeDateKey') ?? '';
+    awakeDateKey = _prefs.getString('awakeDateKey') ??
+        _prefs.getString('ibadatAwakeDateKey') ??
+        '';
+    premiumTestUnlock = _prefs.getBool('premiumTestUnlock') ?? false;
+    premiumName = (_prefs.getString('premiumName') ?? '').trim();
+    final savedVoiceLang = _prefs.getString('premiumVoiceLang') ?? 'app';
+    premiumVoiceLang =
+        const {
+          'app', 'en', 'ur', 'ar', 'bn', 'tr', 'id', 'ms', 'fr', 'es',
+          'hi', 'fa', 'ps', 'sd', 'ha', 'sw', 'de', 'ru',
+        }.contains(savedVoiceLang)
+        ? savedVoiceLang
+        : 'app';
+    premiumNameAlarmEnabled =
+        _prefs.getBool('premiumNameAlarmEnabled') ?? true;
+    awakeCheck1AtMillis = _prefs.getInt('awakeCheck1AtMillis') ?? 0;
+    awakeCheck2AtMillis = _prefs.getInt('awakeCheck2AtMillis') ?? 0;
     themeModePref = _prefs.getString('themeModePref') ?? 'light';
     if (!['light', 'dark', 'system'].contains(themeModePref)) {
       themeModePref = 'light';
     }
-    quranDailyGoalPages = _prefs.getInt('quranDailyGoalPages') ?? 5;
-    quranGoalDate = _prefs.getString('quranGoalDate') ?? '';
-    quranGoalStartPage = _prefs.getInt('quranGoalStartPage') ?? 1;
 
     // Translation: migrate the old urdu/english/both/none setting.
     final oldTranslation = _prefs.getString('translation');
@@ -577,31 +509,17 @@ class AppStore {
         clampSehriWakeMinutes(sehriWakeMinutes),
       ),
       _prefs.setBool('iftarAzanEnabled', iftarAzanEnabled),
-      _prefs.setBool('taraweehEnabled', taraweehEnabled),
-      _prefs.setInt('taraweehDelayMinutes', taraweehDelayMinutes),
-      _prefs.setBool('laylatulQadrReminder', laylatulQadrReminder),
       _prefs.setStringList('rozaDays', rozaDays.toList()),
+      _prefs.setBool('wakeAlarmEnabled', wakeAlarmEnabled),
+      _prefs.setInt('wakeRepeatMinutes', wakeRepeatMinutes),
+      _prefs.setString('awakeDateKey', awakeDateKey),
       _prefs.setBool('premiumTestUnlock', premiumTestUnlock),
-      _prefs.setStringList('naflDays', naflDays.toList()),
-      _prefs.setStringList('naflReminderTypes', naflReminderTypes.toList()),
-      _prefs.setBool('naflNightBeforeReminder', naflNightBeforeReminder),
-      _prefs.setBool('naflSehriAlarm', naflSehriAlarm),
-      _prefs.setString('dawudAnchorKey', dawudAnchorKey),
-      _prefs.setString('namazRecord', jsonEncode(namazRecord)),
-      _prefs.setString('qazaNamaz', jsonEncode(qazaNamaz)),
-      _prefs.setInt('qazaRozay', qazaRozay),
-      _prefs.setInt('qazaDailyTarget', qazaDailyTarget),
-      _prefs.setInt('qazaRozaWeeklyTarget', qazaRozaWeeklyTarget),
-      _prefs.setBool('qazaReminder', qazaReminder),
-      _prefs.setString('quranPlanTargetDateKey', quranPlanTargetDateKey),
-      _prefs.setBool('quranRevisionReminder', quranRevisionReminder),
-      _prefs.setBool('ibadatWakeEnabled', ibadatWakeEnabled),
-      _prefs.setInt('ibadatWakeRepeatMinutes', ibadatWakeRepeatMinutes),
-      _prefs.setString('ibadatAwakeDateKey', ibadatAwakeDateKey),
+      _prefs.setString('premiumName', premiumName),
+      _prefs.setString('premiumVoiceLang', premiumVoiceLang),
+      _prefs.setBool('premiumNameAlarmEnabled', premiumNameAlarmEnabled),
+      _prefs.setInt('awakeCheck1AtMillis', awakeCheck1AtMillis),
+      _prefs.setInt('awakeCheck2AtMillis', awakeCheck2AtMillis),
       _prefs.setString('themeModePref', themeModePref),
-      _prefs.setInt('quranDailyGoalPages', quranDailyGoalPages),
-      _prefs.setString('quranGoalDate', quranGoalDate),
-      _prefs.setInt('quranGoalStartPage', quranGoalStartPage),
       _prefs.setBool('translationOn', translationOn),
       _prefs.setString('translationEdition', translationEdition),
       _prefs.setString('translationEditionName', translationEditionName),
@@ -637,15 +555,6 @@ class AppStore {
       _prefs.setString('tasbihCountsByDhikr', jsonEncode(tasbihCountsByDhikr)),
       _prefs.setString('tasbihTotalsByDhikr', jsonEncode(tasbihTotalsByDhikr)),
     ]);
-  }
-
-  static Object? _decodeJson(String? raw) {
-    if (raw == null || raw.isEmpty) return null;
-    try {
-      return jsonDecode(raw);
-    } catch (_) {
-      return null;
-    }
   }
 
   static Map<String, int> _decodeCountMap(String? raw) {

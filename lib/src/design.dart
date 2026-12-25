@@ -320,7 +320,7 @@ class GlassCard extends StatelessWidget {
       ),
       // InkWell card ke andar hai: bahir wala InkWell opaque
       // Container ke peeche tap miss kar deta tha (Home ke
-      // Qibla/Tasbih/Ibadat card tap nahi hote thay).
+      // Qibla/Tasbih/Wake card tap nahi hote thay).
       child: onTap == null
           ? content
           : Material(

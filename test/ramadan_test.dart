@@ -36,11 +36,6 @@ void main() {
       expect(daysUntilRamadan(h), greaterThan(300));
     });
 
-    test('Laylatul Qadr eve is Maghrib before odd nights', () {
-      expect(isLaylatulQadrEve(const HijriDate(1447, 9, 20)), isTrue);
-      expect(isLaylatulQadrEve(const HijriDate(1447, 9, 21)), isFalse);
-      expect(isLaylatulQadrEve(const HijriDate(1447, 8, 20)), isFalse);
-    });
   });
 
   group('Hijri date format with year', () {
@@ -52,8 +47,8 @@ void main() {
     });
   });
 
-  group('Roza tracker + Quran goal store', () {
-    test('toggle, count and goal progress persist in store', () async {
+  group('Roza tracker store', () {
+    test('toggle and count persist in store', () async {
       SharedPreferences.setMockInitialValues({});
       final store = AppStore();
       await store.load();
@@ -65,14 +60,6 @@ void main() {
       await store.toggleRoza(1447, 1);
       expect(store.rozaMarked(1447, 1), isFalse);
       expect(store.rozaCount(1447), 1);
-
-      store.lastReadPage = 10;
-      store.ensureQuranGoalDay('2027-2-10');
-      expect(store.quranPagesReadToday, 0);
-      store.lastReadPage = 14;
-      expect(store.quranPagesReadToday, 4);
-      store.ensureQuranGoalDay('2027-2-11');
-      expect(store.quranPagesReadToday, 0);
     });
   });
 

@@ -1,8 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hilalwake/src/app.dart';
-import 'package:hilalwake/src/backup.dart';
-import 'package:hilalwake/src/backup_ui.dart';
 import 'package:hilalwake/src/device.dart';
 import 'package:hilalwake/src/notifications.dart';
 import 'package:hilalwake/src/prayer_logic.dart';
@@ -206,9 +204,7 @@ void main() {
             'openExactAlarmSettings' ||
             'playAzan' ||
             'isAzanPlaying' ||
-            'requestPinWidget' ||
-            'shareText' => true,
-            'saveBackupFile' => 'saved',
+            'requestPinWidget' => true,
             'timeZoneId' => 'Asia/Karachi',
             _ => null,
           };
@@ -263,8 +259,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Ramadan page: chips, hadith card, tracker, nafl/30-din '
-      'buttons (320dp)', (tester) async {
+  testWidgets('Ramadan page simple: chips, hadith card, tracker, '
+      'extra features gayab (320dp)', (tester) async {
     final store = await freshStore({'language': 'ur', 'onboarded': true});
     String t(String key) => key;
     await pump320(
@@ -296,7 +292,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('hadith: ek card + Aur ahadith list page, ayat alag label', (
+  testWidgets('hadith: sirf aaj ki hadith ka ek card, list gayab', (
     tester,
   ) async {
     final store = await freshStore({'language': 'ur', 'onboarded': true});
@@ -310,18 +306,8 @@ void main() {
     await tester.tap(find.widgetWithText(InkWell, 'Hadith'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('Aaj ki hadith'), findsWidgets);
-    await tester.scrollUntilVisible(find.text('Aur ahadith'), 200,
-        scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('Aur ahadith'));
-    await tester.pumpAndSettle();
-    expect(find.text('Mustanad ahadith'), findsOneWidget);
-    expect(find.text('Ramadan aur roze ki ahadith'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.textContaining('ye hadith nahi hai'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.textContaining('ye hadith nahi hai'), findsOneWidget);
+    expect(find.text('Aur ahadith'), findsNothing);
+    expect(find.textContaining('ye hadith nahi hai'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -408,55 +394,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('backup UI: export dialog aur import merge (320dp)', (
-    tester,
-  ) async {
-    final store = await freshStore({'language': 'ur', 'onboarded': true});
-    var changed = 0;
-    await pump320(
-      tester,
-      Scaffold(
-        body: SingleChildScrollView(
-          child: BackupSection(store: store, onChanged: () async => changed++),
-        ),
-      ),
-    );
-    await tester.scrollUntilVisible(
-      find.text('Backup text mein export karein'),
-      200,
-    );
-    await tester.tap(find.text('Backup text mein export karein'));
-    await tester.pumpAndSettle();
-    expect(find.text('Backup tayyar hai'), findsOneWidget);
-    expect(find.text('Copy karein'), findsOneWidget);
-    expect(find.text('Share karein'), findsOneWidget);
-    await tester.tap(find.text('Band karein'));
-    await tester.pumpAndSettle();
-
-    // Import: doosray store ka backup merge.
-    final other = await freshStore({'language': 'en'});
-    other.bookmarks = [
-      const Bookmark(surah: 36, ayah: 1, page: 440, createdAt: 1),
-    ];
-    final backupText = exportBackupJson(other);
-    await tester.scrollUntilVisible(
-      find.text('Backup text import karein'),
-      200,
-    );
-    await tester.tap(find.text('Backup text import karein'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), backupText);
-    await tester.tap(find.text('Backup check karein'));
-    await tester.pumpAndSettle();
-    expect(find.text('Backup mil gaya'), findsOneWidget);
-    expect(find.textContaining('Bookmarks: 1'), findsOneWidget);
-    await tester.tap(find.text('Merge karein'));
-    await tester.pumpAndSettle();
-    expect(store.bookmarks.length, 1);
-    expect(changed, 1);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('widget card X se band hota hai', (tester) async {
     var dismissed = false;
     String t(String key) => key;
@@ -532,9 +469,7 @@ void _extraTests() {
             'openExactAlarmSettings' ||
             'playAzan' ||
             'isAzanPlaying' ||
-            'requestPinWidget' ||
-            'shareText' => true,
-            'saveBackupFile' => 'saved',
+            'requestPinWidget' => true,
             'timeZoneId' => 'Asia/Karachi',
             _ => null,
           };
@@ -749,7 +684,7 @@ void _extraTests() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Settings: Hijri adjustment, namaz stepper, backup, '
+  testWidgets('Settings: Hijri adjustment, namaz stepper, '
       'notifications farq (320dp)', (tester) async {
     final store = await freshStore({'language': 'ur', 'onboarded': true});
     await pump320(
@@ -793,15 +728,14 @@ void _extraTests() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.textContaining('master switch hai'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Backup file save karein'), 300);
-    expect(find.text('Backup file se import karein'), findsOneWidget);
+    // Backup section Ali ke kehne par hata diya gaya hai.
+    expect(find.text('Backup file save karein'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Ramadan se Nafli aur 30-din alag pages khulte hain', (
-    tester,
-  ) async {
+  testWidgets('Ramadan simple: Nafli, 30-din, Taraweeh, Quran goal, '
+      'Ibadat Coach sab gayab', (tester) async {
     final store = await freshStore({'language': 'ur', 'onboarded': true});
     String t(String key) => key;
     await pump320(
@@ -810,24 +744,22 @@ void _extraTests() {
         body: RamadanPage(store: store, t: t, onChanged: () async {}),
       ),
     );
-    await tester.scrollUntilVisible(
-      find.widgetWithText(ListTile, 'thirtyDays'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.widgetWithText(ListTile, 'thirtyDays'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ThirtyDaysPage), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.widgetWithText(ListTile, 'naflTitle'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.widgetWithText(ListTile, 'naflTitle'));
-    await tester.pumpAndSettle();
-    expect(find.byType(NaflPage), findsOneWidget);
+    // Poora page scroll kar ke dekho: hataye gaye sections kahin nahi.
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -600),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('naflTitle'), findsNothing);
+    expect(find.text('thirtyDays'), findsNothing);
+    expect(find.text('taraweehReminder'), findsNothing);
+    expect(find.text('laylatulQadr'), findsNothing);
+    expect(find.text('quranGoal'), findsNothing);
+    expect(find.text('ibadatCoach'), findsNothing);
+    // Jo rehna chahiye wo hai: roza tracker aakhir mein.
+    expect(find.textContaining('rozaTracker'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

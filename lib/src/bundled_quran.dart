@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import 'quran_marks.dart';
+
 /// Offline Quran bundle shipped inside the app (assets/quran/*.json.gz),
 /// built by tool/build_quran_bundle.py:
 ///
@@ -10,6 +12,8 @@ import 'package:flutter/services.dart';
 ///   `quran-uthmani`), every ayah with its mushaf page + juz.
 /// - urdu.json.gz — complete Urdu translation (`ur.jalandhry`).
 /// - english.json.gz — complete English translation (`en.sahih`).
+/// - marks.json.gz — tilawat nishanaat: ruku ends (556), hizb-quarter
+///   starts (240), sajdah ayahs (15), manzil starts (7).
 /// - mushaf_pages.json.gz — all 604 Madani mushaf pages with real line
 ///   breaks (Quran.com API v4), in the same compact per-page shape as
 ///   encodeMushafPage() in quran_api.dart (end-marker flag as 1/0).
@@ -38,6 +42,7 @@ class BundledQuran {
   static const urduAsset = 'assets/quran/urdu.json.gz';
   static const englishAsset = 'assets/quran/english.json.gz';
   static const mushafPagesAsset = 'assets/quran/mushaf_pages.json.gz';
+  static const marksAsset = 'assets/quran/marks.json.gz';
 
   /// Translation editions that ship inside the app (no download needed).
   static const bundledTranslationEditions = {'ur.jalandhry', 'en.sahih'};
@@ -51,6 +56,7 @@ class BundledQuran {
   static Future<List<List<BundledAyah>>>? _arabicFuture;
   static final _translationFutures = <String, Future<List<List<String>>>>{};
   static Future<List<Map<String, dynamic>>>? _mushafPagesFuture;
+  static QuranMarks? _marksValue;
 
   static Future<List<List<BundledAyah>>> arabic() {
     return _arabicFuture ??= _load(arabicAsset, parseArabicJson).catchError((
@@ -87,6 +93,17 @@ class BundledQuran {
           _mushafPagesFuture = null;
           throw e;
         });
+  }
+
+  /// Tilawat nishanaat (ruku / hizb-quarter / sajdah / manzil).
+  static Future<QuranMarks> marks() async {
+    // Value-cached (not Future-cached) so a completed load is
+    // available immediately to every later reader.
+    final cached = _marksValue;
+    if (cached != null) return cached;
+    final loaded = await _load(marksAsset, QuranMarks.parseJson);
+    _marksValue = loaded;
+    return loaded;
   }
 
   static Future<T> _load<T>(String asset, T Function(String json) parse) async {

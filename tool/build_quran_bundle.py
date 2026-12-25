@@ -7,6 +7,9 @@ Downloads, validates and compacts:
   with each ayah's mushaf page and juz  -> assets/quran/arabic.json.gz
 - Complete Urdu translation (``ur.jalandhry``)   -> assets/quran/urdu.json.gz
 - Complete English translation (``en.sahih``)    -> assets/quran/english.json.gz
+- Tilawat nishanaat (ruku ends, hizb-quarter starts, sajdah ayahs,
+  manzil starts) from the same edition's ayah metadata
+                                                 -> assets/quran/marks.json.gz
 - All 604 Madani mushaf pages with real line breaks (Quran.com API v4
   ``verses/by_page`` word-level ``line_number``)
                                                  -> assets/quran/mushaf_pages.json.gz
@@ -20,6 +23,11 @@ Bundle format (gzipped compact JSON, read in Dart with dart:io GZipCodec
 - urdu.json.gz / english.json.gz:
   {"v":1,"source":...,"edition":"ur.jalandhry",
    "surahs":[[text, ...ayahs], ...114 surahs]}
+- marks.json.gz:
+  {"v":1,"source":...,"rukuEnds":[[surah,ayah,ruku],...556],
+   "hizbQuarterStarts":[[surah,ayah,quarter],...240],
+   "sajdahs":[[surah,ayah,id,obligatory01],...15],
+   "manzilStarts":[[surah,ayah,manzil],...7]}
 - mushaf_pages.json.gz: same per-page shape as encodeMushafPage() in
   lib/src/quran_api.dart, except the end-marker flag is 1/0:
   {"v":1,"source":...,
@@ -60,6 +68,26 @@ TOTAL_PAGES = 604
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = REPO_ROOT / "assets" / "quran"
+
+# Known typos in the upstream AlQuran Cloud editions, verified 2026-12-25
+# against Tanzil (Uthmani text) and Quran.com (mushaf word text /
+# Jalandhry translation) during a full 6,236-ayah audit. Applied on
+# every rebuild so the bundle never reintroduces them:
+# - quran-uthmani 1:1 starts with a U+FEFF byte-order mark.
+# - quran-uthmani 95:1 and 97:1 write the merged Bismillah with a
+#   shadda on the baa (بِّسْمِ); the other 111 surahs and the mushaf
+#   have بِسْمِ.
+# - quran-uthmani 12:39 and 12:41 write يَٰصَىٰحِبَىِ with an extra
+#   alef maksura; Tanzil and the Quran.com mushaf have يَٰصَٰحِبَىِ.
+# - ur.jalandhry 6:44 writes "جو ان کو کے گئی تھی"; correct Urdu (and
+#   the same phrase at 5:14 in this translation) is "جو ان کو کی گئی تھی".
+CORRECTIONS = {
+    ("quran-uthmani", 95, 1): ("بِّسْمِ", "بِسْمِ"),
+    ("quran-uthmani", 97, 1): ("بِّسْمِ", "بِسْمِ"),
+    ("quran-uthmani", 12, 39): ("يَٰصَىٰحِبَىِ", "يَٰصَٰحِبَىِ"),
+    ("quran-uthmani", 12, 41): ("يَٰصَىٰحِبَىِ", "يَٰصَٰحِبَىِ"),
+    ("ur.jalandhry", 6, 44): ("جو ان کو کے گئی تھی", "جو ان کو کی گئی تھی"),
+}
 
 
 def fetch_json(url: str, cache_path: Path, retries: int = 6) -> dict:
@@ -131,7 +159,16 @@ def build_edition(edition: str, cache_dir: Path, with_page_juz: bool) -> list:
         for expected_ayah, ayah in enumerate(surah["ayahs"], start=1):
             check(ayah["numberInSurah"] == expected_ayah,
                   f"{edition}: ayah order broken at {expected_number}:{expected_ayah}")
-            text = (ayah.get("text") or "").strip()
+            text = (ayah.get("text") or "").strip().lstrip("\ufeff")
+            correction = CORRECTIONS.get(
+                (edition, expected_number, expected_ayah))
+            if correction is not None:
+                wrong, right = correction
+                check(wrong in text,
+                      f"{edition}: expected typo {wrong!r} at "
+                      f"{expected_number}:{expected_ayah} not found; "
+                      "upstream may have fixed it — review CORRECTIONS")
+                text = text.replace(wrong, right)
             check(bool(text), f"{edition}: empty ayah {expected_number}:{expected_ayah}")
             if with_page_juz:
                 page, juz = ayah.get("page"), ayah.get("juz")
@@ -148,6 +185,56 @@ def build_edition(edition: str, cache_dir: Path, with_page_juz: bool) -> list:
           f"{edition}: expected {TOTAL_AYAHS} ayahs, got {total}")
     print(f"{edition}: {len(surahs)} surahs, {total} ayahs OK")
     return surahs
+
+
+def build_marks(cache_dir: Path) -> dict:
+    """Tilawat nishanaat from quran-uthmani ayah metadata.
+
+    Counts are the well-known ones and are hard-checked: 556 ruku,
+    240 hizb quarters (60 hizb x 4), 15 sajdah ayahs (the source
+    includes the second sajdah of Surah Al-Hajj, 22:77; the Hanafi
+    count of 14 excludes it), 7 manzil.
+    """
+    data = fetch_json(f"{ALQURAN}/quran/quran-uthmani",
+                      cache_dir / "alquran_quran-uthmani.json")
+    flat = []
+    for surah in data["data"]["surahs"]:
+        for ayah in surah["ayahs"]:
+            flat.append((surah["number"], ayah))
+    check(len(flat) == TOTAL_AYAHS,
+          f"marks: expected {TOTAL_AYAHS} ayahs, got {len(flat)}")
+
+    def starts(field: str) -> list:
+        return [[s, a["numberInSurah"], a[field]]
+                for i, (s, a) in enumerate(flat)
+                if i == 0 or flat[i - 1][1][field] != a[field]]
+
+    ruku_ends = [[s, a["numberInSurah"], a["ruku"]]
+                 for i, (s, a) in enumerate(flat)
+                 if i == len(flat) - 1 or flat[i + 1][1]["ruku"] != a["ruku"]]
+    hizb_quarter_starts = starts("hizbQuarter")
+    manzil_starts = starts("manzil")
+    sajdahs = [[s, a["numberInSurah"], a["sajda"]["id"],
+                1 if a["sajda"].get("obligatory") else 0]
+               for s, a in flat if a.get("sajda")]
+
+    check([r[2] for r in ruku_ends] == list(range(1, 557)),
+          f"marks: expected 556 ruku in order, got {len(ruku_ends)}")
+    check([h[2] for h in hizb_quarter_starts] == list(range(1, 241)),
+          f"marks: expected 240 hizb quarters, got {len(hizb_quarter_starts)}")
+    check([m[2] for m in manzil_starts] == list(range(1, 8)),
+          f"marks: expected 7 manzil, got {len(manzil_starts)}")
+    check(len(sajdahs) == 15 and sajdahs[0][:2] == [7, 206],
+          f"marks: expected 15 sajdahs starting 7:206, got {sajdahs}")
+    print(f"marks: {len(ruku_ends)} ruku, {len(hizb_quarter_starts)} "
+          f"hizb quarters, {len(sajdahs)} sajdah, "
+          f"{len(manzil_starts)} manzil OK")
+    return {
+        "rukuEnds": ruku_ends,
+        "hizbQuarterStarts": hizb_quarter_starts,
+        "sajdahs": sajdahs,
+        "manzilStarts": manzil_starts,
+    }
 
 
 def build_mushaf_page(page: int, cache_dir: Path) -> dict:
@@ -228,6 +315,13 @@ def main() -> int:
             "edition": edition,
             "surahs": translation,
         })
+
+    sizes["marks.json.gz"] = write_gz_json(ASSETS_DIR / "marks.json.gz", {
+        "v": 1,
+        "source": "AlQuran Cloud (api.alquran.cloud) edition quran-uthmani "
+                  "ayah metadata (ruku/hizbQuarter/sajda/manzil)",
+        **build_marks(cache_dir),
+    })
 
     print(f"Downloading {TOTAL_PAGES} mushaf pages "
           f"({args.workers} at a time, retries with backoff)...")

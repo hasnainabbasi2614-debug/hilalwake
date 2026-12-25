@@ -4,13 +4,12 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'design.dart';
 import 'hadith_data.dart';
-import 'ibadat_page.dart';
 import 'device.dart';
 import 'languages.dart';
-import 'nafl_page.dart';
 import 'prayer_logic.dart';
 import 'quran_api.dart';
 import 'store.dart';
+import 'wake_alarm_page.dart';
 
 typedef Translate = String Function(String key);
 
@@ -121,19 +120,23 @@ class SehriAlarmControl extends StatelessWidget {
   }
 }
 
-/// Unique Ramadan tab: mode, Sehri/Iftar alarms, countdown, 30-day
-/// Sehri/Iftar list, roza tracker, Taraweeh + Laylatul Qadr reminders,
-/// authentic duas, and a daily Quran goal.
+/// Simple Ramadan tab (Ali ka faisla 2026-12-25): status aur aaj ki
+/// Sehri/Iftar, Sehri alarm + Iftar azan, Sehri/Iftar duayein,
+/// aaj ki hadith ka aik card, aur roza tracker. Bas.
 class RamadanPage extends StatefulWidget {
   const RamadanPage({
     super.key,
     required this.store,
     required this.t,
     required this.onChanged,
+    this.onAwake,
   });
   final AppStore store;
   final Translate t;
   final Future<void> Function() onChanged;
+
+  /// "Main uth gaya" par premium 5-minute check lagane ke liye.
+  final Future<void> Function()? onAwake;
 
   @override
   State<RamadanPage> createState() => _RamadanPageState();
@@ -190,9 +193,6 @@ class _RamadanPageState extends State<RamadanPage> {
     final daysLeft = daysUntilRamadan(hijri);
     final dayNumber = ramadanDayNumber(hijri);
     final trackerYear = trackedRamadanYear(hijri);
-    store.ensureQuranGoalDay(
-      '${localNow.year}-${localNow.month}-${localNow.day}',
-    );
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -213,12 +213,12 @@ class _RamadanPageState extends State<RamadanPage> {
             // Shortcut button: bare aur saaf, aik tap mein section/page.
             // Naya user 10 second mein samajh jaye kya kahan hai.
             GridView.count(
-              crossAxisCount: 3,
+              crossAxisCount: 4,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              childAspectRatio: 1.22,
+              childAspectRatio: 0.95,
               children: [
                 _shortcutTile(
                   Icons.alarm,
@@ -239,35 +239,6 @@ class _RamadanPageState extends State<RamadanPage> {
                   Icons.check_circle_outline,
                   _l('Tracker', 'Tracker'),
                   () => _scrollTo(_trackerKey),
-                ),
-                _shortcutTile(
-                  Icons.wb_sunny_outlined,
-                  _l('Nafl fasts', 'Nafli rozay'),
-                  () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            NaflPage(store: store, t: t, onChanged: _changed),
-                      ),
-                    );
-                    if (mounted) setState(() {});
-                  },
-                ),
-                _shortcutTile(
-                  Icons.workspace_premium_outlined,
-                  t('ibadatCoach'),
-                  () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => IbadatCoachPage(
-                          store: store,
-                          t: t,
-                          onChanged: widget.onChanged,
-                        ),
-                      ),
-                    );
-                    if (mounted) setState(() {});
-                  },
                 ),
               ],
             ),
@@ -412,6 +383,16 @@ class _RamadanPageState extends State<RamadanPage> {
                 ],
               ),
             ),
+            const SizedBox(height: 12),
+            // "Main uth gaya" repeat alarm — free, alarm section mein.
+            GlassCard(
+              child: WakeAlarmControl(
+                store: store,
+                t: t,
+                onChanged: _changed,
+                onAwake: widget.onAwake,
+              ),
+            ),
             // 3) Sehri ki Dua (niyyat)
             SectionHeader(
               t('sehriDuaTitle'),
@@ -425,7 +406,7 @@ class _RamadanPageState extends State<RamadanPage> {
               icon: Icons.volunteer_activism_outlined,
             ),
             _IftarDuasCard(store: store, t: t),
-            // 5) Hadith — roz ek + mustanad ahadith ki list
+            // 5) Hadith — sirf aaj ki hadith ka aik card
             SectionHeader(
               _l('Hadith of the day', 'Aaj ki hadith'),
               icon: Icons.menu_book_outlined,
@@ -447,217 +428,6 @@ class _RamadanPageState extends State<RamadanPage> {
               hijri: hijri,
               localNow: localNow,
               daysLeft: daysLeft,
-            ),
-            // 7) Nafli Roze: Ramadan page par sirf wazeh card/button,
-            // poori tafseel alag page par.
-            SectionHeader(t('naflTitle'), icon: Icons.wb_sunny_outlined),
-            GlassCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                leading: Icon(Icons.wb_sunny_outlined, color: HW.primary),
-                title: Text(
-                  t('naflTitle'),
-                  style: TextStyle(color: HW.ink, fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(t('naflSub'), style: TextStyle(color: HW.muted)),
-                trailing: Icon(Icons.chevron_right, color: HW.primary),
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          NaflPage(store: store, t: t, onChanged: _changed),
-                    ),
-                  );
-                  if (mounted) setState(() {});
-                },
-              ),
-            ),
-            // Taraweeh + Laylatul Qadr: apna alag header.
-            SectionHeader(
-              _l('Taraweeh & Laylatul Qadr', 'Taraweeh aur Laylatul Qadr'),
-              icon: Icons.mosque_outlined,
-            ),
-            GlassCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  SwitchListTile(
-                    secondary: Icon(Icons.mosque, color: HW.primary),
-                    title: Text(
-                      t('taraweehReminder'),
-                      style: TextStyle(color: HW.ink),
-                    ),
-                    subtitle: Text(
-                      '${store.taraweehDelayMinutes} ${t('minutesAfterIsha')}',
-                      style: TextStyle(color: HW.muted),
-                    ),
-                    value: store.taraweehEnabled,
-                    activeThumbColor: HW.primary,
-                    activeTrackColor: HW.sehriDeep,
-                    onChanged: (v) async {
-                      store.taraweehEnabled = v;
-                      await _changed();
-                    },
-                  ),
-                  if (store.taraweehEnabled)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                      child: Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final minutes in const [0, 15, 30, 45, 60, 90])
-                            ChoiceChip(
-                              label: Text('$minutes min'),
-                              selected: store.taraweehDelayMinutes == minutes,
-                              selectedColor: HW.primary,
-                              backgroundColor: HW.surface,
-                              side: BorderSide(color: HW.border),
-                              labelStyle: TextStyle(
-                                color: store.taraweehDelayMinutes == minutes
-                                    ? HW.onPrimary
-                                    : HW.ink,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              onSelected: (_) async {
-                                store.taraweehDelayMinutes = minutes;
-                                await _changed();
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                  Divider(
-                    color: HW.border,
-                    height: 1,
-                    indent: 20,
-                    endIndent: 20,
-                  ),
-                  SwitchListTile(
-                    secondary: Icon(Icons.star, color: HW.accent),
-                    title: Text(
-                      t('laylatulQadr'),
-                      style: TextStyle(color: HW.ink),
-                    ),
-                    subtitle: Text(
-                      t('laylatulQadrSub'),
-                      style: TextStyle(color: HW.muted, fontSize: 12),
-                    ),
-                    value: store.laylatulQadrReminder,
-                    activeThumbColor: HW.primary,
-                    activeTrackColor: HW.sehriDeep,
-                    onChanged: (v) async {
-                      store.laylatulQadrReminder = v;
-                      await _changed();
-                    },
-                  ),
-                ],
-              ),
-            ),
-            // 8) 30 din ki Sehri/Iftar list: alag page, button se.
-            SectionHeader(t('thirtyDays'), icon: Icons.calendar_month),
-            GlassCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                leading: Icon(Icons.calendar_month, color: HW.primary),
-                title: Text(
-                  t('thirtyDays'),
-                  style: TextStyle(color: HW.ink, fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(
-                  _l(
-                    'Sehri and Iftar times for all 30 days',
-                    'Poore 30 din ke Sehri aur Iftar ke waqt',
-                  ),
-                  style: TextStyle(color: HW.muted),
-                ),
-                trailing: Icon(Icons.chevron_right, color: HW.primary),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ThirtyDaysPage(store: store, t: t),
-                  ),
-                ),
-              ),
-            ),
-            // 9) Quran daily goal
-            SectionHeader(t('quranGoal'), icon: Icons.auto_stories_outlined),
-            // Daily Quran goal
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${store.quranPagesReadToday} / '
-                    '${store.quranDailyGoalPages} ${t('pagesToday')}',
-                    style: TextStyle(
-                      color: HW.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: store.quranDailyGoalPages == 0
-                        ? 0
-                        : (store.quranPagesReadToday /
-                                  store.quranDailyGoalPages)
-                              .clamp(0.0, 1.0),
-                    color: HW.primary,
-                    backgroundColor: HW.sehriDeep,
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final pages in const [1, 2, 5, 10, 20])
-                        ChoiceChip(
-                          label: Text('$pages'),
-                          selected: store.quranDailyGoalPages == pages,
-                          selectedColor: HW.primary,
-                          backgroundColor: HW.surface,
-                          side: BorderSide(color: HW.border),
-                          labelStyle: TextStyle(
-                            color: store.quranDailyGoalPages == pages
-                                ? HW.onPrimary
-                                : HW.ink,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          onSelected: (_) async {
-                            store.quranDailyGoalPages = pages;
-                            await _changed();
-                          },
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            // ---- 10. Ibadat Coach (premium) ----
-            SectionHeader(
-              t('ibadatCoach'),
-              icon: Icons.workspace_premium_outlined,
-            ),
-            GlassCard(
-              padding: EdgeInsets.zero,
-              child: ListTile(
-                leading: Icon(
-                  Icons.workspace_premium_outlined,
-                  color: HW.primary,
-                ),
-                title: Text(t('ibadatCoach'), style: TextStyle(color: HW.ink)),
-                subtitle: Text(t('ibadatCoachSub')),
-                trailing: Icon(Icons.chevron_right, color: HW.primary),
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => IbadatCoachPage(
-                        store: store,
-                        t: t,
-                        onChanged: widget.onChanged,
-                      ),
-                    ),
-                  );
-                  if (mounted) setState(() {});
-                },
-              ),
             ),
           ],
         ),
@@ -842,157 +612,6 @@ class _RamadanPageState extends State<RamadanPage> {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// 30 din ki Sehri/Iftar list — alag page (Ramadan page par sirf
-/// button hai, taake woh page lamba aur bikhra na lage).
-class ThirtyDaysPage extends StatelessWidget {
-  const ThirtyDaysPage({super.key, required this.store, required this.t});
-  final AppStore store;
-  final Translate t;
-
-  @override
-  Widget build(BuildContext context) {
-    final city = store.city;
-    final now = DateTime.now().toUtc();
-    final location = tz.getLocation(city.timeZone);
-    final localNow = tz.TZDateTime.from(now, location);
-    final hijri = store.hijriDateFor(
-      localNow.year,
-      localNow.month,
-      localNow.day,
-    );
-    final ramadanActive = store.isRamadanOn(
-      localNow.year,
-      localNow.month,
-      localNow.day,
-    );
-    final daysLeft = daysUntilRamadan(hijri);
-    // Ramadan mein aaj se, warna andazan 1 Ramadan se.
-    final listStart = ramadanActive || ramadanDayNumber(hijri) != null
-        ? now
-        : now.add(Duration(days: daysLeft));
-    final fmt = DateFormat.jm();
-    return Scaffold(
-      backgroundColor: HW.background,
-      appBar: AppBar(
-        backgroundColor: HW.background,
-        foregroundColor: HW.ink,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(t('thirtyDays')),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          children: [
-            Text(
-              '${city.label} • ${t('moonSightingNote')}',
-              style: TextStyle(color: HW.muted, fontSize: 12.5),
-            ),
-            const SizedBox(height: 14),
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < 30; i++)
-                    _dayRow(listStart.add(Duration(days: i)), fmt, location),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _dayRow(DateTime instant, DateFormat fmt, tz.Location location) {
-    final day = store.prayersForInstant(instant);
-    final local = tz.TZDateTime.from(instant.toUtc(), location);
-    final hijri = store.hijriDateFor(local.year, local.month, local.day);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Text(
-              '${DateFormat.MMMd().format(local)} • ${hijri.label}',
-              style: TextStyle(color: HW.ink, fontSize: 12.5, height: 1.35),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              '${t('sehriEnd')} ${fmt.format(day.sehriEnd)}',
-              style: TextStyle(
-                color: HW.primary,
-                fontWeight: FontWeight.w600,
-                fontSize: 12.5,
-                height: 1.35,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              '${t('iftar')} ${fmt.format(day.iftar)}',
-              style: TextStyle(
-                color: HW.accent,
-                fontWeight: FontWeight.w600,
-                fontSize: 12.5,
-                height: 1.35,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Nafli Roze — alag page (Ramadan page se wazeh card/button se
-/// khulta hai; bottom nav wahi Home, Quran Pak, Ramadan, Settings).
-class NaflPage extends StatelessWidget {
-  const NaflPage({
-    super.key,
-    required this.store,
-    required this.t,
-    required this.onChanged,
-  });
-  final AppStore store;
-  final Translate t;
-  final Future<void> Function() onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: HW.background,
-      appBar: AppBar(
-        backgroundColor: HW.background,
-        foregroundColor: HW.ink,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(t('naflTitle')),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                t('naflSub'),
-                style: TextStyle(color: HW.muted, height: 1.45),
-              ),
-              const SizedBox(height: 16),
-              NaflSection(store: store, t: t, onChanged: onChanged),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1354,11 +973,11 @@ const _madhabDuas = <_MadhabDuas>[
   ),
 ];
 
-/// Hadith section (Ramadan tab section 5): roz ek hadith tareekh ke
-/// hisaab se rotate hoti hai, neeche tamam ahadith ki list aur
-/// alag label ke sath Quran ki ayat. Tarjuma sirf English/Roman
-/// Urdu mein hai — doosri language chuni ho to English dikhta hai
-/// aur note saaf likha hota hai.
+/// Hadith section (Ramadan tab section 5): sirf aaj ki hadith ka
+/// aik card, tareekh ke hisaab se roz rotate hoti hai. Lambi list
+/// hata di gayi hai (app simple rakhne ke liye). Tarjuma sirf
+/// English/Roman Urdu mein hai — doosri language chuni ho to
+/// English dikhta hai aur note saaf likha hota hai.
 class _HadithSection extends StatelessWidget {
   const _HadithSection({
     required this.store,
@@ -1417,179 +1036,11 @@ class _HadithSection extends StatelessWidget {
             style: HW.caption,
           ),
         ],
-        const SizedBox(height: 12),
-        // Baqi ahadith alag list page par, taake Ramadan page
-        // lamba na ho.
-        OutlinedButton.icon(
-          icon: const Icon(Icons.menu_book_outlined),
-          label: Text(_l('More hadith', 'Aur ahadith')),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: HW.primary,
-            side: BorderSide(color: HW.primary),
-            padding: const EdgeInsets.symmetric(vertical: 13),
-          ),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => HadithListPage(store: store)),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Ayat alag card, alag label — hadith nahi.
-        GlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.menu_book, color: HW.primary, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _l(
-                        'Ayat from the Quran (not a hadith) — '
-                            '${ramadanAyat.titleEn}',
-                        'Quran ki ayat (ye hadith nahi hai) — '
-                            '${ramadanAyat.titleUr}',
-                      ),
-                      style: HW.cardTitle,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _hadithBody(ramadanAyat),
-            ],
-          ),
-        ),
       ],
     );
   }
 
   Widget _hadithBody(HadithEntry h) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(h.arabic, textAlign: TextAlign.right, style: HW.arabicDua),
-        const SizedBox(height: 8),
-        Text(_l(h.en, h.ur), style: HW.body),
-        const SizedBox(height: 6),
-        Text(
-          '${_l(h.narratorEn, h.narratorUr)} • ${h.reference}',
-          style: HW.caption,
-        ),
-      ],
-    );
-  }
-}
-
-/// Tamam ahadith ki list — alag page ("Aur ahadith" button se).
-/// Ramadan wali pehle, phir saal-bhar wali; aakhir mein Quran ki
-/// ayat alag wazeh label ke sath (hadith nahi hai).
-class HadithListPage extends StatelessWidget {
-  const HadithListPage({super.key, required this.store});
-  final AppStore store;
-
-  bool get _urdu => store.language == 'ur';
-  String _l(String en, String ur) => _urdu ? ur : en;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: HW.background,
-      appBar: AppBar(
-        backgroundColor: HW.background,
-        foregroundColor: HW.ink,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(_l('Authentic hadith', 'Mustanad ahadith')),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          children: [
-            if (store.language != 'ur' && store.language != 'en') ...[
-              Text(
-                'Hadith translations are available in English and '
-                'Roman Urdu only, so English is shown here.',
-                style: HW.caption,
-              ),
-              const SizedBox(height: 12),
-            ],
-            _group(
-              _l('Ramadan & fasting hadith', 'Ramadan aur roze ki ahadith'),
-              ramadanHadith,
-            ),
-            const SizedBox(height: 18),
-            _group(
-              _l('Hadith for the whole year', 'Saal bhar ki ahadith'),
-              yearRoundHadith,
-            ),
-            const SizedBox(height: 18),
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.menu_book, color: HW.primary, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _l(
-                            'Ayat from the Quran (not a hadith) — '
-                                '${ramadanAyat.titleEn}',
-                            'Quran ki ayat (ye hadith nahi hai) — '
-                                '${ramadanAyat.titleUr}',
-                          ),
-                          style: HW.cardTitle,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _body(ramadanAyat),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _group(String title, List<HadithEntry> entries) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(title, style: HW.cardTitle),
-        const SizedBox(height: 10),
-        GlassCard(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
-          child: Column(
-            children: [
-              for (final hadith in entries)
-                ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(bottom: 14),
-                  iconColor: HW.primary,
-                  collapsedIconColor: HW.muted,
-                  title: Text(
-                    _l(hadith.titleEn, hadith.titleUr),
-                    style: TextStyle(
-                      color: HW.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(hadith.reference, style: HW.caption),
-                  children: [_body(hadith)],
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _body(HadithEntry h) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

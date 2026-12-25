@@ -5,15 +5,13 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-import 'backup_ui.dart';
 import 'cities.dart';
 import 'design.dart';
 import 'device.dart';
-import 'ibadat_logic.dart';
-import 'ibadat_page.dart';
 import 'languages.dart';
-import 'nafl_page.dart';
+import 'wake_alarm_page.dart';
 import 'notifications.dart';
+import 'premium_wake.dart';
 import 'ramadan_page.dart';
 import 'prayer_logic.dart';
 import 'qibla_tasbih.dart';
@@ -99,6 +97,9 @@ const _strings = <String, Map<String, String>>{
     'page': 'Page',
     'juzz': 'Juzz',
     'ayah': 'Ayah',
+    'rukuMark': 'Ruku',
+    'sajdahMark': 'Sajdah-e-Tilawat',
+    'manzilMark': 'Manzil',
     'translationOff': 'Translation is off',
     'chooseTranslation': 'Translation language',
     'searchTranslation': 'Search language or translator',
@@ -167,12 +168,6 @@ const _strings = <String, Map<String, String>>{
         'moon sighting.',
     'rozaTracker': 'Roza tracker',
     'rozaTrackerSub': 'Tap a day to mark the fast as kept.',
-    'taraweehReminder': 'Taraweeh reminder',
-    'minutesAfterIsha': 'minutes after Isha',
-    'laylatulQadr': 'Laylatul Qadr nights',
-    'laylatulQadrSub':
-        'Reminder at Maghrib starting the 21st, 23rd, 25th, 27th and '
-        '29th nights.',
     'sehriDuaTitle': 'Sehri intention (niyyah)',
     'sehriDuaMeaning': 'I intend to keep tomorrow\'s fast of Ramadan.',
     'sehriDuaSource':
@@ -283,9 +278,6 @@ const _strings = <String, Map<String, String>>{
     'sectionMore': 'More',
     'loading': 'Loading…',
     'noResults': 'Nothing found. Try another search.',
-    'quranGoal': 'Daily Quran goal',
-    'pagesToday': 'pages today',
-    'thirtyDays': '30 days — Sehri & Iftar',
     'languageNote':
         'Every language with a Quran translation is listed. Choosing '
         'one also sets the Quran translation to that language.',
@@ -299,157 +291,71 @@ const _strings = <String, Map<String, String>>{
         'Note: there is no Arabic translation edition (the Quran '
         'itself is in Arabic), so the translation is set to English. '
         'You can change it in Settings.',
-    'naflTitle': 'Nafli Roze (voluntary fasts)',
-    'naflSub':
-        'Authentic voluntary fasts with sources. The list and virtues '
-        'are free for everyone.',
-    'naflUpcoming': 'Upcoming nafl fasts',
-    'naflFreeNote': 'Free: list, virtues and sources',
-    'naflPremiumNote':
-        'Premium: tracker, achievements, reminders and full-year '
-        'calendar',
-    'naflProhibitedNote':
-        'Fasting is not allowed on Eid al-Fitr, Eid al-Adha and the '
-        'days of Tashreeq (11–13 Dhul-Hijjah) — no reminders are set '
-        'for those days. (Sahih Muslim 1141; Bukhari 1990)',
-    'naflMoonNote':
-        'Hijri dates are calculated and may differ by one day from '
-        'local moon sighting.',
-    'naflVirtues': 'Virtues & sources',
-    'nafl_monThu_name': 'Monday & Thursday fasts',
-    'nafl_monThu_virtue':
-        'Deeds are presented on Monday and Thursday, and the Prophet '
-        'ﷺ liked his deeds to be presented while fasting.',
-    'nafl_ayyamBeed_name': 'Ayyam-e-Beed (13, 14, 15 of each month)',
-    'nafl_ayyamBeed_virtue':
-        'Fasting three days every month is like fasting the whole '
-        'year; these are the bright days (13th, 14th, 15th).',
-    'nafl_ashura_name': 'Ashura (9 & 10 Muharram)',
-    'nafl_ashura_virtue':
-        'The Ashura fast expiates the sins of the previous year. '
-        'Fast the 9th with the 10th to differ from the Jews.',
-    'nafl_arafah_name': 'Day of Arafah (9 Dhul-Hijjah)',
-    'nafl_arafah_virtue':
-        'Expiates the sins of the previous year and the coming year '
-        '(for those not performing Hajj).',
-    'nafl_shawwalSix_name': 'Six fasts of Shawwal',
-    'nafl_shawwalSix_virtue':
-        'Whoever fasts Ramadan then six days of Shawwal, it is as if '
-        'he fasted the whole year. Any six days after Eid; the '
-        'calendar suggests 2–7 Shawwal.',
-    'nafl_shaban_name': "Sha'ban fasts",
-    'nafl_shaban_virtue':
-        "The Prophet ﷺ fasted most of Sha'ban — more than any other "
-        'month besides Ramadan.',
-    'nafl_muharram_name': 'Muharram fasts',
-    'nafl_muharram_virtue':
-        'The best fasts after Ramadan are in Allah\'s month, '
-        'Muharram.',
-    'nafl_dawud_name': 'Alternate-day fast (Dawud عليه السلام)',
-    'nafl_dawud_virtue':
-        'The most beloved fast to Allah is the fast of Dawud: fast '
-        'one day, break the next. Advanced — switch it on below to '
-        'add it to your calendar.',
-    'naflDawudToggle': 'Follow alternate-day fast',
-    'naflTracker': 'Nafl roza tracker',
-    'naflTrackerSub':
-        'Mark each nafl fast you keep. History & streak '
-        'are saved.',
-    'naflTotal': 'Total nafl fasts',
-    'naflStreak': 'Current streak (days)',
-    'naflAllFasts': 'Ramadan + nafl fasts together',
-    'naflAchievements': 'Achievements',
-    'ach_shawwalSix': 'Shawwal ke 6 mukammal',
-    'ach_ayyamBeedMonth': 'Ayyam-e-Beed month complete',
-    'ach_monThuStreak': 'Monday–Thursday 4-week streak',
-    'ach_ashuraArafah': 'Ashura + Arafah',
-    'ach_total10': '10 nafl fasts',
-    'ach_total25': '25 nafl fasts',
-    'ach_total50': '50 nafl fasts',
-    'ach_total100': '100 nafl fasts',
-    'naflReminders': 'Nafl reminders',
-    'naflNightBefore': 'Reminder the night before',
-    'naflNightBeforeSub': 'At Maghrib, the evening before the fast',
-    'naflSehriAlarm': 'Sehri alarm on nafl days',
-    'naflSehriAlarmSub': 'Uses your Sehri wake-up time setting',
-    'naflYearCalendar': 'Full-year nafl calendar',
-    'naflYearCalendarSub': 'Every nafl fast of the coming Hijri year',
-    'premium': 'HilalWake Premium',
-    'premiumLocked': 'Premium feature',
-    'premiumTap': 'Tap to see Premium',
-    'premiumBenefits':
-        'Ibadat Coach: prayer tracker with streak & weekly/monthly report\n'
-        'Qaza plan: remaining qaza prayers & fasts with a finish-date estimate\n'
-        'Quran Khatm planner: daily pages, target date & revision reminders\n'
-        'Fajr/Sehri "I am awake" repeat alarm (up to 3 reminders)\n'
-        'Nafl roza tracker with history, streak & achievements\n'
-        'Night-before reminders + Sehri alarm for nafl fasts\n'
-        'Full-year nafl calendar',
-    'ibadatCoach': 'Ibadat Coach',
-    'ibadatCoachSub': 'Prayer tracker, qaza plan & Quran Khatm planner',
-    'ibadatToday': 'Today',
-    'ibadatStreak': 'day streak',
-    'ibadatFajrStreak': 'Fajr streak',
-    'ibadatNamazTracker': 'Prayer tracker',
-    'ibadatMarkParhi': 'Prayed',
-    'ibadatMarkQaza': 'Qaza',
-    'ibadatMarkMiss': 'Missed',
-    'ibadatMarkNote':
-        'Prayed = on time. Qaza = made up later the same day. '
-        'Missed adds one to your qaza list below. Tap again to clear.',
-    'ibadatNotYet': 'Time has not come yet',
-    'ibadatWeek': 'Last 7 days',
-    'ibadatMonth': 'Last 30 days',
-    'ibadatQazaPlan': 'Qaza plan',
-    'ibadatQazaNote':
-        'This is only counting and record-keeping, not a fatwa. '
-        'For religious guidance about qaza, please ask a mufti.',
-    'ibadatQazaRozay': 'Qaza fasts',
-    'ibadatQazaDailyTarget': 'Qaza prayers per day',
-    'ibadatQazaWeeklyTarget': 'Qaza fasts per week',
-    'ibadatQazaFinish': 'At this pace you finish around',
-    'ibadatQazaDone': 'Nothing remaining. Alhamdulillah!',
-    'ibadatQazaReminder': 'Daily qaza reminder',
-    'ibadatQazaReminderSub': 'A gentle reminder after Isha',
-    'ibadatQuranPlan': 'Quran Khatm planner',
-    'ibadatQuranRemaining': 'pages remaining',
-    'ibadatQuranDaily': 'Pages per day',
-    'ibadatQuranFinish': 'Khatm around',
-    'ibadatQuranTargetDate': 'Target date',
-    'ibadatQuranNoTarget': 'No target date',
-    'ibadatQuranNeedPerDay': 'pages per day needed for your target',
-    'ibadatQuranRevision': 'Revision reminder',
-    'ibadatQuranRevisionSub': 'Daily reminder to revise what you read',
-    'ibadatWake': '"I am awake" repeat alarm',
-    'ibadatWakeSub':
-        'After the Fajr (in Ramadan, Sehri) alarm, it rings again '
-        'until you tap "I am awake" — at most 3 times, then it stops.',
-    'ibadatWakeEvery': 'Repeat every',
-    'ibadatWakeMinutes': 'minutes',
-    'ibadatAwakeButton': 'I am awake',
-    'ibadatAwakeDone': 'Marked awake today. Remaining repeats are off.',
-    'ibadatLockedNote':
-        'Quran, azan, prayer/Sehri/Iftar times, duas, hadith, Qibla '
-        'and tasbih stay free for everyone. Premium is the coach: '
-        'records, plans, streaks and reminders.',
+    'wakeAlarm': '"I am awake" repeat alarm',
+    'wakeAlarmSub':
+        'One alarm is easy to sleep through. This alarm rings again '
+        'after Fajr (in Ramadan, after the Sehri alarm) until you '
+        'open HilalWake and tap "I am awake" — at most 3 times, '
+        'then it stops. That is an Android limit, not a promise '
+        'that it will wake everyone.',
+    'wakeEvery': 'Repeat every',
+    'wakeMinutes': 'minutes',
+    'awakeButton': 'I am awake',
+    'awakeDone': 'Marked awake today. Remaining repeats are off.',
+    'wakeCardSub': 'Rings again until you tap "I am awake" — free',
+    'premiumTitle': 'Premium — Wake up by your name',
+    'premiumCardSub': 'The alarm calls your name: "Wake up Ali"',
+    'premiumHeadline': 'An alarm that calls your name',
+    'premiumBody':
+        'Write your name once. At Fajr time (and at the Sehri alarm '
+        'in Ramadan) the alarm speaks in your phone\'s own voice: '
+        '"Wake up Ali, wake up Ali, it is time for Fajr" — again '
+        'and again until you tap "I am awake". Five minutes later '
+        'it checks once more: "Ali, are you awake?" No internet '
+        'needed for the voice.',
+    'premiumFreeNote':
+        'Everything else stays free: azan at every prayer, the '
+        'repeat alarm, complete Quran, duas, tasbih and Qibla. '
+        'Premium is only this name voice and the 5-minute check.',
+    'premiumLimitNote':
+        'Honest limit: the voice speaks when you tap the alarm '
+        'notification and the app opens. If the phone is off, on '
+        'silent, or the battery saver stops the app, Android may '
+        'delay it — no alarm can promise to wake everyone.',
+    'premiumPrice': 'PKR 299/month in Pakistan · \$3.99/month abroad',
+    'premiumPaymentNote':
+        'Payment is not live yet. Premium will start with the '
+        'Google Play launch — nothing to pay inside the app today.',
+    'premiumTestUnlock': 'Unlock premium for testing (test version only)',
+    'premiumTestLock': 'Lock premium again (test version only)',
+    'premiumNameAlarm': 'Wake me by my name',
+    'premiumNameAlarmSub':
+        'Fajr and Sehri alarms speak your name until you tap '
+        '"I am awake", then check again after 5 minutes.',
+    'premiumYourName': 'Your name',
+    'premiumNameHint': 'For example: Ali',
+    'premiumVoiceLang': 'Voice language',
+    'premiumVoiceLangApp': 'App language (your country)',
+    'premiumVoiceLangNote':
+        'By default the alarm speaks your app language — Turkish '
+        'in Turkey, Arabic in Arab countries, and so on. Or pick '
+        'a voice language yourself. If your phone has no voice '
+        'for that language, an English voice will read it.',
+    'premiumTestVoice': 'Hear the voice',
+    'premiumTesting': 'Speaking…',
+    'premiumVoiceFailed':
+        'Voice could not play on this phone. The azan alarm will '
+        'still ring as usual.',
+    'premiumCheckNote':
+        'Tap "I am awake" to stop the voice. HilalWake will check '
+        'once more after 5 minutes.',
+    'premiumAwakeYes': 'Yes, I am awake',
+    'premiumAwakeNotYet': 'Not yet',
     'theme': 'App theme',
     'themeLight': 'Light',
     'themeDark': 'Dark',
     'themeSystem': 'Phone setting',
     'themeSub': 'Dark theme applies to the whole app, Quran pages included',
-    'premiumPrice':
-        'Test price: PKR 299/month in Pakistan, US\$3.99/month '
-        'overseas. Final price will be confirmed at launch.',
-    'premiumComingSoon':
-        'Premium is coming soon with the Play Store launch. '
-        'Payments are not live yet, so nothing can be bought here '
-        'right now.',
-    'premiumTestUnlock': 'Unlock Premium for testing (test build only)',
-    'premiumTestNote':
-        'Only for testing this build. This button will be removed '
-        'before the Play Store release.',
-    'premiumActive': 'Premium is active (test unlock)',
-    'premiumTurnOff': 'Turn test Premium off',
     'exactAlarmBanner': 'Allow this so the azan rings exactly on time',
     'exactAlarmBannerSub':
         'Without this permission Android may ring the azan a few '
@@ -497,7 +403,6 @@ const _strings = <String, Map<String, String>>{
         'Shift any prayer by a few minutes. The shown time, azan '
         'alarm, Sehri/Iftar and widget all use the shifted time.',
     'prayerAdjustReset': 'Reset all to zero',
-    'sectionBackup': 'Backup',
     'sectionQiblaTasbih': 'Qibla & Tasbih',
     'qiblaTitle': 'Qibla direction',
     'qiblaSub': 'Compass arrow towards the Kaaba from your city',
@@ -592,6 +497,9 @@ const _strings = <String, Map<String, String>>{
     'page': 'Page',
     'juzz': 'Juzz',
     'ayah': 'Ayah',
+    'rukuMark': 'Ruku',
+    'sajdahMark': 'Sajdah-e-Tilawat',
+    'manzilMark': 'Manzil',
     'translationOff': 'Tarjuma band hai',
     'chooseTranslation': 'Tarjumay ki zuban',
     'searchTranslation': 'Zuban ya mutarjim talash karein',
@@ -659,12 +567,6 @@ const _strings = <String, Map<String, String>>{
         'Hijri calendar ka andaza hai; asal shuruaat chand dekhne par hai.',
     'rozaTracker': 'Roza tracker',
     'rozaTrackerSub': 'Din par tap karein, roza rakha hua mark ho jayega.',
-    'taraweehReminder': 'Taraweeh reminder',
-    'minutesAfterIsha': 'minute Isha ke baad',
-    'laylatulQadr': 'Laylatul Qadr ki raatein',
-    'laylatulQadrSub':
-        '21, 23, 25, 27 aur 29vi raat shuru honay par Maghrib mein '
-        'reminder.',
     'sehriDuaTitle': 'Sehri ki niyyat',
     'sehriDuaMeaning': 'Main ne Ramadan ke kal ke rozay ki niyyat ki.',
     'sehriDuaSource':
@@ -783,9 +685,6 @@ const _strings = <String, Map<String, String>>{
     'sectionMore': 'Mazeed',
     'loading': 'Load ho raha hai…',
     'noResults': 'Kuch nahi mila. Doosri talash kar ke dekhein.',
-    'quranGoal': 'Rozana Quran ka target',
-    'pagesToday': 'pages aaj',
-    'thirtyDays': '30 din — Sehri aur Iftar',
     'languageNote':
         'Jin zubanon mein Quran ka tarjuma hai woh sab yahan hain. '
         'Zuban chunne se Quran ka tarjuma bhi usi zuban mein ho jayega.',
@@ -799,160 +698,71 @@ const _strings = <String, Map<String, String>>{
         'Note: Arabic tarjumay ki edition nahi hai (Quran khud Arabic '
         'mein hai), is liye tarjuma English set kiya hai. Settings se '
         'badal sakte hain.',
-    'naflTitle': 'Nafli Roze',
-    'naflSub':
-        'Mustanad nafli roze hawalon ke sath. List aur fazail sab ke '
-        'liye muft hain.',
-    'naflUpcoming': 'Aane walay nafli roze',
-    'naflFreeNote': 'Muft: list, fazail aur hawale',
-    'naflPremiumNote':
-        'Premium: tracker, achievements, reminders aur poore saal '
-        'ka calendar',
-    'naflProhibitedNote':
-        'Eid-ul-Fitr, Eid-ul-Adha aur Ayyam-e-Tashreeq (11–13 '
-        'Dhul-Hijjah) mein roza mana hai — un dinon par reminder '
-        'nahi lagta. (Sahih Muslim 1141; Bukhari 1990)',
-    'naflMoonNote':
-        'Hijri tareekhein hisabi hain, chand dekhne se ek din ka '
-        'farq ho sakta hai.',
-    'naflVirtues': 'Fazail aur hawale',
-    'nafl_monThu_name': 'Peer aur Jumerat ke roze',
-    'nafl_monThu_virtue':
-        'Peer aur Jumerat ko aamaal pesh hote hain, aur Nabi ﷺ '
-        'pasand karte thay ke aamaal rozay ki haalat mein pesh hon.',
-    'nafl_ayyamBeed_name': 'Ayyam-e-Beed (har mahine 13, 14, 15)',
-    'nafl_ayyamBeed_virtue':
-        'Har mahine teen roze poore saal ke rozon jaisay hain; ye '
-        'roshan din hain (13, 14, 15 tareekh).',
-    'nafl_ashura_name': 'Ashura (9 aur 10 Muharram)',
-    'nafl_ashura_virtue':
-        'Ashura ka roza pichle saal ke gunahon ka kaffara hai. '
-        'Yahudiyon se mukhtalif honay ke liye 10 ke sath 9 ka roza '
-        'bhi rakhein.',
-    'nafl_arafah_name': 'Yawm-e-Arafah (9 Dhul-Hijjah)',
-    'nafl_arafah_virtue':
-        'Pichle saal aur aane walay saal ke gunahon ka kaffara hai '
-        '(hajiyon ke ilawa).',
-    'nafl_shawwalSix_name': 'Shawwal ke 6 roze',
-    'nafl_shawwalSix_virtue':
-        'Jiss ne Ramadan ke roze rakhe phir Shawwal ke 6 roze rakhe, '
-        'goaya us ne poora saal roze rakhe. Eid ke baad koi se 6 '
-        'din; calendar 2–7 Shawwal tajweez karta hai.',
-    'nafl_shaban_name': "Sha'ban ke roze",
-    'nafl_shaban_virtue':
-        "Nabi ﷺ Sha'ban ke aksar din roza rakhte thay — Ramadan ke "
-        'baad sab se zyada isi mahine mein.',
-    'nafl_muharram_name': 'Muharram ke roze',
-    'nafl_muharram_virtue':
-        'Ramadan ke baad sab se afzal roze Allah ke mahine Muharram '
-        'ke hain.',
-    'nafl_dawud_name': 'Har doosre din roza (Dawud عليه السلام)',
-    'nafl_dawud_virtue':
-        'Allah ko sab se pasandeeda roza Dawud عليه السلام ka hai: '
-        'ek din roza, ek din iftar. Ye advanced hai — neeche on '
-        'karein to calendar mein shamil ho jayega.',
-    'naflDawudToggle': 'Har doosre din roza follow karein',
-    'naflTracker': 'Nafli roza tracker',
-    'naflTrackerSub':
-        'Jo nafli roza rakhein usay mark karein. History aur streak '
-        'save rehti hai.',
-    'naflTotal': 'Kul nafli roze',
-    'naflStreak': 'Maujooda streak (din)',
-    'naflAllFasts': 'Ramadan + nafli roze mila kar',
-    'naflAchievements': 'Achievements',
-    'ach_shawwalSix': 'Shawwal ke 6 mukammal',
-    'ach_ayyamBeedMonth': 'Ayyam-e-Beed ka mahina mukammal',
-    'ach_monThuStreak': 'Peer–Jumerat 4 haftay streak',
-    'ach_ashuraArafah': 'Ashura + Arafah',
-    'ach_total10': '10 nafli roze',
-    'ach_total25': '25 nafli roze',
-    'ach_total50': '50 nafli roze',
-    'ach_total100': '100 nafli roze',
-    'naflReminders': 'Nafli rozon ke reminders',
-    'naflNightBefore': 'Ek raat pehle reminder',
-    'naflNightBeforeSub': 'Rozay se pehle wali shaam Maghrib par',
-    'naflSehriAlarm': 'Nafli rozay par Sehri alarm',
-    'naflSehriAlarmSub': 'Aap ki Sehri alarm wali setting ke hisaab se',
-    'naflYearCalendar': 'Poore saal ka nafli calendar',
-    'naflYearCalendarSub': 'Aane walay Hijri saal ke tamam nafli roze',
-    'premium': 'HilalWake Premium',
-    'premiumLocked': 'Premium feature',
-    'premiumTap': 'Premium dekhne ke liye tap karein',
-    'premiumBenefits':
-        'Ibadat Coach: namaz tracker, streak aur haftay/mahine ki report\n'
-        'Qaza plan: baqi qaza namazein aur rozay, mukammal honay ki tareekh ke andazay ke sath\n'
-        'Quran Khatm planner: roz ke safhay, hadaf tareekh aur dohrane ki yaad-dehani\n'
-        'Fajr/Sehri "Main uth gaya" repeat alarm (zyada se zyada 3 martaba)\n'
-        'Nafli roza tracker history, streak aur achievements ke sath\n'
-        'Ek raat pehle reminder + nafli rozay par Sehri alarm\n'
-        'Poore saal ka nafli calendar',
-    'ibadatCoach': 'Ibadat Coach',
-    'ibadatCoachSub': 'Namaz tracker, qaza plan aur Quran Khatm planner',
-    'ibadatToday': 'Aaj',
-    'ibadatStreak': 'din ki streak',
-    'ibadatFajrStreak': 'Fajr streak',
-    'ibadatNamazTracker': 'Namaz tracker',
-    'ibadatMarkParhi': 'Parhi',
-    'ibadatMarkQaza': 'Qaza',
-    'ibadatMarkMiss': 'Miss',
-    'ibadatMarkNote':
-        'Parhi = waqt par. Qaza = usi din dair se parh li. '
-        'Miss karne se neeche qaza list mein ek barh jayegi. '
-        'Dobara tap karne se nishan hat jayega.',
-    'ibadatNotYet': 'Waqt abhi nahi aaya',
-    'ibadatWeek': 'Aakhri 7 din',
-    'ibadatMonth': 'Aakhri 30 din',
-    'ibadatQazaPlan': 'Qaza plan',
-    'ibadatQazaNote':
-        'Ye sirf ginti aur record hai, fatwa nahi. Qaza ke baray '
-        'mein sharai rehnumai ke liye mufti sahab se poochhein.',
-    'ibadatQazaRozay': 'Qaza rozay',
-    'ibadatQazaDailyTarget': 'Roz qaza namazein',
-    'ibadatQazaWeeklyTarget': 'Haftay mein qaza rozay',
-    'ibadatQazaFinish': 'Is raftaar se mukammal honay ka andaza',
-    'ibadatQazaDone': 'Kuch baqi nahi. Alhamdulillah!',
-    'ibadatQazaReminder': 'Rozana qaza yaad-dehani',
-    'ibadatQazaReminderSub': 'Isha ke baad naram si yaad-dehani',
-    'ibadatQuranPlan': 'Quran Khatm planner',
-    'ibadatQuranRemaining': 'safhay baqi',
-    'ibadatQuranDaily': 'Roz ke safhay',
-    'ibadatQuranFinish': 'Khatm ka andaza',
-    'ibadatQuranTargetDate': 'Hadaf tareekh',
-    'ibadatQuranNoTarget': 'Koi hadaf tareekh nahi',
-    'ibadatQuranNeedPerDay': 'safhay roz chahiyein hadaf ke liye',
-    'ibadatQuranRevision': 'Dohrane ki yaad-dehani',
-    'ibadatQuranRevisionSub': 'Jo parha hai usay dohrane ki rozana yaad-dehani',
-    'ibadatWake': '"Main uth gaya" repeat alarm',
-    'ibadatWakeSub':
-        'Fajr (Ramadan mein Sehri) alarm ke baad ye dobara bajta '
-        'rahega jab tak "Main uth gaya" na dabao — zyada se zyada '
-        '3 martaba, phir band ho jayega.',
-    'ibadatWakeEvery': 'Har kitni dair baad',
-    'ibadatWakeMinutes': 'minute',
-    'ibadatAwakeButton': 'Main uth gaya',
-    'ibadatAwakeDone': 'Aaj uthna mark ho gaya. Baqi repeat band hain.',
-    'ibadatLockedNote':
-        'Quran, azan, namaz/Sehri/Iftar ke waqt, duayein, hadith, '
-        'Qibla aur tasbih sab ke liye free rahenge. Premium coach '
-        'hai: record, plan, streak aur yaad-dehani.',
+    'wakeAlarm': '"Main uth gaya" repeat alarm',
+    'wakeAlarmSub':
+        'Aik alarm par neend aa jati hai. Ye alarm Fajr ke baad '
+        '(Ramadan mein Sehri alarm ke baad) dobara bajta rahega jab '
+        'tak HilalWake khol kar "Main uth gaya" na dabao — zyada se '
+        'zyada 3 martaba, phir band. Ye Android ki had hai, ye '
+        'guarantee nahi ke har koi lazmi uth jaye ga.',
+    'wakeEvery': 'Har kitni dair baad',
+    'wakeMinutes': 'minute',
+    'awakeButton': 'Main uth gaya',
+    'awakeDone': 'Aaj uthna mark ho gaya. Baqi repeat band hain.',
+    'wakeCardSub': 'Dobara bajta rahega jab tak "Main uth gaya" na dabao — free',
+    'premiumTitle': 'Premium — Naam le kar jagane wala alarm',
+    'premiumCardSub': 'Alarm tumhara naam le ga: "Wake up Ali"',
+    'premiumHeadline': 'Alarm jo tumhara naam le kar jagaye',
+    'premiumBody':
+        'Apna naam aik martaba likh do. Fajr ke waqt (Ramadan mein '
+        'Sehri alarm par bhi) alarm phone ki apni awaz mein bole '
+        'ga: "Wake up Ali, wake up Ali, utho Fajr ka time ho gaya" '
+        '— baar baar, jab tak "Main uth gaya" na dabao. Us ke 5 '
+        'minute baad phir pooche ga: "Ali, uth gaye ho ya nahi?" '
+        'Awaz ke liye internet nahi chahiye.',
+    'premiumFreeNote':
+        'Baqi sab free rahe ga: har namaz ki azan, repeat alarm, '
+        'poora Quran, duayein, tasbeeh aur Qibla. Premium sirf ye '
+        'naam wali awaz aur 5 minute wala check hai.',
+    'premiumLimitNote':
+        'Sachai wali had: awaz tab bole gi jab alarm notification '
+        'tap kar ke app khule gi. Phone band, silent, ya battery '
+        'saver app ko roke to Android dair kar sakta hai — koi '
+        'alarm guarantee nahi de sakta ke har koi lazmi uth jaye ga.',
+    'premiumPrice': 'Pakistan mein PKR 299/month · bahar \$3.99/month',
+    'premiumPaymentNote':
+        'Payment abhi live nahi hai. Premium Google Play launch ke '
+        'sath shuru hoga — aaj app ke andar kuch pay nahi karna.',
+    'premiumTestUnlock': 'Test ke liye premium unlock karo (sirf test version)',
+    'premiumTestLock': 'Premium dobara lock karo (sirf test version)',
+    'premiumNameAlarm': 'Naam le kar jagao',
+    'premiumNameAlarmSub':
+        'Fajr aur Sehri alarm naam le kar bolen ge jab tak "Main '
+        'uth gaya" na dabao, phir 5 minute baad check bhi hoga.',
+    'premiumYourName': 'Tumhara naam',
+    'premiumNameHint': 'Masalan: Ali',
+    'premiumVoiceLang': 'Awaz ki zuban',
+    'premiumVoiceLangApp': 'App ki zuban (tumhara mulk)',
+    'premiumVoiceLangNote':
+        'Default mein alarm app ki zuban bole ga — Turkey mein '
+        'Turkish, Arab mulkon mein Arabic, isi tarah har mulk ki '
+        'apni zuban. Ya khud koi zuban chun lo. Agar phone mein '
+        'us zuban ki awaz na ho to English awaz parh de gi.',
+    'premiumTestVoice': 'Awaz suno',
+    'premiumTesting': 'Bol raha hai…',
+    'premiumVoiceFailed':
+        'Is phone par awaz nahi chal saki. Azan alarm apne waqt '
+        'par waisay hi baje ga.',
+    'premiumCheckNote':
+        '"Main uth gaya" dabao to awaz band ho jaye gi. HilalWake '
+        '5 minute baad aik martaba phir pooche ga.',
+    'premiumAwakeYes': 'Han, uth gaya hun',
+    'premiumAwakeNotYet': 'Abhi nahi',
     'theme': 'App ka theme',
     'themeLight': 'Light (roshan)',
     'themeDark': 'Dark (andhera)',
     'themeSystem': 'Phone ke mutabiq',
     'themeSub': 'Dark theme poori app par lagega, Quran ke safhay bhi',
-    'premiumPrice':
-        'Test qeemat: Pakistan mein PKR 299/mahina, bahir '
-        'US\$3.99/mahina. Asal qeemat launch par pakki hogi.',
-    'premiumComingSoon':
-        'Premium Play Store launch ke sath jald aa raha hai. '
-        'Payment abhi live nahi hai, is liye yahan abhi kuch khareeda '
-        'nahi ja sakta.',
-    'premiumTestUnlock': 'Test ke liye premium unlock karo (sirf test version)',
-    'premiumTestNote':
-        'Sirf is test version ko check karne ke liye hai. Play '
-        'Store release se pehle ye button hata diya jayega.',
-    'premiumActive': 'Premium active hai (test unlock)',
-    'premiumTurnOff': 'Test Premium band karein',
     'exactAlarmBanner': 'Azan waqt par bajane ke liye ye ijazat dein',
     'exactAlarmBannerSub':
         'Is ijazat ke baghair Android azan chand minute dair se '
@@ -1004,7 +814,6 @@ const _strings = <String, Map<String, String>>{
         'Dikhne wala waqt, azan alarm, Sehri/Iftar aur widget sab '
         'isi waqt par chalenge.',
     'prayerAdjustReset': 'Sab zero kar dein',
-    'sectionBackup': 'Backup',
     'sectionQiblaTasbih': 'Qibla aur Tasbih',
     'qiblaTitle': 'Qibla ki simt',
     'qiblaSub': 'Aap ke sheher se Kaaba ki taraf compass ka teer',
@@ -1102,6 +911,9 @@ class _HilalWakeAppState extends State<HilalWakeApp>
   int _welcomeStep = 0;
   final _device = DeviceService();
 
+  /// Alarm notification tap par awaz/check screen kholne ke liye.
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
   AppStore get store => widget.store;
   String t(String key) =>
       _strings[store.language]?[key] ??
@@ -1116,8 +928,47 @@ class _HilalWakeAppState extends State<HilalWakeApp>
     WidgetsBinding.instance.addObserver(this);
     // Tapping an azan/reminder notification tops up the 30-day alarm
     // horizon (and the home-screen widget) without a full restart.
-    widget.notifications.onNotificationTap = () {
-      if (store.onboarded) unawaited(_refreshAlarms());
+    widget.notifications.onNotificationTap = (payload) {
+      if (!store.onboarded) return;
+      unawaited(_refreshAlarms());
+      // Premium naam wala alarm: tap par awaz wali screen khule,
+      // naam baar baar bole jab tak "Main uth gaya" na dabaye.
+      // 5-minute check: confirm wali screen.
+      if (payload == payloadWakeVoice ||
+          payload == payloadWakeVoiceSehri ||
+          payload == payloadAwakeCheck) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final nav = _navigatorKey.currentState;
+          if (nav == null || !mounted) return;
+          if (payload == payloadAwakeCheck) {
+            unawaited(
+              nav.push(
+                MaterialPageRoute(
+                  builder: (_) => AwakeCheckScreen(
+                    store: store,
+                    t: t,
+                    onConfirm: () =>
+                        widget.notifications.cancelAwakeChecks(store),
+                  ),
+                ),
+              ),
+            );
+          } else if (store.premiumNameAlarmActive) {
+            unawaited(
+              nav.push(
+                MaterialPageRoute(
+                  builder: (_) => WakeVoiceScreen(
+                    store: store,
+                    t: t,
+                    sehri: payload == payloadWakeVoiceSehri,
+                    onAwake: _markAwakeWithCheck,
+                  ),
+                ),
+              ),
+            );
+          }
+        });
+      }
     };
     if (store.onboarded) {
       // Keep alarms + home-screen widget fresh on every app open.
@@ -1146,6 +997,22 @@ class _HilalWakeAppState extends State<HilalWakeApp>
         )) {
       unawaited(_refreshAlarms());
     }
+  }
+
+  /// "Main uth gaya" (awaz wali screen se): aaj ka din mark karo
+  /// taake repeat alarm band hon, aur premium 5-minute check
+  /// reminders lagao ("Uth gaye ho ya nahi?").
+  Future<void> _markAwakeWithCheck() async {
+    final localNow = tz.TZDateTime.from(
+      DateTime.now().toUtc(),
+      tz.getLocation(store.city.timeZone),
+    );
+    store.awakeDateKey = dateKeyOf(
+      DateTime(localNow.year, localNow.month, localNow.day),
+    );
+    await store.save();
+    await widget.notifications.scheduleAwakeChecks(store);
+    await _refreshAlarms();
   }
 
   Future<void> _refreshAlarms() async {
@@ -1322,6 +1189,7 @@ class _HilalWakeAppState extends State<HilalWakeApp>
       _ => false,
     };
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'HilalWake — Quran, Azan & Ramadan',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -1709,7 +1577,12 @@ class _HilalWakeAppState extends State<HilalWakeApp>
         onChanged: _refreshAlarms,
       ),
       QuranHomePage(store: store, t: t, onChanged: _refreshAlarms),
-      RamadanPage(store: store, t: t, onChanged: _refreshAlarms),
+      RamadanPage(
+        store: store,
+        t: t,
+        onChanged: _refreshAlarms,
+        onAwake: () => widget.notifications.scheduleAwakeChecks(store),
+      ),
       _SettingsPage(
         store: store,
         t: t,
@@ -2211,7 +2084,7 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
             ),
           ),
           const SizedBox(height: 16),
-          FadeSlideIn(index: 6, child: _ibadatCard(t, localNow)),
+          FadeSlideIn(index: 6, child: _wakeCard(t)),
           if (!store.widgetInviteDismissed) ...[
             const SizedBox(height: 16),
             FadeSlideIn(
@@ -2232,21 +2105,20 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
     );
   }
 
-  /// Ibadat Coach entry card (premium): aaj ki progress + streak,
-  /// locked ho to Premium badge. Approved home tartib ke aakhir
-  /// mein hai, upar wala hissa bilkul nahi hilta.
-  Widget _ibadatCard(String Function(String) t, tz.TZDateTime localNow) {
-    final today = DateTime(localNow.year, localNow.month, localNow.day);
-    final done = namazDoneToday(widget.store.namazRecord, today);
-    final streak = namazStreak(widget.store.namazRecord, today);
+  /// "Main uth gaya" wake alarm entry card (free feature).
+  /// Approved home tartib ke aakhir mein hai, upar wala hissa
+  /// bilkul nahi hilta.
+  Widget _wakeCard(String Function(String) t) {
     return GlassCard(
       onTap: () async {
         await Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => IbadatCoachPage(
+            builder: (_) => WakeAlarmPage(
               store: widget.store,
               t: t,
               onChanged: widget.onChanged,
+              onAwake: () =>
+                  widget.notifications.scheduleAwakeChecks(widget.store),
             ),
           ),
         );
@@ -2254,39 +2126,23 @@ class _HomePageState extends State<_HomePage> with WidgetsBindingObserver {
       },
       child: Row(
         children: [
-          IconBadge(Icons.workspace_premium_outlined, size: 48),
+          IconBadge(Icons.alarm, size: 48),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t('ibadatCoach'), style: HW.cardTitle),
+                Text(t('wakeAlarm'), style: HW.cardTitle),
                 const SizedBox(height: 2),
                 Text(
-                  widget.store.premiumUnlocked
-                      ? '${t('ibadatToday')}: $done/5 • $streak ${t('ibadatStreak')}'
-                      : t('ibadatCoachSub'),
+                  t('wakeCardSub'),
                   style: TextStyle(color: HW.muted, fontSize: 13),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          if (!widget.store.premiumUnlocked)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: HW.primary,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                'Premium',
-                style: TextStyle(
-                  color: HW.onPrimary,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
           Icon(Icons.chevron_right, color: HW.primary),
         ],
       ),
@@ -2836,6 +2692,7 @@ class _SettingsPageState extends State<_SettingsPage>
   AppStore get store => widget.store;
   String Function(String) get t => widget.t;
   DeviceService get device => widget.device;
+  NotificationService get notifications => widget.notifications;
   Future<void> Function() get onChanged => widget.onChanged;
 
   @override
@@ -3423,14 +3280,6 @@ class _SettingsPageState extends State<_SettingsPage>
               ],
             ),
           ),
-          SectionHeader(t('sectionBackup'), icon: Icons.backup_outlined),
-          BackupSection(
-            store: store,
-            onChanged: () async {
-              await onChanged();
-              if (mounted) setState(() {});
-            },
-          ),
           SectionHeader(t('sectionMore'), icon: Icons.widgets_outlined),
           // ---- Home-screen widget: wahi fixed card jo home par hai
           // (purana ListTile+trailing-button yahan bhi squeeze karta tha).
@@ -3442,20 +3291,56 @@ class _SettingsPageState extends State<_SettingsPage>
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
-              leading: Icon(Icons.workspace_premium_outlined, color: HW.coral),
-              title: Text(t('premium'), style: TextStyle(color: HW.cream)),
+              leading: Icon(Icons.alarm, color: HW.coral),
+              title: Text(t('wakeAlarm'), style: TextStyle(color: HW.cream)),
               subtitle: Text(
-                store.premiumUnlocked
-                    ? t('premiumActive')
-                    : t('premiumComingSoon'),
+                t('wakeCardSub'),
                 style: TextStyle(color: HW.muted, fontSize: 12),
               ),
               trailing: Icon(Icons.chevron_right, color: HW.primary),
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) =>
-                        PremiumPage(store: store, t: t, onChanged: onChanged),
+                    builder: (_) => WakeAlarmPage(
+                      store: store,
+                      t: t,
+                      onChanged: onChanged,
+                      onAwake: () => notifications.scheduleAwakeChecks(store),
+                    ),
+                  ),
+                );
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+          // Premium: sirf naam le kar jagane wala alarm.
+          GlassCard(
+            padding: EdgeInsets.zero,
+            margin: const EdgeInsets.only(bottom: 10),
+            child: ListTile(
+              leading: Icon(Icons.record_voice_over, color: HW.accent),
+              title: Text(
+                t('premiumTitle'),
+                style: TextStyle(color: HW.cream),
+              ),
+              subtitle: Text(
+                t('premiumCardSub'),
+                style: TextStyle(color: HW.muted, fontSize: 12),
+              ),
+              trailing: Icon(
+                store.premiumUnlocked
+                    ? Icons.chevron_right
+                    : Icons.lock_outline,
+                color: HW.primary,
+              ),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => PremiumWakePage(
+                      store: store,
+                      t: t,
+                      onChanged: onChanged,
+                    ),
                   ),
                 );
                 if (mounted) setState(() {});
