@@ -339,7 +339,6 @@ class MainActivity : FlutterActivity() {
         stopAzan()
         // Never leave the Dart side hanging if the activity goes away.
         if (pendingResult != null) completePending(null)
-        if (pendingFileResult != null) completeFileResult("cancelled")
         super.onDestroy()
     }
 }
